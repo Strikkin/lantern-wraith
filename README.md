@@ -2,8 +2,7 @@
 
 **A Drowned Necropolis Roguelite RPG** built as a single-file HTML5 Progressive Web App (PWA) with custom 15×15 chibi-spooky pixel art, an 8-bit Web Audio chiptune synth, and full mobile + desktop support.
 
-> **Version:** `v0.8.1`  
-> **Play Live:** `https://<your-username>.github.io/lantern-wraith/` *(replace `<your-username>` with your GitHub username)*
+> **Version:** `v0.8.1`
 
 ---
 
