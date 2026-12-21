@@ -1644,7 +1644,7 @@
     <div class="class-title-block">
       <div class="tag">❖ The Sanctuary · Eternal Roguelite ❖</div>
       <h1>LANTERN <span>WRAITH</span></h1>
-      <div class="tag">Lantern Wraith · v0.8.1</div>
+      <div class="tag">Lantern Wraith · v0.8.2</div>
     </div>
     <div class="hub-currencies">
       <span class="hub-curr-pill shards" id="hub-shards-pill">✦ Shards: 0</span>
@@ -1662,15 +1662,15 @@
       <div class="classes" style="margin:6px 0 10px">
         <button type="button" class="class-card selected" data-class="warrior">
           <span class="emoji">🕯️</span>
-          <b>Pyre-Bearer</b>
+          <b>Pyrebound</b>
         </button>
         <button type="button" class="class-card" data-class="archer">
           <span class="emoji">🏹</span>
-          <b>Wick-Slinger</b>
+          <b>Emberdraw</b>
         </button>
         <button type="button" class="class-card" data-class="mage">
           <span class="emoji">🏮</span>
-          <b>Censer-Weaver</b>
+          <b>Fumer</b>
         </button>
       </div>
       <div class="class-detail-box" id="class-detail-box"></div>
@@ -2080,7 +2080,7 @@
 
   const classes = {
     warrior: {
-      name:'Pyre-Bearer', icon:'🕯️',
+      name:'Pyrebound', icon:'🕯️',
       desc:'Heavy close-range wraith. Starts with +1 tethered lantern. Max range 3, up to 3 AOE targets. Passive: Vanguard Ram triggers on any core contact, scales with ATK, and has a 4s cooldown. Skill: Ward Flame removes the Ram cooldown and grants 5s immunity.',
       color:'#f0a56c', scaleDark:'#6e3a28', scaleMid:'#c26844', scaleHi:'#f5b584', eye:'#fff2b2',
       baseDamage:3,
@@ -2091,7 +2091,7 @@
       stats:{atk:3, range:1, spd:6, atkspd:4, aoe:1, cdr:0, crit:1}
     },
     archer: {
-      name:'Wick-Slinger', icon:'🏹',
+      name:'Emberdraw', icon:'🏹',
       desc:'Long-range piercing wraith. Max range 8, up to 2 AOE targets. Passive: Twin Volley fires 2 extra shafts every 5s. Skill: Piercing Bolt executes foes or deals 50% boss max HP.',
       color:'#7be6c4', scaleDark:'#1c4d42', scaleMid:'#3d9982', scaleHi:'#8ce8cc', eye:'#fff2b2',
       baseDamage:1,
@@ -2102,7 +2102,7 @@
       stats:{atk:1, range:3, spd:7, atkspd:8, aoe:1, cdr:0, crit:1}
     },
     mage: {
-      name:'Censer-Weaver', icon:'🏮',
+      name:'Fumer', icon:'🏮',
       desc:'Multi-target ember wraith. Max range 5, up to 5 AOE targets. Passive: Ember Surge fires a 2× overcharged orb every 6s and shaves 1s off Skill CD. Skill: Wildfire burns all foes in range (scales with ATK, min 3/s for 8s).',
       color:'#b59cff', scaleDark:'#372963', scaleMid:'#6c54b8', scaleHi:'#b8a3ff', eye:'#d6f7ff',
       baseDamage:2,
@@ -2864,6 +2864,19 @@
     paralysis: { label:'Arc Tallow', icon:'⚡', arrow:'#ffe082', trail:'rgba(255, 224, 130, 0.62)', shaft:'#ebc449', spark:'#fff5b8', tip:'#ffffff' },
     flame:     { label:'Pitch Oil',  icon:'🔥', arrow:'#ff8438', trail:'rgba(255, 132, 56, 0.62)',  shaft:'#eb7330', spark:'#ffe082', tip:'#fff2c2' }
   };
+  const JOB_DISPLAY_NAMES = {
+    guardian: 'Caldera',
+    berserker: 'Pyroclast',
+    skirmisher: 'Flame-Runner',
+    coatings: 'Oilburst',
+    deadeye: 'Flashpoint',
+    fire: 'Kindler',
+    ice: 'Shiver',
+    arcane: 'Flashbreak'
+  };
+  function jobDisplayName(j = currentJob) {
+    return (j && JOB_DISPLAY_NAMES[j]) || (j ? j[0].toUpperCase() + j.slice(1) : '');
+  }
   const JOB_SKILLS = {
     guardian:   { name:'🛡 Bulwark Charge',  desc:'Deal 2× DMG, push & stun foes in range, reset Ram & 2s Guard (Key: E)' },
     berserker:  { name:'🩸 Rampage',       desc:'3× attack speed; +10% Ram damage; no Ram cooldown for 5s (Key: E)' },
@@ -2981,21 +2994,21 @@
   ];
   const MASTERY_PERKS = {
     warrior: [
-      'Rank 1: Base Pyre-Bearer',
+      'Rank 1: Base Pyrebound',
       'Rank 2: Vanguard Ram CD -0.5s',
       'Rank 3: Vanguard Ram +15% DMG',
       'Rank 4: Ram grants +0.3s i-frames',
       'Rank 5: +1 Starting Lantern'
     ],
     archer: [
-      'Rank 1: Base Wick-Slinger',
+      'Rank 1: Base Emberdraw',
       'Rank 2: Twin Volley CD -0.5s',
       'Rank 3: Twin Volley +15% Crit Rate',
       'Rank 4: +1 Starting ATK SPD',
       'Rank 5: +1 Max Range'
     ],
     mage: [
-      'Rank 1: Base Censer-Weaver',
+      'Rank 1: Base Fumer',
       'Rank 2: Ember Surge CD -0.5s',
       'Rank 3: Ember Surge splash +1 tile',
       'Rank 4: Burn effects +20% DMG',
@@ -4104,9 +4117,9 @@
     const passiveHtml = key === 'warrior'
       ? `<div class="cd-feature passive"><strong>Passive · Vanguard Ram:</strong> Starts with +1 body life. Head contact slams foes for 2×–3× DMG (scales with ATK), knocks back, stuns mobs (1s) or slows bosses (1.5s), pierces Knight shields & grants ${WARRIOR_RAM_IFRAMES}s i-frames (${WARRIOR_RAM_CD.toFixed(0)}s CD).</div>`
       : (key === 'archer'
-        ? `<div class="cd-feature passive archer"><strong>Passive · Twin Volley:</strong> Every ${ARCHER_VOLLEY_CD.toFixed(0)}s, your next attack fires 2 extra arrows at targets in range (benefits from crits, Deadeye distance & Coatings).</div>`
+        ? `<div class="cd-feature passive archer"><strong>Passive · Twin Volley:</strong> Every ${ARCHER_VOLLEY_CD.toFixed(0)}s, your next attack fires 2 extra arrows at targets in range (benefits from crits, Flashpoint distance & Oilburst).</div>`
         : (key === 'mage'
-          ? `<div class="cd-feature passive mage"><strong>Passive · Mana Surge:</strong> Every ${MAGE_SURGE_CD.toFixed(0)}s, your next attack fires an overcharged orb for 2× DMG (with 1-tile splash) and shaves ${MAGE_SURGE_CDR.toFixed(0)}s off your Skill CD. Upgrades inside every Mage job.</div>`
+          ? `<div class="cd-feature passive mage"><strong>Passive · Mana Surge:</strong> Every ${MAGE_SURGE_CD.toFixed(0)}s, your next attack fires an overcharged orb for 2× DMG (with 1-tile splash) and shaves ${MAGE_SURGE_CDR.toFixed(0)}s off your Skill CD. Upgrades inside every Fumer job.</div>`
           : ''));
     box.style.borderColor = c.color + '88';
     box.innerHTML = `
@@ -4266,7 +4279,7 @@
     syncPrevPositions();
     updateHud(); renderStats(); updateSkillButton(true); updateStartButton();
     $('status').textContent = chosen === 'warrior'
-      ? `Pyre-Bearer resilience: +1 tethered lantern. Wardens arrive at LV ${BOSS_UNLOCK_LEVEL}!`
+      ? `Pyrebound resilience: +1 tethered lantern. Wardens arrive at LV ${BOSS_UNLOCK_LEVEL}!`
       : (chosen === 'archer'
         ? `Twin Volley ready! Gather soul-motes for XP — wardens arrive at LV ${BOSS_UNLOCK_LEVEL}.`
         : (chosen === 'mage'
@@ -8290,7 +8303,7 @@
     if (badgeEl) badgeEl.style.display = wasNewBest ? 'inline-block' : 'none';
     const sec = Math.max(0, Math.round((performance.now() - (runStartTime || performance.now())) / 1000));
     const timeStr = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-    const jobLabel = currentJob ? `${classes[chosen].name} · ${currentJob[0].toUpperCase() + currentJob.slice(1)}` : classes[chosen].name;
+    const jobLabel = currentJob ? `${classes[chosen].name} · ${jobDisplayName()}` : classes[chosen].name;
     $('over-title').textContent = isVictory ? 'Vigil Triumphant' : 'Flame Extinguished';
     $('over-copy').textContent=`${reason} You reached level ${level} (Foe LV ${currentEnemyTier()}), kindled ${eaten} soul-motes, gathered ${coins} crowns, and banished ${defeated} foes.`;
     const sumEl = $('over-summary');
@@ -8644,18 +8657,18 @@
   // --- Level 6 Job System -------------------------------------------------
   const JOBS={
     warrior:[
-      ['guardian','🛡 Guardian','Iron Scales: a free shield absorbs one hit and refreshes every 45s. 50% chance shop body purchase grants +2. Bulwark Charge damages, pushes & stuns nearby foes, resets Ram, and grants 2s Guard. ATK SPD upgrades grant +0.75.'],
-      ['berserker','🩸 Berserker','Blood Rush: +30% damage below 4 body segments. Melee hits one extra foe. Ram splashes nearby foes. Rampage grants 3× ATK SPD, +10% Ram DMG, and removes Ram CD for 5s; shorter post-hit i-frames.'],
-      ['skirmisher','💨 Skirmisher','10% contact-damage dodge. Hits have 10% chance to fear foes. Shadow Dash resets Ram, grants Momentum (1.5× Ram DMG for 3s) & 1s i-frames. AOE maximum reduced by 1.']
+      ['guardian','🛡 Caldera','Iron Scales: a free shield absorbs one hit and refreshes every 45s. 50% chance shop body purchase grants +2. Bulwark Charge damages, pushes & stuns nearby foes, resets Ram, and grants 2s Guard. ATK SPD upgrades grant +0.75.'],
+      ['skirmisher','💨 Flame-Runner','10% contact-damage dodge. Hits have 10% chance to fear foes. Shadow Dash resets Ram, grants Momentum (1.5× Ram DMG for 3s) & 1s i-frames. AOE maximum reduced by 1.'],
+      ['berserker','🩸 Pyroclast','Blood Rush: +30% damage below 4 body segments. Melee hits one extra foe. Ram splashes nearby foes. Rampage grants 3× ATK SPD, +10% Ram DMG, and removes Ram CD for 5s; shorter post-hit i-frames.']
     ],
     archer:[
-      ['coatings','☣ Tallow Oils','Switch Bile Oil, Arc Tallow, and Pitch Oil with Q or the coating button. Each shot has 25% status chance; all three scale with ATK.'],
-      ['deadeye','🎯 Deadeye','Critical hits deal 2× damage. Damage increases with distance. Piercing Lethal Shot auto-targets the nearest enemy in any direction and pierces foes behind it.']
+      ['deadeye','🎯 Flashpoint','Critical hits deal 2× damage. Damage increases with distance. Piercing Lethal Shot auto-targets the nearest enemy in any direction and pierces foes behind it.'],
+      ['coatings','☣ Oilburst','Switch Bile Oil, Arc Tallow, and Pitch Oil with Q or the coating button. Each shot has 25% status chance; all three scale with ATK.']
     ],
     mage:[
-      ['fire','🔥 Fire Mage','Scorch: every hit burns (25% ATK/s, min 1, 3s). Inferno burns all in range (65% ATK/s, min 4, 8s). Mana Surge applies 2× Scorch (4s).'],
-      ['ice','❄ Ice Mage','Every hit has 15% chance to chill; 3 stacks freeze (slow bosses). Frost Nova freezes nearby foes. Mana Surge adds 2 Chill stacks.'],
-      ['arcane','✦ Arcane Mage','Missiles explode in a 2-tile radius. 10% chance to bounce to another foe. Arcane Barrage blasts 3 foes. Mana Surge always bounces. Attacks are slightly slower (0.75×).']
+      ['fire','🔥 Kindler','Scorch: every hit burns (25% ATK/s, min 1, 3s). Inferno burns all in range (65% ATK/s, min 4, 8s). Mana Surge applies 2× Scorch (4s).'],
+      ['ice','❄ Shiver','Every hit has 15% chance to chill; 3 stacks freeze (slow bosses). Frost Nova freezes nearby foes. Mana Surge adds 2 Chill stacks.'],
+      ['arcane','✦ Flashbreak','Missiles explode in a 2-tile radius. 10% chance to bounce to another foe. Arcane Barrage blasts 3 foes. Mana Surge always bounces. Attacks are slightly slower (0.75×).']
     ]
   };
   const jobOverlay=document.createElement('div');
@@ -8683,7 +8696,7 @@
       guardianRefresh = 0;
       if(snake.length) addFloatingText(snake[0].x, snake[0].y, 'SCALES READY!', '#c8e8ff', 11);
     }
-    $('hero-name').textContent=`${classes[chosen].name} · ${currentJob[0].toUpperCase()+currentJob.slice(1)}`;
+    $('hero-name').textContent=`${classes[chosen].name} · ${jobDisplayName()}`;
     $('hero-desc').textContent=JOBS[chosen].find(j=>j[0]===currentJob)[2];
     updateCoatingButton();
     updateSkillButton(true); renderStats(); openLevelUp(0);
@@ -8792,7 +8805,7 @@
       appendBodyPart();
       $('status').textContent='Iron Scales blessing: +2 lanterns!';
       updateHud();
-      renderShopModal('✦ Guardian bonus: tethered 2 lanterns!');
+      renderShopModal('✦ Caldera bonus: tethered 2 lanterns!');
     }
   };
 
@@ -8990,7 +9003,7 @@
     if(killed.length) handleKilledEnemies(killed);
     else if(volleyFired > 0) $('status').textContent=`Twin Volley! Fired ${volleyFired} extra arrow${volleyFired===1?'':'s'}!`;
     else if(surgeTriggered) $('status').textContent=`Mana Surge! ${surgeDmg} dmg${surgeShaved>0.05?` (-${surgeShaved.toFixed(1).replace(/\.0$/,'')}s Skill CD)`:''}!`;
-    else $('status').textContent=`${currentJob?currentJob[0].toUpperCase()+currentJob.slice(1):classes[chosen].name} strikes ${hits.length} foe${hits.length===1?'':'s'}!`;
+    else $('status').textContent=`${currentJob?jobDisplayName():classes[chosen].name} strikes ${hits.length} foe${hits.length===1?'':'s'}!`;
   };
 
   const baseSkill=useClassSkill;
