@@ -1644,7 +1644,7 @@
     <div class="class-title-block">
       <div class="tag">❖ The Sanctuary · Eternal Roguelite ❖</div>
       <h1>LANTERN <span>WRAITH</span></h1>
-      <div class="tag">Lantern Wraith · v0.8.3</div>
+      <div class="tag">Lantern Wraith · v0.8.5</div>
     </div>
     <div class="hub-currencies">
       <span class="hub-curr-pill shards" id="hub-shards-pill">✦ Shards: 0</span>
@@ -1665,8 +1665,8 @@
           <b>Pyrebound</b>
         </button>
         <button type="button" class="class-card" data-class="archer">
-          <span class="emoji">🏹</span>
-          <b>Emberdraw</b>
+          <span class="emoji">🛢️</span>
+          <b>Oilmancer</b>
         </button>
         <button type="button" class="class-card" data-class="mage">
           <span class="emoji">🏮</span>
@@ -2092,14 +2092,14 @@
       stats:{atk:3, range:1, spd:6, atkspd:4, aoe:1, cdr:0, crit:1}
     },
     archer: {
-      name:'Emberdraw', icon:'🏹',
-      desc:'Long-range piercing wraith. Max range 8, up to 2 AOE targets. Passive: Twin Volley fires 2 extra shafts every 5s. Skill: Piercing Bolt executes foes or deals 50% boss max HP.',
+      name:'Oilmancer', icon:'🛢️',
+      desc:'Long-range oil-flinging wraith. Throws 2×2 oil flasks that linger and fade over 1.5s (scaling with ATK & ATK SPD). Max range 8. Passive: Heavy Cask lobs a 3×3 pressurized cask every 5s (3s duration; guaranteed-crit 1×1 for Flashpoint). Skill: Flashfire detonates all active oil puddles.',
       color:'#7be6c4', scaleDark:'#1c4d42', scaleMid:'#3d9982', scaleHi:'#8ce8cc', eye:'#fff2b2',
       baseDamage:1,
       maxRange:8,
       aoeSteps:[1, 2],
-      skillName:'🏹 Piercing Bolt',
-      skillDesc:'Execute closest foe or 50% boss max HP (Key: E)',
+      skillName:'🔥 Flashfire',
+      skillDesc:'Ignite all oil puddles for 3× ATK (4× bosses) in a +1 tile blast (Key: E)',
       stats:{atk:1, range:3, spd:7, atkspd:8, aoe:1, cdr:0, crit:1}
     },
     mage: {
@@ -2842,7 +2842,7 @@
 
   let chosen='warrior', snake=[], prevSnake=[], dir={x:1,y:0}, dirQueue=[], food={x:13,y:10};
   let running=false, paused=false, pausePage=0, gameStarted=false, gameOver=false, awaitingDirection=false, shopOpen=false, cursedShopOpen=false, resetConfirmOpen=false, resetWasRunning=false;
-  let level=1, xp=0, eaten=0, coins=0, bodyPartsBought=0, tomesBought=0, tomePurchasedLevel=-1, startingMaxBodies=2, invulnTime=0, playerStunTime=0, stats={}, aoeUpgradeLevel=0, best=Number(localStorage.getItem('plusQuestBestLevel')||0);
+  let level=1, xp=0, eaten=0, coins=0, bodyPartsBought=0, moltsBought=0, tomesBought=0, tomePurchasedLevel=-1, startingMaxBodies=2, invulnTime=0, playerStunTime=0, stats={}, aoeUpgradeLevel=0, best=Number(localStorage.getItem('plusQuestBestLevel')||0);
   let enemies=[], crates=[], coinDrops=[], relicDrops=[], floatingTexts=[], attackEffects=[], attackCharge=0, enemyClock=0, enemyMoveCharge=0, defeated=0, bossesSlain=0, runStartTime=0, firstBossWarned=false;
   let magnetLevel=0, chronoLevel=0, vampLevel=0, spikeLevel=0, vampKillCounter=0, chronoRefundedThisCast=0, aegisCharges=0;
   let overdriveProgress=0, overdriveStage=0;
@@ -3014,9 +3014,9 @@
       'Rank 5: +1 Starting Lantern'
     ],
     archer: [
-      'Rank 1: Base Emberdraw',
-      'Rank 2: Twin Volley CD -0.5s',
-      'Rank 3: Twin Volley +15% Crit Rate',
+      'Rank 1: Base Oilmancer',
+      'Rank 2: Heavy Cask CD -0.5s',
+      'Rank 3: Heavy Cask +15% Crit Rate',
       'Rank 4: +1 Starting ATK SPD',
       'Rank 5: +1 Max Range'
     ],
@@ -3657,7 +3657,7 @@
     bloodHydra:    { name: 'SANGUINE HYDRA',  sub: 'Linked heads split at 66% & 33% HP!',             color: '#ff5d73' },
     glassSeraph:   { name: 'STAINED-GLASS SERAPH', sub: 'Weave between + and × prism beams!',           color: '#9be8ff' }
   };
-  let fireTiles=[], voidTiles=[], golemPillars=[], waxTiles=[], prismTiles=[];
+  let fireTiles=[], voidTiles=[], golemPillars=[], waxTiles=[], prismTiles=[], oilPuddles=[];
   let waxSlowTime=0, dimmedTime=0;
   let reviveUsed=false, campfireTile=null, campfireOpen=false, campfireDiscountActive=false, victoryOpen=false, victoryBossSpawned=false, victoryClaimed=false, endlessMode=false, runEmbersEarned=0;
   let cursedBoughtThisVisit = false;
@@ -4116,6 +4116,9 @@
     const step = hasMidasCurse ? 33 : 18;
     return Math.max(1, Math.round((7 + bodyPartsBought * step) * shopDiscountMult()));
   }
+  function nextMoltCost() {
+    return Math.max(1, Math.round((35 + moltsBought * 24) * consumableTierMult() * shopDiscountMult()));
+  }
   function effectiveTomeCost() {
     return Math.max(1, Math.round((TOME_COST + tomesBought * 22) * shopDiscountMult()));
   }
@@ -4173,13 +4176,13 @@
     const cleanSkillDesc = c.skillDesc.replace(/\s*\(Key:\s*E\)\s*$/i, '');
     const classRole = {
       warrior: 'Close-range wraith built to bash through wardens and absorb hits.',
-      archer: 'Long-range precision wraith with high bolt speed and single-target execution.',
+      archer: 'Long-range wraith that hurls 2×2 oil flasks fading over 1.5s, scaling with ATK & ATK SPD.',
       mage: 'Mid-range censer wraith focused on multi-target coverage and heavy pitch burn.'
     }[key] || c.desc;
     const passiveHtml = key === 'warrior'
       ? `<div class="cd-feature passive"><strong>Passive · Vanguard Ram:</strong> Starts with +1 body life. Head contact slams foes for 2×–3× DMG (scales with ATK), knocks back, stuns mobs (1s) or slows bosses (1.5s), pierces Knight shields & grants ${WARRIOR_RAM_IFRAMES}s i-frames (${WARRIOR_RAM_CD.toFixed(0)}s CD).</div>`
       : (key === 'archer'
-        ? `<div class="cd-feature passive archer"><strong>Passive · Twin Volley:</strong> Every ${ARCHER_VOLLEY_CD.toFixed(0)}s, your next attack fires 2 extra arrows at targets in range (benefits from crits, Flashpoint distance & Oilburst).</div>`
+        ? `<div class="cd-feature passive archer"><strong>Passive · Heavy Cask:</strong> Every ${ARCHER_VOLLEY_CD.toFixed(0)}s, your next throw lobs a pressurized 3×3 cask lasting 3s (or a guaranteed-crit 1×1 canister for Flashpoint) to set up massive Flashfire detonations.</div>`
         : (key === 'mage'
           ? `<div class="cd-feature passive mage"><strong>Passive · Mana Surge:</strong> Every ${MAGE_SURGE_CD.toFixed(0)}s, your next attack fires an overcharged orb for 2× DMG (with 1-tile splash) and shaves ${MAGE_SURGE_CDR.toFixed(0)}s off your Skill CD. Upgrades inside every Fumer job.</div>`
           : ''));
@@ -4284,7 +4287,7 @@
 
   function resetState() {
     stop(); paused=false; pausePage=0; awaitingDirection=false; shopOpen=false; cursedShopOpen=false; gameStarted=true; gameOver=false; updatePauseOverlay();
-    level=1; xp=0; eaten=0; coins=(meta.perks.coins || 0) * 10; bodyPartsBought=0; tomesBought=0; tomePurchasedLevel=-1; invulnTime=0; playerStunTime=0;
+    level=1; xp=0; eaten=0; coins=(meta.perks.coins || 0) * 10; bodyPartsBought=0; moltsBought=0; tomesBought=0; tomePurchasedLevel=-1; invulnTime=0; playerStunTime=0;
     stats={...classes[chosen].stats};
     stats.crit = Math.min(MAX_CRIT_RATE, (stats.crit || 1) + (meta.perks.crit || 0) * 5);
     aoeUpgradeLevel=0;
@@ -4327,7 +4330,7 @@
     bossSpawnAt=firstBossDelay();
     enemySpawnAt=regularSpawnDelay(1);
     cursedBoughtThisVisit=false; lastBossBarKey='';
-    pendingSkillPoints=0; levelUpTotalPoints=0; levelUpSpentPoints=0; selectedStat='atk'; pendingTierNotice=''; eliteBanner=null; fireTiles=[]; voidTiles=[]; golemPillars=[]; waxTiles=[]; prismTiles=[]; waxSlowTime=0; dimmedTime=0; currentJob=null; jobPrompted=false; coating='venom'; jobBuffUntil=0; guardianShield=true; guardianRefresh=0; jobClock=0;
+    pendingSkillPoints=0; levelUpTotalPoints=0; levelUpSpentPoints=0; selectedStat='atk'; pendingTierNotice=''; eliteBanner=null; fireTiles=[]; voidTiles=[]; golemPillars=[]; waxTiles=[]; prismTiles=[]; oilPuddles=[]; waxSlowTime=0; dimmedTime=0; currentJob=null; jobPrompted=false; coating='venom'; jobBuffUntil=0; guardianShield=true; guardianRefresh=0; jobClock=0;
     updateCoatingButton();
     $('levelup-screen').style.display='none';
     $('shop-screen').style.display='none';
@@ -4345,7 +4348,7 @@
     $('status').textContent = chosen === 'warrior'
       ? `Pyrebound resilience: +1 tethered lantern. Wardens arrive at LV ${BOSS_UNLOCK_LEVEL}!`
       : (chosen === 'archer'
-        ? `Twin Volley ready! Gather soul-motes for XP — wardens arrive at LV ${BOSS_UNLOCK_LEVEL}.`
+        ? `Heavy Cask ready! Gather soul-motes for XP — wardens arrive at LV ${BOSS_UNLOCK_LEVEL}.`
         : (chosen === 'mage'
           ? `Ember Surge ready! Gather soul-motes for XP — wardens arrive at LV ${BOSS_UNLOCK_LEVEL}.`
           : `Gather soul-motes for XP. Smash barrels for loot — wardens arrive at LV ${BOSS_UNLOCK_LEVEL}!`));
@@ -4627,11 +4630,11 @@
     smokeBtn.textContent = smokeTargets.length ? `Buy · ${smokeCost} crowns` : 'No foes near';
     smokeBtn.disabled = !active || !smokeTargets.length || coins < smokeCost;
 
-    const moltCost = shopCost(SHOP_COSTS.molt);
+    const moltCost = nextMoltCost();
     const mCap = healMoltCap();
     const moltDescEl = $('molt-item-desc');
     if (moltDescEl) {
-      moltDescEl.textContent = `Rekindle up to 2 lost lanterns. Cap rises by +1 per 2 Tethered Lanterns bought (current cap: ${mCap}${hasGlassFang ? ', Glass Wick max 2' : ''}).`;
+      moltDescEl.textContent = `Rekindle up to 2 lost lanterns (cap: ${mCap}${hasGlassFang ? ', Glass Wick max 2' : ''}). Cost rises by 24 after each purchase.`;
     }
     const moltBtn = $('buy-molt-btn');
     moltBtn.textContent = bodyLeft >= mCap ? `Full (${bodyLeft}/${mCap})` : `Buy · ${moltCost} crowns`;
@@ -4858,11 +4861,12 @@
     $('status').textContent = `Ashen Censer! ${parts.join(' & ')}.`;
   }
   function buyHealingMolt() {
-    const cost = shopCost(SHOP_COSTS.molt);
+    const cost = nextMoltCost();
     const cap = healMoltCap();
     const cur = snake.length - 1;
     if(coins < cost || cur >= cap || !gameStarted || gameOver) return;
     coins -= cost;
+    moltsBought++;
     const addCount = Math.min(2, cap - cur);
     for(let i = 0; i < addCount; i++) appendBodyPart();
     sfx.relic();
@@ -5010,7 +5014,7 @@
       }
     }
     if(vampLevel > 0 && snake.length) {
-      const threshold = 18 - vampLevel * 3; // Lv1=15, Lv2=12, Lv3=9
+      const threshold = 23 - vampLevel * 3; // Lv1=20, Lv2=17, Lv3=14
       const vampCap = healMoltCap();
       vampKillCounter += killed.length;
       while(vampKillCounter >= threshold) {
@@ -5174,6 +5178,74 @@
       addFloatingText(h.x, h.y, 'WARD FLAME!', '#9be8ff', 12);
       attackEffects.push({ cx:h.x, cy:h.y, r:1.15, kind:'shieldBreak', ttl:0.5, maxTtl:0.5 });
       $('status').textContent = 'WARD FLAME! Ram cooldown removed; immune for 5 seconds!';
+      updateSkillButton(true);
+      updateHud();
+      return;
+    }
+
+    if(chosen === 'archer' && (!currentJob || currentJob === 'coatings')) {
+      const vulnInRange = inRange.filter(e => !isUntargetable(e));
+      if(!oilPuddles.length && !vulnInRange.length) {
+        $('status').textContent = 'No oil puddles or foes in range to ignite!';
+        return;
+      }
+      if(hasBloodPact) {
+        if(snake.length <= 1) { $('status').textContent = 'Blood Pact requires at least 1 tethered lantern!'; return; }
+        snake.pop();
+        addFloatingText(snake[0].x, snake[0].y, '-1 LANTERN (PACT)', '#ff5d73', 10);
+      }
+      skillCooldown = currentSkillMaxCooldown();
+      chronoRefundedThisCast = 0;
+      sfx.slam(); triggerShake(4.2, 0.22);
+      const oilKind = currentJob === 'coatings' ? coating : null;
+      if(!oilPuddles.length && vulnInRange.length) {
+        spawnOilPuddle(vulnInRange[0].x, vulnInRange[0].y, oilKind, 2, 1.5);
+      }
+      const detonated = oilPuddles.slice();
+      oilPuddles = [];
+      let totalHits = 0;
+      detonated.forEach(p => {
+        const cx = p.x + (p.size - 1) / 2;
+        const cy = p.y + (p.size - 1) / 2;
+        attackEffects.push({ cx, cy, r: p.size * 0.65 + 1.0, kind: 'infernoRing', ttl: 0.45, maxTtl: 0.45 });
+        const minX = p.x - 1, maxX = p.x + p.size;
+        const minY = p.y - 1, maxY = p.y + p.size;
+        enemies.forEach(e => {
+          if(e.hp <= 0 || isUntargetable(e)) return;
+          if(e.x >= minX && e.x <= maxX && e.y >= minY && e.y <= maxY) {
+            if(e.disguised) revealMimic(e);
+            const mult = e.isBoss ? 4 : 3;
+            const raw = heroDamage() * mult;
+            const res = applyElementalMult(e, raw, 'burn');
+            e.hp -= res.dmg;
+            e.hitFlash = 0.16;
+            totalHits++;
+            addFloatingText(e.x, e.y, `FLASHFIRE -${res.dmg}!`, '#ff8438', 12);
+            if(currentJob === 'coatings') {
+              const effCoat = p.oilType || coating;
+              if(effCoat === 'venom') {
+                e.poisonStacks = Math.min(2, (e.poisonStacks || 0) + 1);
+                e.poisonRemaining = 4; e.poisonTickTimer = 0;
+              } else if(effCoat === 'flame') {
+                applyBurn(e, coatingFlameBurnDmg(), 3.0);
+              } else if(effCoat === 'paralysis') {
+                if(e.isBoss) {
+                  if(!(e.controlImmune > 0)) { e.slowRemaining = Math.max(e.slowRemaining || 0, 1.5); e.controlImmune = 4; }
+                } else {
+                  e.freezeRemaining = Math.max(e.freezeRemaining || 0, 1.2);
+                }
+              }
+            }
+          }
+        });
+      });
+      syncBloodHydras();
+      const killed = enemies.filter(e => e.hp <= 0);
+      if(killed.length) {
+        handleKilledEnemies(killed, `🔥 Flashfire detonated ${detonated.length} slick${detonated.length===1?'':'s'} & blasted ${killed.length}!`);
+      } else {
+        $('status').textContent = `🔥 Flashfire ignited ${detonated.length} oil slick${detonated.length===1?'':'s'} (${totalHits} hit${totalHits===1?'':'s'})!`;
+      }
       updateSkillButton(true);
       updateHud();
       return;
@@ -5546,7 +5618,7 @@
       } else if(relic.kind === 'vamp') {
         vampLevel = Math.min(3, vampLevel + 1);
         addFloatingText(head.x, head.y, `CHALICE LV${vampLevel}!`, '#ffc2d4', 12);
-        $('status').textContent = `Blood Chalice Lv${vampLevel}! Regrow +1 body every ${18 - vampLevel * 3} kills!`;
+        $('status').textContent = `Blood Chalice Lv${vampLevel}! Regrow +1 body every ${23 - vampLevel * 3} kills!`;
       } else if(relic.kind === 'spike') {
         spikeLevel = Math.min(3, spikeLevel + 1);
         addFloatingText(head.x, head.y, `BRIARS LV${spikeLevel}!`, '#dcffb8', 12);
@@ -6843,7 +6915,7 @@
     const badges = [];
     if(magnetLevel > 0) badges.push(`<span class="relic-pill magnet">🔔 Bell Lv${magnetLevel}</span>`);
     if(chronoLevel > 0) badges.push(`<span class="relic-pill chrono">⌛ Hourglass Lv${chronoLevel}</span>`);
-    if(vampLevel > 0) badges.push(`<span class="relic-pill vamp">🍷 Chalice Lv${vampLevel} (${vampKillCounter}/${18 - vampLevel * 3})</span>`);
+    if(vampLevel > 0) badges.push(`<span class="relic-pill vamp">🍷 Chalice Lv${vampLevel} (${vampKillCounter}/${23 - vampLevel * 3})</span>`);
     if(spikeLevel > 0) badges.push(`<span class="relic-pill spike">🌿 Briars Lv${spikeLevel}</span>`);
     if(aegisCharges > 0) badges.push(`<span class="relic-pill aegis">🛡️ Seal ${aegisCharges}/${maxAegisCharges()}</span>`);
     if(hasGlassFang) badges.push(`<span class="relic-pill cursed">🩸 Glass Wick</span>`);
@@ -6878,9 +6950,9 @@
       }
     }
     if(chosen === 'archer') {
-      const volleyReadyNow = archerVolleyCooldown <= 0.05;
-      const volleyTxt = volleyReadyNow ? 'READY' : `${Math.ceil(archerVolleyCooldown)}s`;
-      badges.push(`<span class="relic-pill volley">🏹 Volley ${volleyTxt}</span>`);
+      const caskReadyNow = archerVolleyCooldown <= 0.05;
+      const caskTxt = caskReadyNow ? 'READY' : `${Math.ceil(archerVolleyCooldown)}s`;
+      badges.push(`<span class="relic-pill volley">🍾 Cask ${caskTxt}</span>`);
     }
     if(chosen === 'mage') {
       const surgeReadyNow = mageSurgeCooldown <= 0.05;
@@ -6938,7 +7010,7 @@
       const pills = [];
       if (magnetLevel) pills.push(`<span class="relic-pill magnet">🔔 Bell Lv${magnetLevel}</span>`);
       if (chronoLevel) pills.push(`<span class="relic-pill chrono">⌛ Hourglass Lv${chronoLevel}</span>`);
-      if (vampLevel) pills.push(`<span class="relic-pill vamp">🍷 Chalice Lv${vampLevel} (${vampKillCounter}/${18 - vampLevel * 3})</span>`);
+      if (vampLevel) pills.push(`<span class="relic-pill vamp">🍷 Chalice Lv${vampLevel} (${vampKillCounter}/${23 - vampLevel * 3})</span>`);
       if (spikeLevel) pills.push(`<span class="relic-pill spike">🌿 Briars Lv${spikeLevel}</span>`);
       if (aegisCharges) pills.push(`<span class="relic-pill aegis">🛡️ Seal ${aegisCharges}/${maxAegisCharges()}</span>`);
       if (hasGlassFang) pills.push(`<span class="relic-pill cursed">🩸 Glass Wick</span>`);
@@ -7067,6 +7139,27 @@
         ctx.textAlign='right';
         ctx.fillText('x'+c.value, cx+CELL-2, c.y*CELL+CELL-2);
       }
+    });
+
+    // Emberdraw 2x2 (or 1x1 Flashpoint) fading oil puddles
+    oilPuddles.forEach(p => {
+      const fade = Math.max(0, Math.min(1, p.ttl / p.maxTtl));
+      const x = p.x * CELL, y = p.y * CELL, w = p.size * CELL;
+      const cStyle = p.oilType && COATING_STYLES[p.oilType] ? COATING_STYLES[p.oilType] : null;
+      const fillCol = cStyle ? cStyle.arrow : '#5ee6c0';
+      const coreCol = cStyle ? cStyle.spark : '#c8fff0';
+      ctx.save();
+      ctx.globalAlpha = fade * 0.42;
+      ctx.fillStyle = fillCol;
+      ctx.fillRect(x + 2, y + 2, w - 4, w - 4);
+      ctx.globalAlpha = fade * 0.55;
+      ctx.fillStyle = coreCol;
+      ctx.fillRect(x + 6, y + 6, w - 12, w - 12);
+      ctx.globalAlpha = fade * 0.85;
+      ctx.strokeStyle = fillCol;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 2, y + 2, w - 4, w - 4);
+      ctx.restore();
     });
 
     // Wax-Weaver melted wax puddles
@@ -7856,28 +7949,30 @@
           ctx.lineTo(ax, ay);
           ctx.stroke();
 
-          // Pixel arrow (fletching, wooden/gold shaft, pointed arrowhead)
+          // Lobbed oil flask (or piercing bolt for snipe skill)
+          const arcLift = isSnipe ? 0 : Math.sin(flight * Math.PI) * 14;
           ctx.save();
-          ctx.translate(ax, ay);
-          ctx.rotate(angle);
-          // Fletching feathers
-          ctx.fillStyle = isSnipe ? '#ff5d73' : (cStyle ? cStyle.arrow : (isVolley ? '#ffd166' : '#7be6c4'));
-          ctx.fillRect(-14, -4, 4, 2);
-          ctx.fillRect(-14, 2, 4, 2);
-          ctx.fillRect(-11, -3, 3, 2);
-          ctx.fillRect(-11, 1, 3, 2);
-          // Shaft
-          ctx.fillStyle = isSnipe ? '#ffd166' : (cStyle ? cStyle.shaft : (isVolley ? '#ffd166' : '#c89b6e'));
-          ctx.fillRect(-12, -1, 16, 2);
-          // Arrowhead
-          ctx.fillStyle = isSnipe ? '#ffffff' : (cStyle ? cStyle.tip : '#e6fbff');
-          ctx.beginPath();
-          ctx.moveTo(9, 0);
-          ctx.lineTo(2, -4);
-          ctx.lineTo(4, 0);
-          ctx.lineTo(2, 4);
-          ctx.closePath();
-          ctx.fill();
+          ctx.translate(ax, ay - arcLift);
+          if (isSnipe) {
+            ctx.rotate(angle);
+            ctx.fillStyle = '#ff5d73';
+            ctx.fillRect(-14, -4, 4, 2); ctx.fillRect(-14, 2, 4, 2);
+            ctx.fillStyle = '#ffd166';
+            ctx.fillRect(-12, -1, 16, 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(2, -4); ctx.lineTo(4, 0); ctx.lineTo(2, 4); ctx.closePath(); ctx.fill();
+          } else {
+            ctx.rotate(flight * Math.PI * 2.5);
+            const liqCol = cStyle ? cStyle.arrow : (isVolley ? '#ffd166' : '#7be6c4');
+            ctx.fillStyle = '#182236';
+            ctx.fillRect(-5, -4, 10, 9);
+            ctx.fillStyle = liqCol;
+            ctx.fillRect(-4, -2, 8, 6);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-3, -1, 2, 2);
+            ctx.fillStyle = '#c89b6e';
+            ctx.fillRect(-2, -7, 4, 3);
+          }
           ctx.restore();
 
           // Impact spark when the arrow lands
@@ -8118,6 +8213,40 @@
     lastFrameTime = now;
     visualTime += frameDt;
 
+    if (oilPuddles.length) {
+      if (running) {
+        let oilDotHit = false;
+        oilPuddles.forEach(p => {
+          p.ttl -= frameDt;
+          p.tickTimer = (p.tickTimer || 0) + frameDt;
+          if (p.tickTimer >= 0.5 && p.ttl > 0) {
+            p.tickTimer -= 0.5;
+            const splashDmg = Math.max(1, Math.ceil(heroDamage() * 0.4));
+            enemies.forEach(e => {
+              if (e.hp <= 0 || isUntargetable(e)) return;
+              if (e.x >= p.x && e.x < p.x + p.size && e.y >= p.y && e.y < p.y + p.size) {
+                e.hp -= splashDmg;
+                e.hitFlash = 0.08;
+                oilDotHit = true;
+                if (p.oilType && currentJob === 'coatings') {
+                  const prevCoat = coating;
+                  coating = p.oilType;
+                  applyStatus(e);
+                  coating = prevCoat;
+                }
+                addFloatingText(e.x, e.y, `-${splashDmg}`, p.oilType && COATING_STYLES[p.oilType] ? COATING_STYLES[p.oilType].arrow : '#7be6c4', 9);
+              }
+            });
+          }
+        });
+        if (oilDotHit) {
+          syncBloodHydras();
+          const oilKilled = enemies.filter(e => e.hp <= 0);
+          if (oilKilled.length) handleKilledEnemies(oilKilled, 'Oil slick dissolved a foe!');
+        }
+      }
+      oilPuddles = oilPuddles.filter(p => p.ttl > 0);
+    }
     if (attackEffects.length) {
       attackEffects = attackEffects
         .map(fx => ({...fx, ttl: fx.ttl - frameDt}))
@@ -8685,7 +8814,7 @@
     $('levelup-screen').style.display='none';
     $('over-screen').style.display='none';
     if($('job-screen')) $('job-screen').style.display='none';
-    snake=[]; prevSnake=[]; enemies=[]; crates=[]; coinDrops=[]; relicDrops=[]; floatingTexts=[]; attackEffects=[]; fireTiles=[]; voidTiles=[]; golemPillars=[]; waxTiles=[]; prismTiles=[]; waxSlowTime=0; dimmedTime=0;
+    snake=[]; prevSnake=[]; enemies=[]; crates=[]; coinDrops=[]; relicDrops=[]; floatingTexts=[]; attackEffects=[]; fireTiles=[]; voidTiles=[]; golemPillars=[]; waxTiles=[]; prismTiles=[]; oilPuddles=[]; waxSlowTime=0; dimmedTime=0;
     level=1; xp=0; eaten=0; coins=0; defeated=0; bossesSlain=0; overdriveStage=0; overdriveProgress=0;
     coating='venom';
     updateCoatingButton();
@@ -8728,8 +8857,8 @@
       ['berserker','🩸 Pyroclast','Blood Rush: +30% damage below 4 body segments. Melee hits one extra foe. Ram splashes nearby foes. Rampage grants 3× ATK SPD, +10% Ram DMG, and removes Ram CD for 5s; shorter post-hit i-frames.']
     ],
     archer:[
-      ['deadeye','🎯 Flashpoint','Critical hits deal 2× damage. Damage increases with distance. Piercing Lethal Shot auto-targets the nearest enemy in any direction and pierces foes behind it.'],
-      ['coatings','☣ Oilburst','Switch Bile Oil, Arc Tallow, and Pitch Oil with Q or the coating button. Each shot has 25% status chance; all three scale with ATK.']
+      ['deadeye','🎯 Flashpoint','Oils auto-target enemies as focused 1×1 splashes. Critical hits deal 2× damage and damage increases with distance. Piercing Shot auto-targets the nearest foe and pierces all in line.'],
+      ['coatings','☣ Oilburst','Imbues your 2×2 oil puddles with Bile Oil, Arc Tallow, or Pitch Oil (switch with Q or the Oil button). Enemies hit or standing in the 2×2 slick suffer status effects scaling with ATK.']
     ],
     mage:[
       ['fire','🔥 Kindler','Scorch: every hit burns (25% ATK/s, min 1, 3s). Inferno burns all in range (65% ATK/s, min 4, 8s). Mana Surge applies 2× Scorch (4s).'],
@@ -8918,6 +9047,20 @@
     }
   }
 
+  function spawnOilPuddle(tx, ty, oilType, size=2, duration=1.5) {
+    const half = size >= 3 ? 1 : 0;
+    const ox = Math.max(0, Math.min(N - size, tx - half));
+    const oy = Math.max(0, Math.min(N - size, ty - half));
+    oilPuddles.push({
+      x: ox, y: oy, size,
+      oilType: oilType || null,
+      ttl: duration, maxTtl: duration,
+      tickTimer: 0
+    });
+    if (oilPuddles.length > 24) oilPuddles.shift();
+    return { ox, oy, size };
+  }
+
   autoAttack=function(){
     if(!enemies.length) return;
     const h=snake[0], dist=e=>(e.x-h.x)**2+(e.y-h.y)**2;
@@ -8936,9 +9079,48 @@
     if(currentJob==='berserker') count++;
     const hits=valid.slice(0,count);
     let playedCrit=false;
+    let caskTriggered=false;
     let surgeTriggered=false, surgeShaved=0, surgeDmg=0;
     hits.forEach((e, idx)=>{
       if(e.disguised) revealMimic(e);
+      if (chosen === 'archer') {
+        const isDeadeye = currentJob === 'deadeye';
+        const oilKind = currentJob === 'coatings' ? coating : null;
+        const isHeavyCask = (idx === 0 && archerVolleyCooldown <= 0.05);
+        if (isHeavyCask) {
+          caskTriggered = true;
+          archerVolleyCooldown = Math.max(2.0, ARCHER_VOLLEY_CD - (masteryLevel('archer') >= 2 ? 0.5 : 0));
+          triggerShake(2.4, 0.12);
+        }
+        const pSize = isDeadeye ? 1 : (isHeavyCask ? 3 : 2);
+        const pDur = isHeavyCask ? 3.0 : 1.5;
+        const puddle = spawnOilPuddle(e.x, e.y, oilKind, pSize, pDur);
+        const splashTargets = isDeadeye
+          ? [e]
+          : enemies.filter(x => !isUntargetable(x) && x.x >= puddle.ox && x.x < puddle.ox + pSize && x.y >= puddle.oy && x.y < puddle.oy + pSize);
+        if (!splashTargets.includes(e) && !isUntargetable(e)) splashTargets.unshift(e);
+        splashTargets.forEach((t) => {
+          if (t.disguised) revealMimic(t);
+          let hit = rollHeroHit(t);
+          if (isHeavyCask && isDeadeye && !hit.isCrit) {
+            const mult = 2.0 + (stats.overcrit || 0) * 0.15;
+            hit = { ...hit, isCrit: true, dmg: Math.ceil(hit.dmg * mult) };
+          } else if (isHeavyCask && !hit.isCrit && masteryLevel('archer') >= 3 && Math.random() < 0.15) {
+            const mult = ((hasBerserkerEye || isDeadeye) ? 2.0 : 1.5) + (stats.overcrit || 0) * 0.15;
+            hit = { ...hit, isCrit: true, dmg: Math.ceil(hit.dmg * mult) };
+          }
+          t.hp -= hit.dmg;
+          t.hitFlash = isHeavyCask ? 0.16 : 0.12;
+          applyStatus(t);
+          if (hit.isCrit && !playedCrit) { playedCrit = true; sfx.crit(); triggerShake(2.5, 0.12); }
+          const lbl = isHeavyCask
+            ? (hit.isCrit ? `CASK CRIT -${hit.dmg}!` : `CASK -${hit.dmg}!`)
+            : (hit.isCrit ? `CRIT -${hit.dmg}!` : `-${hit.dmg}`);
+          addFloatingText(t.x, t.y, lbl, hit.isCrit ? '#ffd166' : (isHeavyCask ? '#7be6c4' : '#eef4ff'), hit.isCrit || isHeavyCask ? 12 : 10);
+        });
+        attackEffects.push({fromX:h.x,fromY:h.y,toX:e.x,toY:e.y,kind:isHeavyCask?'volley':'archer',coating:oilKind,ttl:0.26,maxTtl:0.26});
+        return;
+      }
       const isSurge = (chosen==='mage' && idx===0 && mageSurgeCooldown<=0.05);
       const hit=isSurge ? rollHeroHit(e, heroDamage()*2, true) : rollHeroHit(e);
       const rawHitDmg = hit.dmg;
@@ -9021,45 +9203,7 @@
         }
       }
     });
-    let volleyFired = 0;
-    if (chosen === 'archer' && archerVolleyCooldown <= 0.05) {
-      const livePool = valid.filter(e => e.hp > 0);
-      if (livePool.length > 0) {
-        archerVolleyCooldown = Math.max(2.0, ARCHER_VOLLEY_CD - (masteryLevel('archer') >= 2 ? 0.5 : 0));
-        for (let vi = 0; vi < 2; vi++) {
-          const curLive = valid.filter(e => e.hp > 0);
-          if (!curLive.length) break;
-          const vt = curLive[vi % curLive.length];
-          if (vt.disguised) revealMimic(vt);
-          const vh = rollHeroHit(vt);
-          vt.hp -= vh.dmg;
-          vt.hitFlash = 0.12;
-          applyStatus(vt);
-          if (vh.isCrit && !playedCrit) { playedCrit = true; sfx.crit(); triggerShake(2.5, 0.12); }
-          addFloatingText(
-            vt.x,
-            vt.y - 0.35 - vi * 0.35,
-            vh.isCrit ? `VOLLEY CRIT -${vh.dmg}!` : `VOLLEY -${vh.dmg}`,
-            vh.isCrit ? '#ffd166' : '#7be6c4',
-            vh.isCrit ? 11 : 9
-          );
-          attackEffects.push({
-            fromX: h.x, fromY: h.y,
-            toX: vt.x, toY: vt.y,
-            kind: 'volley',
-            coating: currentJob === 'coatings' ? coating : null,
-            offset: vi === 0 ? -5 : 5,
-            ttl: 0.28, maxTtl: 0.28
-          });
-          volleyFired++;
-        }
-        if (volleyFired > 0) {
-          sfx.arrow();
-          setTimeout(() => { if (!soundMuted && gameStarted && !gameOver && !paused) sfx.arrow(); }, 70);
-        }
-      }
-    }
-    if(!playedCrit && volleyFired === 0 && !surgeTriggered){
+    if(!playedCrit && !surgeTriggered){
       if(chosen==='warrior') sfx.sword();
       else if(chosen==='archer') sfx.arrow();
       else sfx.mage();
@@ -9067,7 +9211,7 @@
     syncBloodHydras();
     const killed=enemies.filter(e=>e.hp<=0);
     if(killed.length) handleKilledEnemies(killed);
-    else if(volleyFired > 0) $('status').textContent=`Twin Volley! Fired ${volleyFired} extra arrow${volleyFired===1?'':'s'}!`;
+    else if(caskTriggered) $('status').textContent=currentJob==='deadeye' ? '🍾 Heavy Cask! Guaranteed-crit 1×1 canister (3s)!' : '🍾 Heavy Cask! Splashed a 3×3 pressurized slick (3s)!';
     else if(surgeTriggered) $('status').textContent=`Mana Surge! ${surgeDmg} dmg${surgeShaved>0.05?` (-${surgeShaved.toFixed(1).replace(/\.0$/,'')}s Skill CD)`:''}!`;
     else $('status').textContent=`${currentJob?jobDisplayName():classes[chosen].name} strikes ${hits.length} foe${hits.length===1?'':'s'}!`;
   };
