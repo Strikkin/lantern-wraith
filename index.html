@@ -1644,7 +1644,7 @@
     <div class="class-title-block">
       <div class="tag">❖ The Sanctuary · Eternal Roguelite ❖</div>
       <h1>LANTERN <span>WRAITH</span></h1>
-      <div class="tag">Lantern Wraith · v0.8.2</div>
+      <div class="tag">Lantern Wraith · v0.8.3</div>
     </div>
     <div class="hub-currencies">
       <span class="hub-curr-pill shards" id="hub-shards-pill">✦ Shards: 0</span>
@@ -1715,7 +1715,8 @@
     </div>
 
     <div class="hub-pane" id="hub-pane-reliquary">
-      <p style="margin:0 0 8px;font-size:11.5px">Spend Warden Embers (from Bosses) to unlock your Starting Relic Slot and equip relics you've discovered in the Nave.</p>
+      <p style="margin:0 0 8px;font-size:11.5px">Spend Warden Embers (from Bosses) on permanent Ember Forgings or to unlock your Starting Relic Slot.</p>
+      <div class="reliquary-grid" id="ember-upgrades-grid" style="margin-bottom:10px"></div>
       <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
       <div class="reliquary-grid" id="reliquary-grid"></div>
     </div>
@@ -1787,7 +1788,7 @@
     <p id="over-meta" style="color:#d9a8ff;font-size:12px;margin-top:-4px"></p>
     <div class="over-actions">
       <button type="button" class="btn" id="again-btn">Rekindle Vigil</button>
-      <button type="button" class="btn secondary" id="switch-class-btn">Switch Aspect & Perks</button>
+      <button type="button" class="btn secondary" id="switch-class-btn">Return to Sanctuary</button>
     </div>
   </div>
 </div>
@@ -2992,6 +2993,18 @@
     { id:'spike',  name:'Iron Briars',     icon:'🌿', cost:3, desc:'Start with Lv1 Briars (thorns on contact).' },
     { id:'aegis',  name:'Sanctuary Seal',  icon:'🛡️', cost:5, desc:'Start with 1 Sanctuary Seal shield.' }
   ];
+  const EMBER_UPGRADE_DEFS = {
+    bossBane:   { name:"Warden's Bane",     icon:'⚔️', baseCost:4, step:4, max:3, desc:'+15% DMG vs Bosses' },
+    emberEdge:  { name:'Ember-Forged Edge', icon:'🔥', baseCost:5, step:5, max:3, desc:'+1 Starting ATK' },
+    bossHoard:  { name:"Sovereign's Hoard", icon:'👑', baseCost:4, step:4, max:3, desc:'+20% Boss Crowns' },
+    emberQuick: { name:'Kindled Quickness', icon:'⚡', baseCost:6, step:6, max:2, desc:'+1 Starting ATK SPD' }
+  };
+  const EMBER_UPGRADE_KEYS = Object.keys(EMBER_UPGRADE_DEFS);
+  function emberUpgradeCost(key) {
+    const def = EMBER_UPGRADE_DEFS[key];
+    const lvl = (meta.emberUpgrades && meta.emberUpgrades[key]) || 0;
+    return def.baseCost + lvl * def.step;
+  }
   const MASTERY_PERKS = {
     warrior: [
       'Rank 1: Base Pyrebound',
@@ -3032,6 +3045,7 @@
       relicSlotUnlocked: false,
       unlockedStartRelics: {},
       equippedStartRelic: null,
+      emberUpgrades: { bossBane:0, emberEdge:0, bossHoard:0, emberQuick:0 },
       torments: { restless:false, twin:false, ironclad:false, thinwick:false }
     };
   }
@@ -3052,6 +3066,9 @@
       base.relicSlotUnlocked = !!raw.relicSlotUnlocked;
       if (raw.unlockedStartRelics && typeof raw.unlockedStartRelics === 'object') base.unlockedStartRelics = { ...raw.unlockedStartRelics };
       if (typeof raw.equippedStartRelic === 'string') base.equippedStartRelic = raw.equippedStartRelic;
+      if (raw.emberUpgrades && typeof raw.emberUpgrades === 'object') {
+        EMBER_UPGRADE_KEYS.forEach(k => base.emberUpgrades[k] = Math.min(EMBER_UPGRADE_DEFS[k].max, Math.max(0, Number(raw.emberUpgrades[k]) || 0)));
+      }
       if (raw.torments && typeof raw.torments === 'object') {
         Object.keys(TORMENT_DEFS).forEach(k => base.torments[k] = !!raw.torments[k]);
       }
@@ -3304,6 +3321,33 @@
       }).join('');
     }
 
+    const eGrid = $('ember-upgrades-grid');
+    if (eGrid) {
+      eGrid.innerHTML = EMBER_UPGRADE_KEYS.map(key => {
+        const def = EMBER_UPGRADE_DEFS[key];
+        const lvl = (meta.emberUpgrades && meta.emberUpgrades[key]) || 0;
+        const maxed = lvl >= def.max;
+        const cost = emberUpgradeCost(key);
+        return `<div class="reliquary-card">
+          <div><b>${def.icon} ${def.name}</b><small>Lv ${lvl}/${def.max} · ${def.desc}</small></div>
+          <button type="button" class="meta-perk-btn" data-ember-upg="${key}" ${(maxed || meta.embers < cost) ? 'disabled' : ''}>${maxed ? 'MAXED' : `Forge · ${cost} 🔥`}</button>
+        </div>`;
+      }).join('');
+      eGrid.querySelectorAll('[data-ember-upg]').forEach(b => {
+        b.onclick = () => {
+          const key = b.dataset.emberUpg;
+          const def = EMBER_UPGRADE_DEFS[key];
+          const cost = emberUpgradeCost(key);
+          if (!meta.emberUpgrades) meta.emberUpgrades = { bossBane:0, emberEdge:0, bossHoard:0, emberQuick:0 };
+          if (!def || meta.emberUpgrades[key] >= def.max || meta.embers < cost) return;
+          meta.embers -= cost;
+          meta.emberUpgrades[key]++;
+          saveMeta(); sfx.relic();
+          renderMetaUI();
+          renderClassDetails();
+        };
+      });
+    }
     const slotBox = $('reliquary-slot-box');
     const rGrid = $('reliquary-grid');
     if (slotBox && rGrid) {
@@ -3376,6 +3420,7 @@
       saveMeta();
       sfx.coin();
       renderMetaUI();
+      renderClassDetails();
     });
   });
   $('meta-export-btn').addEventListener('click', () => {
@@ -3413,6 +3458,9 @@
         merged.relicSlotUnlocked = !!parsed.meta.relicSlotUnlocked;
         if (parsed.meta.unlockedStartRelics) merged.unlockedStartRelics = { ...parsed.meta.unlockedStartRelics };
         if (typeof parsed.meta.equippedStartRelic === 'string') merged.equippedStartRelic = parsed.meta.equippedStartRelic;
+        if (parsed.meta.emberUpgrades && typeof parsed.meta.emberUpgrades === 'object') {
+          EMBER_UPGRADE_KEYS.forEach(k => merged.emberUpgrades[k] = Math.min(EMBER_UPGRADE_DEFS[k].max, Math.max(0, Number(parsed.meta.emberUpgrades[k]) || 0)));
+        }
         if (parsed.meta.torments) Object.keys(TORMENT_DEFS).forEach(k => merged.torments[k] = !!parsed.meta.torments[k]);
         meta = merged;
         saveMeta();
@@ -3815,6 +3863,9 @@
   function rollHeroHit(target, baseDmg = heroDamage()) {
     let dmg = baseDmg;
     const effCrit = Math.min(100, (stats.crit || 1) + (hasBerserkerEye ? 30 : 0));
+    if (target && target.isBoss && meta.emberUpgrades && meta.emberUpgrades.bossBane > 0) {
+      dmg = Math.ceil(dmg * (1 + meta.emberUpgrades.bossBane * 0.15));
+    }
     const isCrit = Math.random() * 100 < effCrit;
     if (isCrit) dmg = Math.ceil(dmg * (((hasBerserkerEye || currentJob === 'deadeye') ? 2.0 : 1.5) + (stats.overcrit || 0) * 0.15));
     let frontBlocked = false;
@@ -4099,14 +4150,25 @@
     const box = $('class-detail-box');
     const c = classes[key];
     if (!box || !c) return;
+    const mLvl = masteryLevel(key);
     const bodyPerk = meta.perks.body || 0;
+    const masteryBody = (key === 'warrior' && mLvl >= 5) ? 1 : 0;
+    const thinPenalty = (meta.torments && meta.torments.thinwick) ? 1 : 0;
+    const startBodies = Math.max(1, 2 + (key === 'warrior' ? 1 : 0) + bodyPerk + masteryBody - thinPenalty);
     const critPerk = (meta.perks.crit || 0) * 5;
     const coinPerk = (meta.perks.coins || 0) * 10;
     const swiftBonus = (meta.perks.swift || 0) * 1.5;
-    const startBodies = 2 + (key === 'warrior' ? 1 : 0) + bodyPerk;
+    const emberAtk = (meta.emberUpgrades && meta.emberUpgrades.emberEdge) || 0;
+    const mightLvl = meta.perks.might || 0;
+    const startAtk = Math.ceil((c.stats.atk + emberAtk) * (1 + mightLvl * 0.10));
+    const emberQuick = (meta.emberUpgrades && meta.emberUpgrades.emberQuick) || 0;
+    const masteryQuick = (key === 'archer' && mLvl >= 4) ? 1 : 0;
+    const startAtkSpd = Math.min(MAX_ATK_SPD, c.stats.atkspd + emberQuick + masteryQuick);
+    const maxRng = c.maxRange + (key === 'archer' && mLvl >= 5 ? 1 : 0);
+    const startAoe = c.stats.aoe + (key === 'mage' && mLvl >= 5 ? 1 : 0);
     const startCrit = Math.min(MAX_CRIT_RATE, (c.stats.crit || 1) + critPerk);
     const startCd = Math.max(MIN_SKILL_CD, BASE_SKILL_CD - swiftBonus);
-    const aoeMax = c.aoeSteps[c.aoeSteps.length - 1];
+    const aoeMax = Math.max(startAoe, c.aoeSteps[c.aoeSteps.length - 1]);
     const aoeTrail = c.aoeSteps.join('→');
     const cleanSkillDesc = c.skillDesc.replace(/\s*\(Key:\s*E\)\s*$/i, '');
     const classRole = {
@@ -4125,19 +4187,19 @@
     box.innerHTML = `
       <div class="cd-head">
         <div class="cd-title"><span>${c.icon}</span><span>${c.name}</span></div>
-        <span class="cd-badge" style="color:${c.color};border-color:${c.color}66">Range ${c.stats.range}–${c.maxRange} · AOE max ${aoeMax}</span>
+        <span class="cd-badge" style="color:${c.color};border-color:${c.color}66">Range ${c.stats.range}–${maxRng} · AOE max ${aoeMax}</span>
       </div>
       <p class="cd-desc">${classRole}</p>
       <div class="cd-stats-grid">
-        <div class="cd-stat"><small>Start ATK</small><b class="accent">${c.stats.atk} dmg</b></div>
-        <div class="cd-stat"><small>ATK SPD</small><b>${c.stats.atkspd} / ${MAX_ATK_SPD}</b></div>
-        <div class="cd-stat"><small>Range</small><b>${c.stats.range} (Max ${c.maxRange})</b></div>
+        <div class="cd-stat"><small>Start ATK</small><b class="accent">${startAtk} dmg${startAtk > c.stats.atk ? ` (+${startAtk - c.stats.atk})` : ''}</b></div>
+        <div class="cd-stat"><small>ATK SPD</small><b>${startAtkSpd} / ${MAX_ATK_SPD}${startAtkSpd > c.stats.atkspd ? ` (+${startAtkSpd - c.stats.atkspd})` : ''}</b></div>
+        <div class="cd-stat"><small>Range</small><b>${c.stats.range} (Max ${maxRng})</b></div>
         <div class="cd-stat"><small>Move SPD</small><b>${c.stats.spd} (1.0x–2.0x)</b></div>
-        <div class="cd-stat"><small>AOE Steps</small><b>${c.stats.aoe} (${aoeTrail})</b></div>
+        <div class="cd-stat"><small>AOE Steps</small><b>${startAoe} (${aoeTrail})</b></div>
         <div class="cd-stat"><small>Crit Rate</small><b>${startCrit}%${critPerk ? ` (+${critPerk}%)` : ''}</b></div>
         <div class="cd-stat"><small>Skill CD</small><b>${startCd.toFixed(1)}s${swiftBonus ? ` (-${swiftBonus.toFixed(1)}s)` : ''}</b></div>
-        <div class="cd-stat"><small>Start Lanterns</small><b class="accent">${startBodies}${key === 'warrior' ? ' (+1 W)' : ''}${bodyPerk ? ` (+${bodyPerk} P)` : ''}</b></div>
-        <div class="cd-stat"><small>Start Crowns</small><b class="gold">${coinPerk}g</b></div>
+        <div class="cd-stat"><small>Start Lanterns</small><b class="accent">${startBodies}${key === 'warrior' ? ' (+1 W)' : ''}${bodyPerk + masteryBody ? ` (+${bodyPerk + masteryBody})` : ''}${thinPenalty ? ' (-1 T)' : ''}</b></div>
+        <div class="cd-stat"><small>Start Crowns</small><b class="gold">${coinPerk}C</b></div>
       </div>
       <div class="cd-extra">
         ${passiveHtml}
@@ -4232,6 +4294,8 @@
     for (let i = 0; i < totalBonusBodies; i++) appendBodyPart();
     if (meta.torments && meta.torments.thinwick && snake.length > 2) snake.pop();
     startingMaxBodies = snake.length - 1;
+    if (meta.emberUpgrades && meta.emberUpgrades.emberEdge > 0) stats.atk = (stats.atk || 1) + meta.emberUpgrades.emberEdge;
+    if (meta.emberUpgrades && meta.emberUpgrades.emberQuick > 0) stats.atkspd = Math.min(MAX_ATK_SPD, (stats.atkspd || 4) + meta.emberUpgrades.emberQuick);
     if (chosen === 'archer' && masteryLevel('archer') >= 4) stats.atkspd = Math.min(MAX_ATK_SPD, (stats.atkspd || 8) + 1);
     if (chosen === 'mage' && masteryLevel('mage') >= 5) stats.aoe = (stats.aoe || 2) + 1;
     reviveUsed = false; campfireTile = null; campfireOpen = false; campfireDiscountActive = false;
@@ -4677,7 +4741,7 @@
     $('cursed-body').textContent = Math.max(0, snake.length - 1);
     $('cursed-feedback').textContent = feedbackText;
     const closeCursedBtn = $('close-cursed-btn');
-    if (closeCursedBtn) closeCursedBtn.textContent = cursedBoughtThisVisit ? 'Leave Altar' : 'Leave Altar (+10g)';
+    if (closeCursedBtn) closeCursedBtn.textContent = cursedBoughtThisVisit ? 'Leave Altar' : 'Leave Altar (+10C)';
     const gfBtn = $('buy-glass-fang-btn');
     gfBtn.textContent = hasGlassFang ? 'Owned' : 'Buy · 120 crowns';
     gfBtn.disabled = hasGlassFang || coins < 120 || !gameStarted || gameOver;
@@ -4725,7 +4789,7 @@
       if (!cursedBoughtThisVisit) {
         coins += 10;
         sfx.coin();
-        if (snake.length) addFloatingText(snake[0].x, snake[0].y, 'SKIP +10g!', '#ffd166', 11);
+        if (snake.length) addFloatingText(snake[0].x, snake[0].y, 'SKIP +10C!', '#ffd166', 11);
         updateHud();
         $('status').textContent = 'Turned away from the Blood Altar and found 10 crowns! Press a direction to resume!';
       } else {
@@ -4987,6 +5051,7 @@
       const isLuckyBoss = !!(enemy.isBoss && (enemy.luckyCharm || (enemy.hydraState && enemy.hydraState.luckyCharm)));
       const isContractBoss = !!(enemy.isBoss && (enemy.hunterContract || (enemy.hydraState && enemy.hydraState.hunterContract)));
       if(enemy.enraged && dropCount > 0) dropCount += 1;
+      if(enemy.isBoss && dropCount > 0 && meta.emberUpgrades && meta.emberUpgrades.bossHoard > 0) dropCount = Math.round(dropCount * (1 + meta.emberUpgrades.bossHoard * 0.20));
       if(isContractBoss && dropCount > 0) dropCount = Math.round(dropCount * 1.25);
       if(hasMidasCurse && dropCount > 0) dropCount = Math.round(dropCount * 1.5);
       if(isLuckyBoss) dropCount = 0;
@@ -5632,7 +5697,8 @@
       }
     });
 
-    enemyClock++;
+    const worldStepScale = dt / 0.246;
+    enemyClock += worldStepScale;
     const tier = currentEnemyTier();
     if(enemyClock >= crateSpawnAt) {
       spawnCrate();
@@ -5655,7 +5721,7 @@
         // Keep bosses off the board until Level 6 (after Job Selection), with ~17–20s grace once unlocked.
         if(bossSpawnAt < enemyClock + 75) bossSpawnAt = enemyClock + 75;
       } else {
-        if(!firstBossWarned && bossSpawnAt - enemyClock === 12 && !enemies.some(e=>e.isBoss)) {
+        if(!firstBossWarned && bossSpawnAt - enemyClock <= 12 && !enemies.some(e=>e.isBoss)) {
           firstBossWarned = true;
           $('status').textContent = '⚠ A dark presence stirs — your first boss approaches!';
         }
@@ -5687,13 +5753,13 @@
     }
     }
     // Fractional charge supports smooth enemy speed increases from player SPD upgrades.
-    enemyMoveCharge += 1 / enemyMoveInterval(tier);
+    enemyMoveCharge += worldStepScale / enemyMoveInterval(tier);
     while(enemyMoveCharge >= 1) {
       enemyMoveCharge -= 1;
       moveEnemies();
     }
 
-    const rate = attacksPerTick();
+    const rate = attacksPerTick() * worldStepScale;
     const hasTargetInRange = () => enemies.some(inAttackRange) || crates.some(inAttackRange);
     if(hasTargetInRange()) {
       attackCharge += rate;
@@ -6565,7 +6631,7 @@
       } else if(!e.isBoss && e.enraged && e.kind !== 'voidCultist') {
         e.enrageStepToggle = !e.enrageStepToggle;
         if(e.enrageStepToggle) stepEnemyOnce(e);
-      } else if(!e.isBoss && e.kind === 'goblin' && (e.stolenCoins || 0) > 0 && enemyClock % 2 === 0) {
+      } else if(!e.isBoss && e.kind === 'goblin' && (e.stolenCoins || 0) > 0 && Math.floor(enemyClock) % 2 === 0) {
         stepEnemyOnce(e);
       }
     });
