@@ -1407,6 +1407,20 @@
   }
   .skin-card.equipped .skin-tag { border-color:var(--gold); color:var(--gold); background:#211808; }
   .skin-card.locked .skin-tag { border-color:#4a303a; color:#ff94a6; background:#1c0b11; }
+  .skin-xp-wrap { margin-top:4px; }
+  .skin-xp-row {
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:'Silkscreen', ui-monospace, monospace; font-size:7.5px; color:var(--soul); margin-bottom:2px;
+  }
+  .skin-xp-row.lv2 { color:var(--gold); }
+  .skin-xp-bar {
+    height:5px; background:#060912; border:1px solid #2b3a56; border-radius:2px; overflow:hidden;
+  }
+  .skin-xp-bar i {
+    display:block; height:100%; background:linear-gradient(90deg,#6c54d8,#9be8ff);
+  }
+  .skin-xp-bar.lv2 { border-color:#a8823c; }
+  .skin-xp-bar.lv2 i { background:linear-gradient(90deg,#e6a944,#fff29c); box-shadow:0 0 6px #ffd16688; }
   @media(max-width:480px) {
     .skin-grid { grid-template-columns:1fr; }
   }
@@ -1644,7 +1658,7 @@
     <div class="class-title-block">
       <div class="tag">❖ The Sanctuary · Eternal Roguelite ❖</div>
       <h1>LANTERN <span>WRAITH</span></h1>
-      <div class="tag">Lantern Wraith · v0.8.5</div>
+      <div class="tag">Lantern Wraith · v0.8.7</div>
     </div>
     <div class="hub-currencies">
       <span class="hub-curr-pill shards" id="hub-shards-pill">✦ Shards: 0</span>
@@ -2777,6 +2791,24 @@
       '...OODP.PDOO...',
       '.....O...O.....',
       '...............'
+    ],
+    // Gilded Scarab (armored gold-and-emerald treasure beetle)
+    gildedScarab: [
+      '...............',
+      '....OO...OO....',
+      '...OYO...OYO...',
+      '....OOGGGOO....',
+      '...OGYYYYYGO...',
+      '..OGYWWYYYGO...',
+      '.OOGYYYYYYYGOO.',
+      'OY.OGYKYKYGO.YO',
+      '.O.OGYGEGYGO.O.',
+      'OY.OGYGEGYGO.YO',
+      '.O.OGYYYYYGO.O.',
+      '...OGDDDDDGO...',
+      '....OOGGGOO....',
+      '.....O...O.....',
+      '...............'
     ]
   };
 
@@ -2871,9 +2903,9 @@
     skirmisher: 'Flame-Runner',
     coatings: 'Oilburst',
     deadeye: 'Flashpoint',
-    fire: 'Kindler',
-    ice: 'Shiver',
-    arcane: 'Flashbreak'
+    fire: 'Ash-Drifter',
+    ice: 'Soul-Linker',
+    arcane: 'Ossuary Caller'
   };
   function jobDisplayName(j = currentJob) {
     return (j && JOB_DISPLAY_NAMES[j]) || (j ? j[0].toUpperCase() + j.slice(1) : '');
@@ -2883,9 +2915,9 @@
     berserker:  { name:'🩸 Rampage',       desc:'3× attack speed; +10% Ram damage; no Ram cooldown for 5s (Key: E)' },
     skirmisher: { name:'💨 Shadow Dash',   desc:'Dash 3 tiles, 2× DMG, reset Ram, 1.5× Momentum (3s) & 1s i-frames (Key: E)' },
     deadeye:    { name:'🎯 Piercing Shot', desc:'Auto-aim nearest foe & pierce all in line: instakill / 50% boss HP (Key: E)' },
-    fire:       { name:'🔥 Inferno',       desc:'Burn foes in range (65% ATK/s, min 4, 8s) (Key: E)' },
-    ice:        { name:'❄ Frost Nova',     desc:'Freeze foes in range / slow bosses (Key: E)' },
-    arcane:     { name:'✦ Arcane Barrage', desc:'Blast 3 nearest foes for 2× DMG in r=2 (Key: E)' }
+    fire:       { name:'🌪️ Backdraft',       desc:'Collapse all smoke clouds for 2.5× ATK (+1 tile) & 1s stun (Key: E)' },
+    ice:        { name:'💀 Suffocate',        desc:'Detonate all Fume Marks for 2× ATK (+20% per marked foe) (Key: E)' },
+    arcane:     { name:'🪦 Grave Detonation', desc:'Raise 2 thralls & detonate all thralls for 2.5× ATK AOE (Key: E)' }
   };
 
   // --- 8-Bit Web Audio Chiptune Synth ---
@@ -3108,21 +3140,86 @@
     { id:'seraph',   name:'Stained-Glass Cherub', spriteKey:'seraph',   eyeY:6, achId:'ach_seraph3',  achName:'Prism Breaker',         achDesc:'Defeat ★ Stained-Glass Seraph 3 times', rainbow:true, palette:{ C:'#ffd166', D:'#7a6548', M:'#d9cbb4', H:'#fffaf0', E:'#ffd166', A:'#62b8ff', R:'#ff5d73', G:'#6ef0be', Y:'#ffe082' } },
     { id:'astral',   name:'Astral Belfry',        spriteKey:'default',  eyeY:6, achId:'ach_lv40',     achName:'Eternal Flame',         achDesc:'Reach Level 40 in a single run', palette:{ C:'#b59cff', D:'#1b1442', M:'#42338a', H:'#8a75e8', E:'#9be8ff', A:'#ffd166', R:'#ff5d73', G:'#f0b85c', Y:'#ffe082' } },
     { id:'duck',     name:'Bathhouse Duck',       spriteKey:'duck',     eyeY:5, achId:'ach_lv51',     achName:'Squeak of the Abyss',   achDesc:'Make it past Level 50 (reach LV 51+)', palette:{ C:'#ffd93b', D:'#c27d10', M:'#ffcf33', H:'#fff282', E:'#121622', A:'#ff7b29', R:'#ff5d73', G:'#f0b85c', Y:'#ffe082' } },
-    { id:'unicorn',  name:'Mythic Unicorn',       spriteKey:'unicorn',  eyeY:7, achId:'ach_boss2000', achName:'Dread Sovereign Slayer',achDesc:'Defeat 2,000+ Bosses total', rainbow:true, palette:{ C:'#ff9be8', D:'#8a7fa8', M:'#ebe6f7', H:'#ffffff', E:'#2b2042', A:'#7ce8ff', R:'#ff85c8', G:'#ffd166', Y:'#fff2b2' } }
+    { id:'unicorn',  name:'Mythic Unicorn',       spriteKey:'unicorn',  eyeY:7, achId:'ach_boss2000', achName:'Dread Sovereign Slayer',achDesc:'Defeat 2,000+ Bosses total', rainbow:true, palette:{ C:'#ff9be8', D:'#8a7fa8', M:'#ebe6f7', H:'#ffffff', E:'#2b2042', A:'#7ce8ff', R:'#ff85c8', G:'#ffd166', Y:'#fff2b2' } },
+    { id:'scarab',   name:'Golden Scarab',        spriteKey:'scarab',   eyeY:6, achId:'ach_scarab50', achName:'Scarab Cracker',        achDesc:'Defeat 50 Gilded Scarabs total', palette:{ C:'#ffd166', D:'#7d5314', M:'#d99b38', H:'#fff29c', E:'#7ef59b', A:'#6ef0be', R:'#ff5d73', G:'#2fb364', Y:'#ffe082' } },
+    { id:'storm',    name:'Storm-Lantern',        spriteKey:'storm',    eyeY:6, achId:'ach_biomes4',  achName:'Biome Walker',          achDesc:'Survive all 4 Biomes in one run (LV 30+)', palette:{ C:'#62e6ff', D:'#1c2b59', M:'#3b5998', H:'#9be8ff', E:'#ffe082', A:'#fff29c', R:'#ff5d73', G:'#62e6ff', Y:'#ffd166' } }
   ];
+  SKIN_HEADS.scarab = [
+    '...OO.....OO...',
+    '..OYO.....OYO..',
+    '...OOGGGGOOO...',
+    '..OGYYYYYYYGO..',
+    '..OGYHHYHHYGO..',
+    '.ODMKOOOOOKMDO.',
+    '.OMKKKKKKKKKMO.',
+    '.OMKKKKKKKKKMO.',
+    '.OMKKKKKKKKKMO.',
+    '.ODMMKOOOKMMDO.',
+    '..ODHMCGCMHDO..',
+    '..ODMMMMMMMDO..',
+    '..ODMMMDMMMDO..',
+    '...OOD.O.DOO...',
+    '.....O...O.....'
+  ];
+  SKIN_HEADS.storm = [
+    '......OO.......',
+    '.....OAYO......',
+    '....OAAYO......',
+    '...ODMMHMMDO...',
+    '..ODMMHHHMMDO..',
+    '.ODMKOOOOOKMDO.',
+    '.OMKKKKKKKKKMO.',
+    '.OMKKKKKKKKKMO.',
+    '.OMKKKKKKKKKMO.',
+    '.ODMMKOOOKMMDO.',
+    '..ODHMCACMHDO..',
+    '..ODMMMMMMMDO..',
+    '..ODMMMDMMMDO..',
+    '...OOD.O.DOO...',
+    '.....O...O.....'
+  ];
+  const SKIN_LV2_XP = 100;
   function defaultAchData() {
-    return { unlocked: {}, stats: { totalBossKills: 0 }, equippedSkin: 'default' };
+    return { unlocked: {}, stats: { totalBossKills: 0, totalScarabKills: 0 }, equippedSkin: 'default', skinXp: {} };
   }
   function loadAchData() {
     try {
       const raw = JSON.parse(localStorage.getItem(ACH_KEY));
       if (!raw || typeof raw !== 'object') return defaultAchData();
+      const sXp = {};
+      if (raw.skinXp && typeof raw.skinXp === 'object') {
+        Object.keys(raw.skinXp).forEach(k => { sXp[k] = Math.max(0, Number(raw.skinXp[k]) || 0); });
+      }
       return {
         unlocked: (raw.unlocked && typeof raw.unlocked === 'object') ? { ...raw.unlocked } : {},
-        stats: { totalBossKills: Math.max(0, Number(raw.stats && raw.stats.totalBossKills) || 0) },
-        equippedSkin: typeof raw.equippedSkin === 'string' ? raw.equippedSkin : 'default'
+        stats: {
+          totalBossKills: Math.max(0, Number(raw.stats && raw.stats.totalBossKills) || 0),
+          totalScarabKills: Math.max(0, Number(raw.stats && raw.stats.totalScarabKills) || 0)
+        },
+        equippedSkin: typeof raw.equippedSkin === 'string' ? raw.equippedSkin : 'default',
+        skinXp: sXp
       };
     } catch (_) { return defaultAchData(); }
+  }
+  function getSkinXp(skinId) {
+    return Math.max(0, Number(achData.skinXp && achData.skinXp[skinId]) || 0);
+  }
+  function getSkinLevel(skinId) {
+    return getSkinXp(skinId) >= SKIN_LV2_XP ? 2 : 1;
+  }
+  function addEquippedSkinXp(amount, announce=true) {
+    if (!amount || amount <= 0) return;
+    const eq = getEquippedSkin();
+    if (!achData.skinXp) achData.skinXp = {};
+    const before = getSkinXp(eq.id);
+    const after = Math.min(SKIN_LV2_XP, before + amount);
+    if (after === before) return;
+    achData.skinXp[eq.id] = after;
+    saveAchData();
+    if (announce && before < SKIN_LV2_XP && after >= SKIN_LV2_XP) {
+      achQueue.push({ achName: `SKIN LEVEL 2 · ${eq.name}`, skinName: 'Custom Particle Trail Unlocked!' });
+      sfx.relic();
+    }
   }
   let achData = loadAchData();
   let runLostLantern = false;
@@ -3163,6 +3260,13 @@
     if (bestiary.glassSeraph && bestiary.glassSeraph.kills >= 3) unlockAchievement('ach_seraph3', true);
     if (achData.stats.totalBossKills >= 50) unlockAchievement('ach_boss50', true);
     if (achData.stats.totalBossKills >= 2000) unlockAchievement('ach_boss2000', true);
+    const bestiaryScarabs = (bestiary.gildedScarab && bestiary.gildedScarab.kills) || 0;
+    if (bestiaryScarabs > (achData.stats.totalScarabKills || 0)) {
+      achData.stats.totalScarabKills = bestiaryScarabs;
+      saveAchData();
+    }
+    if ((achData.stats.totalScarabKills || 0) >= 50) unlockAchievement('ach_scarab50', true);
+    if (best >= 30) unlockAchievement('ach_biomes4', true);
     updateSkinSummaryUI();
   }
   function checkAchievements() {
@@ -3178,6 +3282,8 @@
     if (level >= 40) unlockAchievement('ach_lv40');
     if (level > 50) unlockAchievement('ach_lv51');
     if (achData.stats.totalBossKills >= 2000) unlockAchievement('ach_boss2000');
+    if ((achData.stats.totalScarabKills || 0) >= 50) unlockAchievement('ach_scarab50');
+    if (level >= 30) unlockAchievement('ach_biomes4');
   }
   function updateSkinSummaryUI() {
     const unlockedSkins = SKIN_CATALOG.filter(isSkinUnlocked).length;
@@ -3221,12 +3327,22 @@
       const equipped = eq.id === skin.id;
       const titleText = unlocked ? skin.name : '???';
       const descText = unlocked ? `${skin.achName}: ${skin.achDesc}` : '???';
+      const sXp = getSkinXp(skin.id);
+      const sLv = getSkinLevel(skin.id);
+      const sPct = Math.min(100, (sXp / SKIN_LV2_XP) * 100);
+      const xpHtml = unlocked
+        ? `<div class="skin-xp-wrap">
+            <div class="skin-xp-row${sLv >= 2 ? ' lv2' : ''}"><span>${sLv >= 2 ? '★ LV 2 · TRAIL ACTIVE' : 'LV 1 · TRAIL AT LV 2'}</span><span>${sLv >= 2 ? 'MAX' : `${sXp}/${SKIN_LV2_XP} XP`}</span></div>
+            <div class="skin-xp-bar${sLv >= 2 ? ' lv2' : ''}"><i style="width:${sPct.toFixed(1)}%"></i></div>
+          </div>`
+        : '';
       const tagText = equipped ? '★ EQUIPPED' : (unlocked ? 'TAP TO EQUIP' : 'LOCKED · ???');
       return `<button type="button" class="skin-card${equipped ? ' equipped' : ''}${unlocked ? '' : ' locked'}" data-skin-id="${skin.id}" ${unlocked ? '' : 'disabled'}>
         <canvas class="skin-preview" width="45" height="45" data-skin-cv="${skin.id}"></canvas>
         <div class="skin-info">
           <b>${titleText}</b>
           <span class="skin-ach">${descText}</span>
+          ${xpHtml}
           <span class="skin-tag">${tagText}</span>
         </div>
       </button>`;
@@ -3482,6 +3598,15 @@
         if (parsed.achData.stats && typeof parsed.achData.stats.totalBossKills === 'number') {
           achData.stats.totalBossKills = Math.max(achData.stats.totalBossKills, Math.floor(parsed.achData.stats.totalBossKills));
         }
+        if (parsed.achData.stats && typeof parsed.achData.stats.totalScarabKills === 'number') {
+          achData.stats.totalScarabKills = Math.max(achData.stats.totalScarabKills || 0, Math.floor(parsed.achData.stats.totalScarabKills));
+        }
+        if (parsed.achData.skinXp && typeof parsed.achData.skinXp === 'object') {
+          if (!achData.skinXp) achData.skinXp = {};
+          Object.keys(parsed.achData.skinXp).forEach(k => {
+            achData.skinXp[k] = Math.max(achData.skinXp[k] || 0, Math.floor(Number(parsed.achData.skinXp[k]) || 0));
+          });
+        }
         if (typeof parsed.achData.equippedSkin === 'string') {
           achData.equippedSkin = parsed.achData.equippedSkin;
         }
@@ -3521,7 +3646,8 @@
         { id:'broodBug', name:'Spore-Censer',         desc:'Flees and fires 3 moth-sparks every 3s.' },
         { id:'bugling',  name:'Moth-Spark',           desc:'Fast 1-HP spark. 1 XP, no crowns.' },
         { id:'goblin',      name:'Tithe-Rat',         desc:'Rare scavenger that steals dropped crowns.' },
-        { id:'voidCultist', name:'Rift-Chanter',      desc:'Keeps out of range & blasts a slowly tracking 3x3 rift.' }
+        { id:'voidCultist', name:'Rift-Chanter',      desc:'Keeps out of range & blasts a slowly tracking 3x3 rift.' },
+        { id:'gildedScarab',name:'Gilded Scarab',     desc:'Rare armored beetle that hugs edges dropping crowns; crack before it burrows for an Ember or Relic.' }
       ]
     },
     {
@@ -3658,6 +3784,122 @@
     glassSeraph:   { name: 'STAINED-GLASS SERAPH', sub: 'Weave between + and × prism beams!',           color: '#9be8ff' }
   };
   let fireTiles=[], voidTiles=[], golemPillars=[], waxTiles=[], prismTiles=[], oilPuddles=[];
+  let skinParticles=[], skinTrailTimer=0;
+  let smokeClouds=[], friendlyThralls=[], necroKillCounter=0, necroBossTimer=0;
+  function maxFriendlyThralls() {
+    const steps = classes.mage.aoeSteps;
+    return (stats.aoe || 2) >= steps[steps.length - 1] ? 4 : 3;
+  }
+  function spawnSmokeCloud(tx, ty, isPlume=false) {
+    const size = isPlume ? 3 : 2;
+    const half = isPlume ? 1 : 0;
+    const ox = Math.max(0, Math.min(N - size, tx - half));
+    const oy = Math.max(0, Math.min(N - size, ty - half));
+    smokeClouds.push({
+      x: ox, y: oy, size, isPlume,
+      ttl: 3.0, maxTtl: 3.0,
+      tickTimer: 0, moveTimer: 0
+    });
+    if (smokeClouds.length > 14) smokeClouds.shift();
+  }
+  function spawnFriendlyThrall(tx, ty, isCinder=false) {
+    const cap = maxFriendlyThralls();
+    if (friendlyThralls.length >= cap) {
+      if (!isCinder) return false;
+      friendlyThralls.shift();
+    }
+    friendlyThralls.push({
+      x: Math.max(0, Math.min(N - 1, tx)),
+      y: Math.max(0, Math.min(N - 1, ty)),
+      isCinder: !!isCinder,
+      ttl: 12.0, moveTimer: 0
+    });
+    addFloatingText(tx, ty, isCinder ? 'CINDER THRALL!' : 'THRALL RAISED!', isCinder ? '#ff8438' : '#b59cff', 10);
+    return true;
+  }
+  function detonateThrall(th, multOverride=null) {
+    const mult = multOverride || (th.isCinder ? 2.0 : 1.5);
+    const dmg = Math.max(1, Math.ceil(heroDamage() * mult));
+    attackEffects.push({ cx: th.x, cy: th.y, r: 1.6, kind: th.isCinder ? 'infernoRing' : 'arcaneBlast', ttl: 0.36, maxTtl: 0.36 });
+    let hitAny = false;
+    enemies.forEach(e => {
+      if (e.hp <= 0 || isUntargetable(e)) return;
+      if (Math.abs(e.x - th.x) <= 1 && Math.abs(e.y - th.y) <= 1) {
+        if (e.disguised) revealMimic(e);
+        e.hp -= dmg; e.hitFlash = 0.14; hitAny = true;
+        if (th.isCinder) applyBurn(e, fireScorchBurnDmg(), 3.0);
+        addFloatingText(e.x, e.y, `-${dmg}`, th.isCinder ? '#ff8438' : '#d0a8ff', 11);
+      }
+    });
+    return hitAny;
+  }
+  let biomeHazards = { puddles:[], grates:[], rifts:[], gustTimer:0, gustDir:{x:1,y:0}, gustFx:0, gratePhase:0, grateTimer:0, riftCooldown:0 };
+  function initBiomeHazards() {
+    const bIdx = currentBiome().idx;
+    biomeHazards = { puddles:[], grates:[], rifts:[], gustTimer:0, gustDir:{x:1,y:0}, gustFx:0, gratePhase:0, grateTimer:0, riftCooldown:0 };
+    const pickSpot = (size=1, avoid=[]) => {
+      for (let t = 0; t < 120; t++) {
+        const x = 1 + Math.floor(Math.random() * (N - size - 1));
+        const y = 1 + Math.floor(Math.random() * (N - size - 1));
+        if (Math.abs(x - 5) + Math.abs(y - 10) < 4) continue;
+        if (avoid.some(a => Math.abs(a.x - x) < 3 && Math.abs(a.y - y) < 3)) continue;
+        return { x, y };
+      }
+      return { x: 10, y: 10 };
+    };
+    if (bIdx === 0) {
+      // Flooded Nave: 3 shimmering 2x2 Water Puddles (boost Chill/Arc/Ice)
+      for (let i = 0; i < 3; i++) {
+        const p = pickSpot(2, biomeHazards.puddles);
+        biomeHazards.puddles.push({ x: p.x, y: p.y, size: 2 });
+      }
+    } else if (bIdx === 2) {
+      // Kiln Vaults: 5 Ember Grates that periodically heat up & scorch
+      for (let i = 0; i < 5; i++) {
+        const g = pickSpot(1, biomeHazards.grates);
+        biomeHazards.grates.push({ x: g.x, y: g.y });
+      }
+    } else if (bIdx === 3) {
+      // Astral Belfry: 1 pair of linked Warp Rifts on opposite sides
+      const r1 = { x: 2 + Math.floor(Math.random() * 5), y: 2 + Math.floor(Math.random() * (N - 4)) };
+      const r2 = { x: N - 7 + Math.floor(Math.random() * 5), y: 2 + Math.floor(Math.random() * (N - 4)) };
+      biomeHazards.rifts.push(r1, r2);
+    }
+  }
+  function isInWaterPuddle(gx, gy) {
+    return biomeHazards.puddles.some(p => gx >= p.x && gx < p.x + p.size && gy >= p.y && gy < p.y + p.size);
+  }
+  function spawnSkinTrailParticle(gx, gy) {
+    const eq = getEquippedSkin();
+    if (getSkinLevel(eq.id) < 2) return;
+    const px = gx * CELL + CELL / 2 + (Math.random() * 10 - 5);
+    const py = gy * CELL + CELL / 2 + (Math.random() * 10 - 5);
+    const styles = {
+      default:  { col:'#9be8ff', shape:'dot',    vy:-14, size:3 },
+      pumpkin:  { col:'#ff8c38', shape:'ember',  vy:-20, size:3 },
+      blackcat: { col:'#ffd166', shape:'star',   vy:-10, size:4 },
+      gilded:   { col:'#ffe294', shape:'glint',  vy:-12, size:3 },
+      cultist:  { col:'#ff5d73', shape:'ember',  vy:-16, size:3 },
+      moth:     { col:'#cba8ff', shape:'dot',    vy:-10, size:3 },
+      bones:    { col:'#dfe9ff', shape:'shard',  vy:8,   size:3 },
+      frost:    { col:'#b8f0ff', shape:'snow',   vy:14,  size:4 },
+      seraph:   { col:`hsl(${Math.floor((visualTime*140)%360)},95%,75%)`, shape:'star', vy:-12, size:4 },
+      astral:   { col:'#b59cff', shape:'star',   vy:-12, size:4 },
+      duck:     { col:'#c8f8ff', shape:'bubble', vy:-18, size:4 },
+      unicorn:  { col:['#ff9be8','#7ce8ff','#ffd166'][Math.floor(Math.random()*3)], shape:'star', vy:-14, size:4 },
+      scarab:   { col:Math.random()<0.65?'#ffd166':'#7ef59b', shape:'glint', vy:-12, size:3 },
+      storm:    { col:Math.random()<0.55?'#62e6ff':'#ffe082', shape:'spark', vy:-6,  size:4 }
+    };
+    const st = styles[eq.id] || styles.default;
+    skinParticles.push({
+      x: px, y: py,
+      vx: (Math.random() * 16 - 8),
+      vy: st.vy + (Math.random() * 8 - 4),
+      col: st.col, shape: st.shape, size: st.size,
+      ttl: 0.65, maxTtl: 0.65
+    });
+    if (skinParticles.length > 42) skinParticles.shift();
+  }
   let waxSlowTime=0, dimmedTime=0;
   let reviveUsed=false, campfireTile=null, campfireOpen=false, campfireDiscountActive=false, victoryOpen=false, victoryBossSpawned=false, victoryClaimed=false, endlessMode=false, runEmbersEarned=0;
   let cursedBoughtThisVisit = false;
@@ -3898,7 +4140,8 @@
   }
   const REGULAR_FOE_NAMES = {
     slime:'Tallow Slime', skeleton:'Risen Wax-Thrall', knight:'Lantern-Shield Warden',
-    broodBug:'Spore-Censer', bugling:'Moth-Spark', goblin:'Tithe-Rat', voidCultist:'Rift-Chanter'
+    broodBug:'Spore-Censer', bugling:'Moth-Spark', goblin:'Tithe-Rat', voidCultist:'Rift-Chanter',
+    gildedScarab:'Gilded Scarab'
   };
   function enrageEnemy(e) {
     if (!e || e.isBoss || e.enraged) return;
@@ -4327,6 +4570,8 @@
     shakeTime=0; shakeMag=0;
     skillCooldown=0; tickAccumulator=0;
     renderFloorForBiome(true);
+    initBiomeHazards();
+    skinParticles = []; skinTrailTimer = 0; smokeClouds = []; friendlyThralls = []; necroKillCounter = 0; necroBossTimer = 0;
     bossSpawnAt=firstBossDelay();
     enemySpawnAt=regularSpawnDelay(1);
     cursedBoughtThisVisit=false; lastBossBarKey='';
@@ -4992,6 +5237,7 @@
     if (realDeadBosses > 0) {
       achData.stats.totalBossKills += realDeadBosses;
       saveAchData();
+      addEquippedSkinXp(realDeadBosses * 5, true);
       const eliteKills = deadBosses.filter(b => b.isElite && !b.isHydraClone).length;
       const emberGain = Math.max(1, Math.round((realDeadBosses + eliteKills) * tormentRewardMult()));
       runEmbersEarned += emberGain;
@@ -5002,6 +5248,31 @@
     const beatSovereign = deadBosses.some(b => b.isVictoryBoss);
     enemies=enemies.filter(e=>e.hp>0);
     defeated+=killed.length;
+    if (currentJob === 'ice') {
+      const markedDead = killed.filter(e => (e.fumeMarkRemaining || 0) > 0);
+      if (markedDead.length) {
+        const popDmg = Math.max(1, Math.ceil(heroDamage() * 0.5));
+        markedDead.forEach(md => {
+          attackEffects.push({ cx: md.x, cy: md.y, r: 1.5, kind: 'arcaneBlast', ttl: 0.32, maxTtl: 0.32 });
+          enemies.forEach(oe => {
+            if (oe.hp <= 0 || isUntargetable(oe)) return;
+            if (Math.abs(oe.x - md.x) <= 1 && Math.abs(oe.y - md.y) <= 1) {
+              oe.hp -= popDmg; oe.hitFlash = 0.1;
+              oe.fumeMarkRemaining = 5.0;
+              addFloatingText(oe.x, oe.y, `POP -${popDmg}`, '#9be8ff', 10);
+            }
+          });
+        });
+      }
+    }
+    if (currentJob === 'arcane' && snake.length) {
+      necroKillCounter += killed.length;
+      while (necroKillCounter >= 3) {
+        necroKillCounter -= 3;
+        const src = killed[0] || snake[0];
+        spawnFriendlyThrall(src.x, src.y, false);
+      }
+    }
     if(chronoLevel > 0 && skillCooldown > 0) {
       const maxRefund = currentSkillMaxCooldown() * 0.5;
       const allowance = Math.max(0, maxRefund - chronoRefundedThisCast);
@@ -5045,6 +5316,26 @@
         dropCount = 10 + Math.floor(Math.random() * 5) + (eTier - 1) * 3;
       } else if(enemy.kind === 'goblin') {
         dropCount = (enemy.stolenCoins || 0) + 2 + Math.floor(Math.random() * 3) + Math.floor((eTier - 1) * 0.75);
+      } else if(enemy.kind === 'gildedScarab') {
+        dropCount = 4 + eTier * 2;
+        achData.stats.totalScarabKills = (achData.stats.totalScarabKills || 0) + 1;
+        saveAchData();
+        const scarabRelicPool = [];
+        if(magnetLevel < 3) scarabRelicPool.push({ kind:'magnet', name:'Lodestone Bell', weight:25 });
+        if(chronoLevel < 3) scarabRelicPool.push({ kind:'chrono', name:'Hourglass Shard', weight:22 });
+        if(vampLevel < 3)   scarabRelicPool.push({ kind:'vamp',   name:'Blood Chalice', weight:22 });
+        if(spikeLevel < 3)  scarabRelicPool.push({ kind:'spike',  name:'Iron Briars', weight:20 });
+        if (scarabRelicPool.length && Math.random() < 0.5) {
+          const sp = weightedPick(scarabRelicPool);
+          relicDrops.push({ x: enemy.x, y: enemy.y, kind: sp.kind });
+          droppedRelicNames.push(sp.name);
+        } else {
+          const emb = Math.max(1, Math.round(1 * tormentRewardMult()));
+          runEmbersEarned += emb;
+          meta.embers += emb;
+          saveMeta();
+          addFloatingText(enemy.x, enemy.y, `+${emb} 🔥 EMBER!`, '#ffd199', 12);
+        }
       } else if(enemy.kind === 'broodBug') {
         dropCount = 1 + Math.floor(Math.random() * 2) + Math.floor((eTier - 1) * 0.75);
       } else {
@@ -5382,6 +5673,20 @@
       if(hitVoid && takeHit('The Abyssal Wyrm\'s void wake consumed you!')) return;
       if(hitPillar && takeHit('You shattered against a Monolith Warden\'s rune obelisk!')) return;
       if(prismTiles.some(p=>p.x===head.x&&p.y===head.y&&p.active) && takeHit('The Stained-Glass Seraph\'s prism beam seared you!')) return;
+      if(biomeHazards.gratePhase === 2 && biomeHazards.grates.some(g=>g.x===head.x&&g.y===head.y) && takeHit('A Kiln Vault ember grate scorched you!')) return;
+      if(biomeHazards.rifts.length === 2 && biomeHazards.riftCooldown <= 0) {
+        const rIdx = biomeHazards.rifts.findIndex(r => r.x === head.x && r.y === head.y);
+        if (rIdx !== -1) {
+          const dest = biomeHazards.rifts[1 - rIdx];
+          head.x = dest.x; head.y = dest.y;
+          prevSnake[0] = { x: dest.x, y: dest.y };
+          biomeHazards.riftCooldown = 1.5;
+          invulnTime = Math.max(invulnTime, 0.45);
+          sfx.skill();
+          attackEffects.push({ cx: dest.x, cy: dest.y, r: 1.3, kind: 'arcaneBlast', ttl: 0.35, maxTtl: 0.35 });
+          addFloatingText(dest.x, dest.y, 'WARP!', '#d0a8ff', 11);
+        }
+      }
       if(waxTiles.some(w=>w.x===head.x&&w.y===head.y) && !hasHeavyScales) {
         if(waxSlowTime <= 0.1) addFloatingText(head.x, head.y, 'WAX SLOW!', '#ffe082', 10);
         waxSlowTime = 1.5;
@@ -5908,10 +6213,20 @@
     let kind = 'slime';
     const hasGoblin = enemies.some(e => e.kind === 'goblin');
     const hasBrood = enemies.some(e => e.kind === 'broodBug');
+    const hasScarab = enemies.some(e => e.kind === 'gildedScarab');
     const cultistCount = enemies.filter(e => e.kind === 'voidCultist').length;
     const roll = Math.random();
     if (level <= 2) {
       kind = 'slime';
+    } else if (!hasScarab && level >= 3 && Math.random() < 0.06) {
+      kind = 'gildedScarab';
+      hp = Math.max(5, Math.round(hp * 1.4));
+      const edgeSide = Math.floor(Math.random() * 4);
+      if (edgeSide === 0) { p.x = 0; p.y = Math.floor(Math.random() * N); }
+      else if (edgeSide === 1) { p.x = N - 1; p.y = Math.floor(Math.random() * N); }
+      else if (edgeSide === 2) { p.x = Math.floor(Math.random() * N); p.y = 0; }
+      else { p.x = Math.floor(Math.random() * N); p.y = N - 1; }
+      $('status').textContent = '🪲 A Gilded Scarab scuttled along the wall! Crack it before it burrows!';
     } else if (!hasGoblin && roll < (coinDrops.length > 0 ? 0.15 : 0.09)) {
       kind = 'goblin';
       hp = Math.max(3, Math.round(hp * 0.8));
@@ -5929,7 +6244,7 @@
     } else if (tier >= 2 && roll < 0.72) {
       kind = 'skeleton';
     }
-    const enraged = Math.random() < enragedSpawnChance();
+    const enraged = kind === 'gildedScarab' ? false : (Math.random() < enragedSpawnChance());
     if (enraged) hp = Math.round(hp * ENRAGED_HP_MULT);
     enemies.push({
       x:p.x, y:p.y, prevX:p.x, prevY:p.y, hp, maxHp:hp,
@@ -5937,6 +6252,7 @@
       bugId: kind === 'broodBug' ? nextBossId++ : null,
       bugSpawnTimer: 0,
       castCooldown: 0, castWarnTicks: 0, castTarget: null,
+      burrowTimer: kind === 'gildedScarab' ? 18.0 : 0, scarabSteps: 0, scarabDrops: 0,
       facing:{x:1, y:0}, pendingFacing:null, turnLag:0, stolenCoins:0,
       burnRemaining:0, burnTickTimer:0, hitFlash:0
     });
@@ -6163,6 +6479,7 @@
     const newTier = currentEnemyTier();
     if(newTier > prevTier) {
       renderFloorForBiome(true);
+      initBiomeHazards();
       const biomeName = currentBiome().name;
       const speedNote = newTier === 3 ? ' Enemies now move faster!' : '';
       pendingTierNotice = `⚠ ENTERING ${biomeName.toUpperCase()} (FOE LV ${newTier})! Stronger enemies & richer rewards.${speedNote}`;
@@ -6191,6 +6508,7 @@
     checkAchievements();
     if(gainedLevels>0) {
       leveledUpThisCycle = true;
+      addEquippedSkinXp(gainedLevels * 2, true);
       sfx.levelup();
       if(level >= 6 && !currentJob) openJobSelect();
       else openLevelUp(gainedLevels);
@@ -6580,6 +6898,29 @@
           candidates.sort((a,b) => (Math.abs(b.x-h.x)+Math.abs(b.y-h.y)) - (Math.abs(a.x-h.x)+Math.abs(a.y-h.y)));
           targetX=candidates[0].x; targetY=candidates[0].y;
         }
+      }
+      if(!e.isBoss && e.kind === 'gildedScarab') {
+        const isEdge = (px, py) => px === 0 || px === N - 1 || py === 0 || py === N - 1;
+        const candidates = [
+          {x:e.x+1,y:e.y}, {x:e.x-1,y:e.y}, {x:e.x,y:e.y+1}, {x:e.x,y:e.y-1}
+        ].filter(p => p.x>=0 && p.x<N && p.y>=0 && p.y<N &&
+          !snake.some(seg => seg.x===p.x && seg.y===p.y) &&
+          !crates.some(cr => cr.x===p.x && cr.y===p.y) &&
+          !enemies.some(other => other!==e && other.x===p.x && other.y===p.y));
+        const edgeCands = candidates.filter(p => isEdge(p.x, p.y));
+        const pool = edgeCands.length ? edgeCands : candidates;
+        if (pool.length) {
+          pool.sort((a,b) => (Math.abs(b.x-h.x)+Math.abs(b.y-h.y)) - (Math.abs(a.x-h.x)+Math.abs(a.y-h.y)));
+          const prevX = e.x, prevY = e.y;
+          e.facing = { x: Math.sign(pool[0].x - e.x), y: Math.sign(pool[0].y - e.y) };
+          e.x = pool[0].x; e.y = pool[0].y;
+          e.scarabSteps = (e.scarabSteps || 0) + 1;
+          if (e.scarabSteps % 2 === 0 && (e.scarabDrops || 0) < 6) {
+            e.scarabDrops = (e.scarabDrops || 0) + 1;
+            dropCoinsAt(prevX, prevY, 1);
+          }
+        }
+        return;
       }
       if(!e.isBoss && e.kind === 'goblin') {
         if(coinDrops.length > 0) {
@@ -7141,6 +7482,103 @@
       }
     });
 
+    // Biome Hazards: Flooded Nave Water Puddles, Kiln Vaults Ember Grates, Astral Belfry Warp Rifts
+    biomeHazards.puddles.forEach(p => {
+      const x = p.x * CELL, y = p.y * CELL, w = p.size * CELL;
+      const shim = 0.20 + 0.08 * Math.sin(visualTime * 3.5 + p.x);
+      ctx.save();
+      ctx.fillStyle = `rgba(98, 200, 255, ${shim.toFixed(2)})`;
+      ctx.fillRect(x + 2, y + 2, w - 4, w - 4);
+      ctx.strokeStyle = 'rgba(155, 232, 255, 0.38)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + 3, y + 3, w - 6, w - 6);
+      ctx.fillStyle = 'rgba(230, 251, 255, 0.45)';
+      ctx.fillRect(x + 8, y + 8 + Math.round(Math.sin(visualTime * 4 + p.y) * 2), 10, 2);
+      ctx.restore();
+    });
+    biomeHazards.grates.forEach(g => {
+      const x = g.x * CELL, y = g.y * CELL;
+      ctx.save();
+      ctx.fillStyle = '#1a1216';
+      ctx.fillRect(x + 2, y + 2, CELL - 4, CELL - 4);
+      if (biomeHazards.gratePhase === 2) {
+        const p = 0.72 + 0.22 * Math.sin(visualTime * 22 + g.x);
+        ctx.fillStyle = `rgba(255, 88, 28, ${p.toFixed(2)})`;
+        ctx.fillRect(x + 2, y + 2, CELL - 4, CELL - 4);
+        ctx.fillStyle = '#ffe082';
+        ctx.fillRect(x + 8, y + 8, CELL - 16, CELL - 16);
+      } else if (biomeHazards.gratePhase === 1) {
+        const p = 0.28 + 0.24 * Math.abs(Math.sin(visualTime * 12));
+        ctx.fillStyle = `rgba(255, 168, 60, ${p.toFixed(2)})`;
+        ctx.fillRect(x + 2, y + 2, CELL - 4, CELL - 4);
+      }
+      ctx.strokeStyle = biomeHazards.gratePhase === 2 ? '#ffd166' : '#4a3038';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 3, y + 3, CELL - 6, CELL - 6);
+      ctx.fillStyle = '#2d1e24';
+      ctx.fillRect(x + 9, y + 4, 2, CELL - 8);
+      ctx.fillRect(x + 19, y + 4, 2, CELL - 8);
+      ctx.restore();
+    });
+    biomeHazards.rifts.forEach((r, ri) => {
+      const cx = r.x * CELL + CELL / 2, cy = r.y * CELL + CELL / 2;
+      const rot = visualTime * (ri === 0 ? 3.5 : -3.5);
+      ctx.save();
+      ctx.strokeStyle = '#d0a8ff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cx, cy, CELL * 0.44, rot, rot + Math.PI * 1.5); ctx.stroke();
+      ctx.fillStyle = 'rgba(155, 232, 255, 0.32)';
+      ctx.beginPath(); ctx.arc(cx, cy, CELL * 0.28, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+    if (biomeHazards.gustFx > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, biomeHazards.gustFx) * 0.55;
+      ctx.strokeStyle = '#6ef0be';
+      ctx.lineWidth = 2;
+      const gd = biomeHazards.gustDir;
+      for (let gi = 0; gi < 8; gi++) {
+        const gx = ((gi * 83 + visualTime * 320 * (gd.x || 0.2)) % 600 + 600) % 600;
+        const gy = ((gi * 71 + visualTime * 320 * (gd.y || 0.2)) % 600 + 600) % 600;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx + (gd.x || 0) * 34, gy + (gd.y || 0) * 34);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Ash-Drifter drifting smoke clouds
+    smokeClouds.forEach(cl => {
+      const fade = Math.max(0, Math.min(1, cl.ttl / cl.maxTtl));
+      const x = cl.x * CELL, y = cl.y * CELL, w = cl.size * CELL;
+      ctx.save();
+      ctx.globalAlpha = fade * (cl.isPlume ? 0.52 : 0.40);
+      ctx.fillStyle = cl.isPlume ? '#8a75b8' : '#7d8da8';
+      ctx.fillRect(x + 2, y + 2, w - 4, w - 4);
+      ctx.globalAlpha = fade * 0.6;
+      ctx.fillStyle = cl.isPlume ? '#ffd166' : '#cfd9ea';
+      ctx.fillRect(x + 8, y + 8, w - 16, w - 16);
+      ctx.globalAlpha = fade * 0.85;
+      ctx.strokeStyle = cl.isPlume ? '#ffd166' : '#b8c8e0';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(x + 2, y + 2, w - 4, w - 4);
+      ctx.restore();
+    });
+    // Ossuary Caller friendly Wax-Wisp Thralls
+    friendlyThralls.forEach(th => {
+      const tx = th.x * CELL, ty = th.y * CELL + Math.round(Math.sin(visualTime * 8 + th.x) * 1.5);
+      ctx.save();
+      ctx.shadowColor = th.isCinder ? '#ff8438' : '#b59cff';
+      ctx.shadowBlur = 10;
+      drawPixelSprite(SPRITES.skeleton, th.isCinder
+        ? { O:'#06080f', B:'#ffd166', W:'#ffe0b2', H:'#ffffff', K:'#ff5d73', D:'#6e2612', M:'#e6631e' }
+        : { O:'#06080f', B:'#9be8ff', W:'#e6dcff', H:'#ffffff', K:'#62e6ff', D:'#2e1e59', M:'#7c5cd6' },
+      tx, ty, 2);
+      ctx.restore();
+    });
+
     // Emberdraw 2x2 (or 1x1 Flashpoint) fading oil puddles
     oilPuddles.forEach(p => {
       const fade = Math.max(0, Math.min(1, p.ttl / p.maxTtl));
@@ -7484,6 +7922,8 @@
           ? { O:'#06080f', W:'#ffffff', D:'#2b0918', P:'#9e285c', K:'#0c0512', E:'#ffd166' }
           : { O:'#06080f', W:'#ffffff', D:'#180d2b', P:'#5c359c', K:'#07040d', E:'#ff7ad9' },
         ex, eyBob, 2);
+      } else if(e.kind==='gildedScarab') {
+        drawPixelSprite(SPRITES.gildedScarab, { O:'#06080f', Y:'#ffd166', W:'#ffffff', G:'#2fb364', E:'#7ef59b', K:'#121812', D:'#8c5814' }, ex, eyBob, 2);
       } else if(e.kind==='goblin') {
         drawPixelSprite(SPRITES.goblin, { O:'#06080f', P:'#ff9eb5', G:'#62c471', Y:'#ffe082', C:'#9e6a3a', B:'#54381e' }, ex, eyBob, 2);
         if((e.stolenCoins || 0) > 0) {
@@ -7553,6 +7993,16 @@
         ctx.fillStyle = '#ffe082';
         ctx.fillRect(Math.round(ex + 5), Math.round(ey + 8 - flicker), 2, 3);
         ctx.fillRect(Math.round(ex + CELL - 7), Math.round(ey + 10 + flicker), 2, 3);
+      }
+      if((e.fumeMarkRemaining || 0) > 0) {
+        ctx.save();
+        ctx.strokeStyle = '#d0a8ff';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([3, 2]);
+        ctx.beginPath();
+        ctx.arc(Math.round(ex + CELL / 2), Math.round(ey + CELL / 2), CELL * 0.48, visualTime * 4, visualTime * 4 + Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
       }
       if(e.poisonRemaining > 0) {
         const drip = Math.round((visualTime * 16 + e.y * 3) % 6);
@@ -7624,6 +8074,39 @@
         }
       }
 
+    });
+
+    // Skin Lv2 custom particle trails
+    skinParticles.forEach(p => {
+      const a = Math.max(0, p.ttl / p.maxTtl);
+      ctx.save();
+      ctx.globalAlpha = a * 0.85;
+      if (p.shape === 'bubble') {
+        ctx.strokeStyle = p.col;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(Math.round(p.x), Math.round(p.y), p.size, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(Math.round(p.x - 1.5), Math.round(p.y - 2), 1.5, 1.5);
+      } else if (p.shape === 'star' || p.shape === 'glint') {
+        ctx.fillStyle = p.col;
+        const x = Math.round(p.x), y = Math.round(p.y), s = p.size;
+        ctx.fillRect(x - s/2, y - 1, s, 2);
+        ctx.fillRect(x - 1, y - s/2, 2, s);
+      } else if (p.shape === 'snow') {
+        ctx.fillStyle = p.col;
+        const x = Math.round(p.x), y = Math.round(p.y);
+        ctx.fillRect(x - 2, y, 5, 1);
+        ctx.fillRect(x, y - 2, 1, 5);
+      } else if (p.shape === 'spark') {
+        ctx.strokeStyle = p.col; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(p.x - 3, p.y - 2); ctx.lineTo(p.x, p.y + 1); ctx.lineTo(p.x + 3, p.y - 2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = p.col;
+        ctx.fillRect(Math.round(p.x - p.size/2), Math.round(p.y - p.size/2), p.size, p.size);
+      }
+      ctx.restore();
     });
 
     ctx.save();
@@ -8257,6 +8740,180 @@
         .map(ft => ({...ft, ttl: ft.ttl - frameDt}))
         .filter(ft => ft.ttl > 0);
     }
+    if (skinParticles.length) {
+      skinParticles.forEach(p => {
+        p.ttl -= frameDt;
+        p.x += p.vx * frameDt;
+        p.y += p.vy * frameDt;
+      });
+      skinParticles = skinParticles.filter(p => p.ttl > 0);
+    }
+    if (running) {
+      // Skin Lv2 particle trail emitter
+      if (snake.length) {
+        skinTrailTimer += frameDt;
+        if (skinTrailTimer >= 0.07) {
+          skinTrailTimer = 0;
+          spawnSkinTrailParticle(snake[0].x, snake[0].y);
+        }
+      }
+      // Gilded Scarab burrow countdown
+      let anyBurrowed = false;
+      enemies.forEach(e => {
+        if (!e.isBoss && e.kind === 'gildedScarab' && e.burrowTimer > 0) {
+          e.burrowTimer -= frameDt;
+          if (e.burrowTimer <= 0) {
+            e._burrowed = true;
+            anyBurrowed = true;
+            addFloatingText(e.x, e.y, 'BURROWED!', '#ffd166', 11);
+            attackEffects.push({ cx: e.x, cy: e.y, r: 0.9, kind: 'smokePuff', ttl: 0.4, maxTtl: 0.4 });
+          }
+        }
+      });
+      if (anyBurrowed) {
+        enemies = enemies.filter(e => !e._burrowed);
+        $('status').textContent = 'The Gilded Scarab burrowed beneath the flagstones!';
+      }
+      // Fumer Subclass updates: Ash-Drifter smokeClouds, Soul-Linker fumeMarks, Ossuary Caller thralls
+      enemies.forEach(e => {
+        if ((e.fumeMarkRemaining || 0) > 0) e.fumeMarkRemaining = Math.max(0, e.fumeMarkRemaining - frameDt);
+      });
+      if (smokeClouds.length) {
+        let cloudHit = false;
+        smokeClouds.forEach(cl => {
+          cl.ttl -= frameDt;
+          cl.tickTimer += frameDt;
+          cl.moveTimer += frameDt;
+          if (cl.moveTimer >= 0.6 && cl.ttl > 0) {
+            cl.moveTimer -= 0.6;
+            const live = enemies.filter(e => e.hp > 0 && !isUntargetable(e));
+            if (live.length) {
+              const cx = cl.x + (cl.size - 1) / 2, cy = cl.y + (cl.size - 1) / 2;
+              live.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
+              const t = live[0];
+              const dx = Math.sign(t.x - cx), dy = Math.sign(t.y - cy);
+              cl.x = Math.max(0, Math.min(N - cl.size, cl.x + dx));
+              cl.y = Math.max(0, Math.min(N - cl.size, cl.y + dy));
+            }
+          }
+          if (cl.tickTimer >= 0.5 && cl.ttl > 0) {
+            cl.tickTimer -= 0.5;
+            const cDmg = Math.max(1, Math.ceil(heroDamage() * (cl.isPlume ? 0.65 : 0.5)));
+            const cx = Math.floor(cl.x + cl.size / 2), cy = Math.floor(cl.y + cl.size / 2);
+            enemies.forEach(e => {
+              if (e.hp <= 0 || isUntargetable(e)) return;
+              if (e.x >= cl.x && e.x < cl.x + cl.size && e.y >= cl.y && e.y < cl.y + cl.size) {
+                e.hp -= cDmg; e.hitFlash = 0.08; cloudHit = true;
+                addFloatingText(e.x, e.y, `-${cDmg}`, cl.isPlume ? '#ffd166' : '#cfd9ea', 9);
+              } else if (cl.isPlume && !e.isBoss && Math.abs(e.x - cx) <= 2 && Math.abs(e.y - cy) <= 2) {
+                const px = e.x + Math.sign(cx - e.x), py = e.y + Math.sign(cy - e.y);
+                if (!snake.some(s => s.x === px && s.y === py) && !enemies.some(o => o !== e && o.x === px && o.y === py)) {
+                  e.x = px; e.y = py;
+                }
+              }
+            });
+          }
+        });
+        if (cloudHit) {
+          syncBloodHydras();
+          const ck = enemies.filter(e => e.hp <= 0);
+          if (ck.length) handleKilledEnemies(ck, 'Ash-Drifter smoke dissolved a foe!');
+        }
+        smokeClouds = smokeClouds.filter(cl => cl.ttl > 0);
+      }
+      if (currentJob === 'arcane' && enemies.some(e => e.isBoss)) {
+        necroBossTimer += frameDt;
+        if (necroBossTimer >= 8.0) {
+          necroBossTimer = 0;
+          if (snake.length) spawnFriendlyThrall(snake[0].x, snake[0].y, false);
+        }
+      }
+      if (friendlyThralls.length) {
+        let thrallExploded = false;
+        friendlyThralls.forEach(th => {
+          th.ttl -= frameDt;
+          th.moveTimer += frameDt;
+          if (th.moveTimer >= 0.32 && th.ttl > 0) {
+            th.moveTimer -= 0.32;
+            const live = enemies.filter(e => e.hp > 0 && !isUntargetable(e));
+            if (live.length) {
+              live.sort((a, b) => Math.hypot(a.x - th.x, a.y - th.y) - Math.hypot(b.x - th.x, b.y - th.y));
+              const t = live[0];
+              th.x = Math.max(0, Math.min(N - 1, th.x + Math.sign(t.x - th.x)));
+              th.y = Math.max(0, Math.min(N - 1, th.y + Math.sign(t.y - th.y)));
+              if (Math.abs(th.x - t.x) <= 1 && Math.abs(th.y - t.y) <= 1) {
+                th.ttl = 0;
+                if (detonateThrall(th)) thrallExploded = true;
+                sfx.crate();
+              }
+            }
+          }
+        });
+        if (thrallExploded) {
+          syncBloodHydras();
+          const tk = enemies.filter(e => e.hp <= 0);
+          if (tk.length) handleKilledEnemies(tk, 'Wax-Wisp Thrall detonated!');
+        }
+        friendlyThralls = friendlyThralls.filter(th => th.ttl > 0);
+      }
+      // Biome Hazard timers
+      const bIdx = currentBiome().idx;
+      if (biomeHazards.riftCooldown > 0) biomeHazards.riftCooldown = Math.max(0, biomeHazards.riftCooldown - frameDt);
+      if (biomeHazards.gustFx > 0) biomeHazards.gustFx = Math.max(0, biomeHazards.gustFx - frameDt);
+      if (bIdx === 1) {
+        // Soot Catacombs: Ash Gust every 7s pushes drifting soul-motes and crowns
+        biomeHazards.gustTimer += frameDt;
+        if (biomeHazards.gustTimer >= 7.0) {
+          biomeHazards.gustTimer = 0;
+          const dirs = [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
+          const gd = dirs[Math.floor(Math.random() * dirs.length)];
+          biomeHazards.gustDir = gd;
+          biomeHazards.gustFx = 0.75;
+          const pushItem = (it) => {
+            for (let s = 0; s < 2; s++) {
+              const nx = Math.max(0, Math.min(N - 1, it.x + gd.x));
+              const ny = Math.max(0, Math.min(N - 1, it.y + gd.y));
+              if (!snake.some(seg => seg.x === nx && seg.y === ny) && !crates.some(cr => cr.x === nx && cr.y === ny)) {
+                it.x = nx; it.y = ny;
+              }
+            }
+          };
+          pushItem(food);
+          coinDrops.forEach(pushItem);
+          playNoise(0.12, 0.045);
+          $('status').textContent = '💨 An Ash Gust swept soul-motes & crowns across the Catacombs!';
+        }
+      } else if (bIdx === 2 && biomeHazards.grates.length) {
+        // Kiln Vaults: Ember Grates cycle 0=dormant (4s) -> 1=warning (1.5s) -> 2=active (1.5s)
+        biomeHazards.grateTimer += frameDt;
+        const limit = biomeHazards.gratePhase === 0 ? 4.0 : 1.5;
+        if (biomeHazards.grateTimer >= limit) {
+          biomeHazards.grateTimer = 0;
+          biomeHazards.gratePhase = (biomeHazards.gratePhase + 1) % 3;
+          if (biomeHazards.gratePhase === 2) {
+            playNoise(0.09, 0.05);
+            // Scorch enemies standing on active grates
+            let grateHit = false;
+            enemies.forEach(e => {
+              if (e.hp <= 0 || isUntargetable(e)) return;
+              if (biomeHazards.grates.some(g => g.x === e.x && g.y === e.y)) {
+                const dmg = Math.max(2, Math.ceil(e.maxHp * 0.12));
+                e.hp -= dmg; e.hitFlash = 0.12; grateHit = true;
+                addFloatingText(e.x, e.y, `GRATE -${dmg}`, '#ff8438', 10);
+              }
+            });
+            if (grateHit) {
+              syncBloodHydras();
+              const gk = enemies.filter(e => e.hp <= 0);
+              if (gk.length) handleKilledEnemies(gk, 'A Kiln Ember Grate scorched a foe!');
+            }
+            if (snake.length && biomeHazards.grates.some(g => g.x === snake[0].x && g.y === snake[0].y)) {
+              takeHit('A Kiln Vault ember grate scorched you!');
+            }
+          }
+        }
+      }
+    }
 
     if (shakeTime > 0) {
       shakeTime = Math.max(0, shakeTime - frameDt);
@@ -8268,7 +8925,7 @@
       if (level >= 6) {
         const enrageLimit = currentEnrageTime();
         for (const e of enemies) {
-          if (!e.isBoss && !e.enraged) {
+          if (!e.isBoss && !e.enraged && e.kind !== 'gildedScarab') {
             e.fieldTime = (e.fieldTime || 0) + frameDt;
             if (e.fieldTime >= enrageLimit) enrageEnemy(e);
           }
@@ -8486,11 +9143,13 @@
     const mult = tormentRewardMult();
     const earnedShards = Math.max(1, Math.round((level + overdriveStage * 2 + bossesSlain * 2) * mult));
     const earnedMastery = Math.max(2, level + bossesSlain * 3);
+    const endSkinXp = Math.max(2, Math.floor(level / 2));
+    addEquippedSkinXp(endSkinXp, false);
     meta.shards += earnedShards;
     if (!meta.mastery) meta.mastery = { warrior:0, archer:0, mage:0 };
     meta.mastery[chosen] = (meta.mastery[chosen] || 0) + earnedMastery;
     saveMeta();
-    const metaMsg = `✦ +${earnedShards} Shards (${mult.toFixed(2)}×) · 🔥 +${runEmbersEarned} Embers · ⚔ +${earnedMastery} ${classes[chosen].name} Mastery XP`;
+    const metaMsg = `✦ +${earnedShards} Shards (${mult.toFixed(2)}×) · 🔥 +${runEmbersEarned} Embers · ⚔ +${earnedMastery} Mastery · 🎭 +${endSkinXp} Skin XP`;
     renderMetaUI();
     updateSkillButton(true); updateStartButton(); updateHud();
     const wasNewBest = level > 0 && level >= best;
@@ -8814,7 +9473,7 @@
     $('levelup-screen').style.display='none';
     $('over-screen').style.display='none';
     if($('job-screen')) $('job-screen').style.display='none';
-    snake=[]; prevSnake=[]; enemies=[]; crates=[]; coinDrops=[]; relicDrops=[]; floatingTexts=[]; attackEffects=[]; fireTiles=[]; voidTiles=[]; golemPillars=[]; waxTiles=[]; prismTiles=[]; oilPuddles=[]; waxSlowTime=0; dimmedTime=0;
+    snake=[]; prevSnake=[]; enemies=[]; crates=[]; coinDrops=[]; relicDrops=[]; floatingTexts=[]; attackEffects=[]; fireTiles=[]; voidTiles=[]; golemPillars=[]; waxTiles=[]; prismTiles=[]; oilPuddles=[]; skinParticles=[]; smokeClouds=[]; friendlyThralls=[]; necroKillCounter=0; necroBossTimer=0; biomeHazards={puddles:[],grates:[],rifts:[],gustTimer:0,gustDir:{x:1,y:0},gustFx:0,gratePhase:0,grateTimer:0,riftCooldown:0}; waxSlowTime=0; dimmedTime=0;
     level=1; xp=0; eaten=0; coins=0; defeated=0; bossesSlain=0; overdriveStage=0; overdriveProgress=0;
     coating='venom';
     updateCoatingButton();
@@ -8861,9 +9520,9 @@
       ['coatings','☣ Oilburst','Imbues your 2×2 oil puddles with Bile Oil, Arc Tallow, or Pitch Oil (switch with Q or the Oil button). Enemies hit or standing in the 2×2 slick suffer status effects scaling with ATK.']
     ],
     mage:[
-      ['fire','🔥 Kindler','Scorch: every hit burns (25% ATK/s, min 1, 3s). Inferno burns all in range (65% ATK/s, min 4, 8s). Mana Surge applies 2× Scorch (4s).'],
-      ['ice','❄ Shiver','Every hit has 15% chance to chill; 3 stacks freeze (slow bosses). Frost Nova freezes nearby foes. Mana Surge adds 2 Chill stacks.'],
-      ['arcane','✦ Flashbreak','Missiles explode in a 2-tile radius. 10% chance to bounce to another foe. Arcane Barrage blasts 3 foes. Mana Surge always bounces. Attacks are slightly slower (0.75×).']
+      ['fire','🌫️ Ash-Drifter','Attacks spawn drifting 2×2 smoke clouds (3s) ticking AOE DMG. Ember Surge spawns a 3×3 Choking Plume that pulls mobs inward. Skill: Backdraft collapses all clouds for 2.5× ATK & 1s stun.'],
+      ['ice','⛓️ Soul-Linker','Attacks chain to up to AOE foes within 3 tiles, applying Fume Mark (5s). Marked foes pop in a 3×3 burst on death. Surge chains +2 & deals 2× to marked. Skill: Suffocate detonates all marks (+20%/mark).'],
+      ['arcane','🦴 Ossuary Caller','Every 3 kills (or 8s vs solo boss) raises a friendly Wax-Wisp Thrall (max 3; 4 at max AOE) that chases & explodes for 1.5× ATK. Surge raises a burning Cinder Thrall (2×). Skill: Grave Detonation raises 2 & detonates all.']
     ]
   };
   const jobOverlay=document.createElement('div');
@@ -8924,7 +9583,8 @@
 
   function applyIceChill(target, stacks = 1) {
     if (!target || isUntargetable(target) || stacks <= 0) return;
-    target.chill = (target.chill || 0) + stacks;
+    const bonus = isInWaterPuddle(target.x, target.y) ? 1 : 0;
+    target.chill = (target.chill || 0) + stacks + bonus;
     if (!target.isBoss || !(target.controlImmune > 0)) {
       target.slowRemaining = Math.max(target.slowRemaining || 0, 2);
     }
@@ -8955,8 +9615,8 @@
       const h=snake[0], d=Math.abs(h.x-target.x)+Math.abs(h.y-target.y);
       r.dmg=Math.ceil(r.dmg*(1+d*0.08));
     }
-    if(!suppressChill && currentJob==='ice' && target && !isUntargetable(target) && Math.random()<0.15) {
-      applyIceChill(target, 1);
+    if(currentJob==='ice' && target && (target.fumeMarkRemaining || 0) > 0 && suppressChill) {
+      r.dmg = Math.ceil(r.dmg * 2.0);
     }
     return r;
   };
@@ -9006,8 +9666,8 @@
 
   function applyStatus(e){
     if(!e || e.hp <= 0 || isUntargetable(e)) return;
-    if(currentJob==='fire'){
-      applyBurn(e, fireScorchBurnDmg(), 3.0);
+    if(currentJob==='ice'){
+      e.fumeMarkRemaining = 5.0;
     }
     if(currentJob==='coatings' && Math.random()<0.25){
       if(coating==='venom'){
@@ -9021,7 +9681,8 @@
         addFloatingText(e.x, e.y, 'FLAME!', '#ff8438', 9);
       }
       if(coating==='paralysis'){
-        const paraRes = applyElementalMult(e, paralysisProcDmg(), 'paralysis');
+        const wetBoost = isInWaterPuddle(e.x, e.y) ? 1.25 : 1.0;
+        const paraRes = applyElementalMult(e, Math.ceil(paralysisProcDmg() * wetBoost), 'paralysis');
         e.hp -= paraRes.dmg;
         e.hitFlash = Math.max(e.hitFlash || 0, 0.12);
         if(e.isBoss){
@@ -9146,9 +9807,12 @@
           addFloatingText(h.x, h.y-0.4, `-${surgeShaved.toFixed(1).replace(/\.0$/,'')}s CD`, '#9be8ff', 10);
         }
         if(currentJob==='fire'){
-          applyBurn(e, fireScorchBurnDmg()*2, 4.0);
+          spawnSmokeCloud(e.x, e.y, true);
+          addFloatingText(e.x, e.y, 'CHOKING PLUME!', '#ffd166', 11);
         } else if(currentJob==='ice'){
-          applyIceChill(e, 2);
+          e.fumeMarkRemaining = 5.0;
+        } else if(currentJob==='arcane'){
+          spawnFriendlyThrall(e.x, e.y, true);
         }
         triggerShake(2.2, 0.12);
         playTone(440, 0.08, 'square', 0.05, 880);
@@ -9176,32 +9840,27 @@
         attackEffects.push({fromX:h.x,fromY:h.y,toX:e.x,toY:e.y,kind:chosen,coating:currentJob==='coatings'?coating:null,ttl:0.24,maxTtl:0.24});
       }
       if(isSurge && hit.isCrit && !playedCrit){ playedCrit=true; sfx.crit(); triggerShake(2.5,0.12); }
-      if(currentJob==='arcane'){
-        attackEffects.push({ cx:e.x, cy:e.y, r:2, kind:'arcaneBlast', ttl:0.26, maxTtl:0.26 });
-        const splashBase = Math.max(1, Math.ceil(rawHitDmg*0.7));
-        enemies.filter(x=>x!==e&&!isUntargetable(x)&&(x.x-e.x)**2+(x.y-e.y)**2<=4).forEach(x=>{
-          if(x.disguised) revealMimic(x);
-          const spRes = applyElementalMult(x, splashBase, 'arcane');
-          x.hp-=spRes.dmg;
-          x.hitFlash=0.1;
-          const spTag = spRes.mult < 1 ? ' RES' : (spRes.mult > 1 ? ' WEAK' : '');
-          const spCol = spRes.mult < 1 ? '#a89ebd' : (spRes.mult > 1 ? '#ffd166' : '#d0a8ff');
-          addFloatingText(x.x, x.y, `-${spRes.dmg}${spTag}`, spCol, 9);
-        });
-        if(isSurge || Math.random()<0.1){
-          const b=enemies.find(x=>x!==e&&!isUntargetable(x)&&x.hp>0);
-          if(b){
-            if(b.disguised) revealMimic(b);
-            const bnRes = applyElementalMult(b, rawHitDmg, 'arcane');
-            b.hp-=bnRes.dmg;
-            b.hitFlash=0.12;
-            const bnTag = bnRes.mult < 1 ? ' RES' : (bnRes.mult > 1 ? ' WEAK' : '');
-            const bnCol = bnRes.mult < 1 ? '#a89ebd' : (bnRes.mult > 1 ? '#ffd166' : '#b59cff');
-            addFloatingText(b.x, b.y, `BOUNCE -${bnRes.dmg}${bnTag}`, bnCol, 10);
-            attackEffects.push({fromX:e.x,fromY:e.y,toX:b.x,toY:b.y,kind:'mage',ttl:0.28,maxTtl:0.28});
-          }
-        }
+      if(currentJob==='fire' && !isSurge){
+        spawnSmokeCloud(e.x, e.y, false);
       }
+      if(currentJob==='ice'){
+        const chainMax = (stats.aoe || 2) + (isSurge ? 2 : 0);
+        let cur = e;
+        const visited = new Set([e]);
+        const chainDmg = Math.max(1, Math.ceil(rawHitDmg * 0.75));
+        for (let ci = 0; ci < chainMax; ci++) {
+          const next = enemies
+            .filter(x => !visited.has(x) && x.hp > 0 && !isUntargetable(x) && Math.hypot(x.x - cur.x, x.y - cur.y) <= 3.2)
+            .sort((a, b) => Math.hypot(a.x - cur.x, a.y - cur.y) - Math.hypot(b.x - cur.x, b.y - cur.y))[0];
+          if (!next) break;
+          visited.add(next);
+          if (next.disguised) revealMimic(next);
+          next.hp -= chainDmg; next.hitFlash = 0.1;
+          next.fumeMarkRemaining = 5.0;
+          addFloatingText(next.x, next.y, `CHAIN -${chainDmg}`, '#d0a8ff', 9);
+          attackEffects.push({ fromX: cur.x, fromY: cur.y, toX: next.x, toY: next.y, kind: 'mage', ttl: 0.24, maxTtl: 0.24 });
+          cur = next;
+        }      }
     });
     if(!playedCrit && !surgeTriggered){
       if(chosen==='warrior') sfx.sword();
@@ -9231,7 +9890,7 @@
     let deadeyeLine = [];
     let deadeyeAimEnd = null;
     let arcaneTargets = [];
-    if(currentJob==='guardian' || currentJob==='fire' || currentJob==='ice'){
+    if(currentJob==='guardian'){
       if(!near.length){
         if(blockedInRange.length){
           blockedInRange.forEach(b=>attackEffects.push({toX:b.x,toY:b.y,kind:'shieldBlock',ttl:0.35,maxTtl:0.35}));
@@ -9390,50 +10049,56 @@
       });
       $('status').textContent=`Piercing Lethal Shot hit ${deadeyeLine.length} foe${deadeyeLine.length===1?'':'s'}!`;
     } else if(currentJob==='fire'){
-      near.forEach(e=>{
-        if(e.disguised) revealMimic(e);
-        const bDmg = fireInfernoBurnDmg();
-        applyBurn(e, bDmg, 8.0);
-        addFloatingText(e.x, e.y, `BURN ${bDmg}/s!`, '#ff8438', 10);
-        attackEffects.push({fromX:h.x,fromY:h.y,toX:e.x,toY:e.y,kind:'burnApply',ttl:0.38,maxTtl:0.38});
-      });
-      blockedInRange.forEach(b=>attackEffects.push({toX:b.x,toY:b.y,kind:'shieldBlock',ttl:0.35,maxTtl:0.35}));
-      attackEffects.push({cx:h.x,cy:h.y,r:effR,kind:'infernoRing',ttl:0.45,maxTtl:0.45});
-      const bShown = fireInfernoBurnDmg();
-      $('status').textContent=`Inferno! Ignited ${near.length} foe${near.length===1?'':'s'} (${bShown} burn/s for 8s)!`;
-    } else if(currentJob==='ice'){
-      near.forEach(e=>{
-        if(e.disguised) revealMimic(e);
-        if(e.isBoss){
-          if(!(e.controlImmune>0)){
-            e.slowRemaining=5; e.controlImmune=10;
-            addFloatingText(e.x, e.y, 'SLOWED 5s!', '#9be8ff', 10);
-          } else {
-            addFloatingText(e.x, e.y, 'RESIST!', '#cfd9ea', 9);
+      // Ash-Drifter: Backdraft — collapse all smoke clouds for 2.5x ATK (+1 tile) & 1s stun
+      if (!smokeClouds.length && near.length) spawnSmokeCloud(near[0].x, near[0].y, false);
+      const collapsed = smokeClouds.slice();
+      smokeClouds = [];
+      const burstDmg = Math.ceil(heroDamage() * 2.5);
+      let hitsCount = 0;
+      collapsed.forEach(cl => {
+        const cx = cl.x + (cl.size - 1) / 2, cy = cl.y + (cl.size - 1) / 2;
+        attackEffects.push({ cx, cy, r: cl.size * 0.65 + 1.0, kind: 'infernoRing', ttl: 0.45, maxTtl: 0.45 });
+        enemies.forEach(e => {
+          if (e.hp <= 0 || isUntargetable(e)) return;
+          if (e.x >= cl.x - 1 && e.x <= cl.x + cl.size && e.y >= cl.y - 1 && e.y <= cl.y + cl.size) {
+            if (e.disguised) revealMimic(e);
+            e.hp -= burstDmg; e.hitFlash = 0.16; hitsCount++;
+            if (!e.isBoss) e.freezeRemaining = Math.max(e.freezeRemaining || 0, 1.0);
+            else if (!(e.controlImmune > 0)) { e.slowRemaining = Math.max(e.slowRemaining || 0, 1.5); e.controlImmune = 4; }
+            addFloatingText(e.x, e.y, `BACKDRAFT -${burstDmg}!`, '#ffd166', 12);
           }
-        } else {
-          e.freezeRemaining=1.5;
-          addFloatingText(e.x, e.y, 'FROZEN!', '#9be8ff', 10);
-        }
-      });
-      blockedInRange.forEach(b=>attackEffects.push({toX:b.x,toY:b.y,kind:'shieldBlock',ttl:0.35,maxTtl:0.35}));
-      attackEffects.push({cx:h.x,cy:h.y,r:effR,kind:'frostRing',ttl:0.45,maxTtl:0.45});
-      $('status').textContent=`Frost Nova! Chilled ${near.length} foe${near.length===1?'':'s'}!`;
-    } else if(currentJob==='arcane'){
-      const dmg = heroDamage()*2;
-      arcaneTargets.forEach(e=>{
-        attackEffects.push({fromX:h.x,fromY:h.y,toX:e.x,toY:e.y,kind:'mage',ttl:0.32,maxTtl:0.32});
-        attackEffects.push({cx:e.x,cy:e.y,r:2,kind:'arcaneBlast',ttl:0.38,maxTtl:0.38});
-        enemies.filter(x=>!isUntargetable(x)&&(x.x-e.x)**2+(x.y-e.y)**2<=4).forEach(x=>{
-          if(x.disguised) revealMimic(x);
-          const abRes = applyElementalMult(x, dmg, 'arcane');
-          x.hp-=abRes.dmg; x.hitFlash=0.14;
-          const abTag = abRes.mult < 1 ? ' RES' : (abRes.mult > 1 ? ' WEAK' : '');
-          const abCol = abRes.mult < 1 ? '#a89ebd' : (abRes.mult > 1 ? '#ffd166' : '#d0a8ff');
-          addFloatingText(x.x, x.y, `-${abRes.dmg}${abTag}`, abCol, 11);
         });
       });
-      $('status').textContent=`Arcane Barrage blasted ${arcaneTargets.length} zone${arcaneTargets.length===1?'':'s'}!`;
+      $('status').textContent = `🌪️ Backdraft collapsed ${collapsed.length} cloud${collapsed.length===1?'':'s'} (${hitsCount} hit${hitsCount===1?'':'s'})!`;
+    } else if(currentJob==='ice'){
+      // Soul-Linker: Suffocate — detonate all Fume Marks (+20% DMG per marked foe)
+      const marked = enemies.filter(e => e.hp > 0 && !isUntargetable(e) && (e.fumeMarkRemaining || 0) > 0);
+      const mult = 2.0 * (1 + marked.length * 0.2);
+      const dmg = Math.ceil(heroDamage() * mult);
+      marked.forEach(e => {
+        if (e.disguised) revealMimic(e);
+        e.hp -= dmg; e.hitFlash = 0.16;
+        e.fumeMarkRemaining = 0;
+        attackEffects.push({ cx: e.x, cy: e.y, r: 1.3, kind: 'arcaneBlast', ttl: 0.38, maxTtl: 0.38 });
+        addFloatingText(e.x, e.y, `SUFFOCATE -${dmg}!`, '#d0a8ff', 12);
+      });
+      $('status').textContent = `💀 Suffocate detonated ${marked.length} Fume Mark${marked.length===1?'':'s'} for ${dmg} DMG each!`;
+    } else if(currentJob==='arcane'){
+      // Ossuary Caller: Grave Detonation — raise 2 thralls & detonate all thralls for 2.5x ATK
+      for (let gi = 0; gi < 2; gi++) spawnFriendlyThrall(h.x, h.y, false);
+      const live = enemies.filter(e => e.hp > 0 && !isUntargetable(e));
+      const toBoom = friendlyThralls.slice();
+      friendlyThralls = [];
+      toBoom.forEach((th, ti) => {
+        if (live.length) {
+          const tgt = live[ti % live.length];
+          attackEffects.push({ fromX: th.x, fromY: th.y, toX: tgt.x, toY: tgt.y, kind: 'mage', ttl: 0.28, maxTtl: 0.28 });
+          th.x = tgt.x; th.y = tgt.y;
+        }
+        detonateThrall(th, 2.5);
+      });
+      sfx.slam(); triggerShake(3.8, 0.2);
+      $('status').textContent = `🪦 Grave Detonation! ${toBoom.length} thrall${toBoom.length===1?'':'s'} rushed & exploded!`;
     }
 
     syncBloodHydras();
