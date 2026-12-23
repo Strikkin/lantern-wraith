@@ -1822,6 +1822,83 @@
     text-align:center;
   }
   .shop-item.coop-gift { border-color:#3a6a85; background:#091521; }
+
+  .revive-pill-toast {
+    position:absolute;
+    top:10px;
+    left:50%;
+    transform:translateX(-50%) translateY(-10px) scale(0.92);
+    z-index:4;
+    pointer-events:none;
+    opacity:0;
+    padding:7px 16px;
+    border-radius:999px;
+    border:2px solid #ffd166;
+    background:linear-gradient(180deg, rgba(42, 22, 12, 0.96), rgba(18, 10, 18, 0.96));
+    color:#fff4d6;
+    font-family:'Silkscreen', ui-monospace, monospace;
+    font-size:10.5px;
+    letter-spacing:0.5px;
+    white-space:nowrap;
+    max-width:94%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    box-shadow:0 0 18px rgba(255, 209, 102, 0.45), 0 4px 14px rgba(0, 0, 0, 0.7);
+    transition:opacity .22s ease, transform .22s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .revive-pill-toast.show {
+    opacity:1;
+    transform:translateX(-50%) translateY(0) scale(1);
+  }
+  .revive-pill-toast.coop {
+    border-color:#7ce8ff;
+    background:linear-gradient(180deg, rgba(12, 34, 48, 0.96), rgba(8, 16, 28, 0.96));
+    color:#e6fbff;
+    box-shadow:0 0 18px rgba(124, 232, 255, 0.45), 0 4px 14px rgba(0, 0, 0, 0.7);
+  }
+
+  .ember-overlay {
+    position:absolute;
+    inset:2px;
+    background:rgba(10, 6, 14, 0.78);
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:16px 14px;
+    z-index:3;
+    backdrop-filter:blur(1.5px);
+  }
+  .ember-overlay.open { display:flex; }
+  .ember-overlay h2 {
+    font-family:'Cinzel', Georgia, serif;
+    font-size:clamp(22px, 5vw, 32px);
+    font-weight:900;
+    letter-spacing:2px;
+    margin:6px 0 6px;
+    color:#ffd199;
+    text-shadow:0 2px 0 #000, 0 0 18px rgba(255, 132, 56, 0.55);
+  }
+  .ember-overlay p {
+    margin:0 0 14px;
+    max-width:340px;
+    color:var(--bone);
+    font-size:11.5px;
+    line-height:1.45;
+  }
+  .ember-actions {
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    width:min(100%, 250px);
+  }
+  .revive-pill-toast.warn {
+    border-color:#ff8438;
+    background:linear-gradient(180deg, rgba(48, 18, 12, 0.96), rgba(22, 9, 12, 0.96));
+    color:#ffe0c2;
+    box-shadow:0 0 18px rgba(255, 132, 56, 0.5), 0 4px 14px rgba(0, 0, 0, 0.7);
+  }
 </style>
 </head>
 <body>
@@ -1840,6 +1917,16 @@
       </div>
       <div class="board-wrap" id="board-wrap">
         <canvas id="board" width="600" height="600" aria-label="Lantern Wraith necropolis board"></canvas>
+        <div class="revive-pill-toast" id="revive-pill-toast" role="status" aria-live="polite"></div>
+        <div class="ember-overlay" id="ember-overlay" aria-label="Ember State screen">
+          <div class="tag" style="color:#ff944d">❖ Ember State · Downed ❖</div>
+          <h2>FLAME DIMMED</h2>
+          <p id="ember-copy">Waiting for your partner to touch the Blue Revive Beacon, slay a Boss, or Rekindle you in the Market...</p>
+          <div class="ember-actions">
+            <button type="button" class="btn pill" id="ember-leave-btn">👻 Leave (Partner Continues)</button>
+            <button type="button" class="btn secondary pill" id="ember-end-both-btn">🕯️ End Run for Both</button>
+          </div>
+        </div>
         <div class="pause-overlay" id="pause-overlay" aria-label="Pause screen">
           <button type="button" class="pause-arrow" id="pause-prev-btn" aria-label="Switch pause page">◀</button>
           <div class="pause-stage">
@@ -1992,7 +2079,7 @@
       <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
       <div class="reliquary-grid" id="reliquary-grid"></div>
     </div>
-      <div class="hub-version">v0.9.11</div>
+      <div class="hub-version">v0.9.14</div>
     </div>
   </div>
 </div>
@@ -4324,7 +4411,7 @@
     if (skinParticles.length > 42) skinParticles.shift();
   }
   let waxSlowTime=0, dimmedTime=0;
-  let reviveUsed=false, campfireTile=null, campfireOpen=false, campfireDiscountActive=false, victoryOpen=false, victoryBossSpawned=false, victoryClaimed=false, endlessMode=false, endlessTier=0, runEmbersEarned=0;
+  let reviveUsed=false, earlyReviveUsed=false, reviveToastTimer=null, campfireTile=null, campfireOpen=false, campfireDiscountActive=false, victoryOpen=false, victoryBossSpawned=false, victoryClaimed=false, endlessMode=false, endlessTier=0, runEmbersEarned=0;
   function endlessRewardMult() { return endlessMode ? (1 + endlessTier * 0.25) : 1; }
   function endlessHpMult() { return endlessMode ? (1 + endlessTier * 0.22) : 1; }
   let cursedBoughtThisVisit = false;
@@ -5160,7 +5247,9 @@
     if (meta.emberUpgrades && meta.emberUpgrades.emberQuick > 0) stats.atkspd = Math.min(MAX_ATK_SPD, (stats.atkspd || 4) + meta.emberUpgrades.emberQuick);
     if (chosen === 'archer' && masteryLevel('archer') >= 4) stats.atkspd = Math.min(MAX_ATK_SPD, (stats.atkspd || 8) + 1);
     if (chosen === 'mage' && masteryLevel('mage') >= 5) stats.aoe = (stats.aoe || 2) + 1;
-    reviveUsed = false; campfireTile = null; campfireOpen = false; campfireDiscountActive = false;
+    reviveUsed = false; earlyReviveUsed = false; campfireTile = null;
+    if (typeof coop !== 'undefined') { coop.beaconTile = null; coop.emberState = false; }
+    if ($('ember-overlay')) $('ember-overlay').classList.remove('open'); campfireOpen = false; campfireDiscountActive = false;
     victoryOpen = false; victoryBossSpawned = false; victoryClaimed = false; endlessMode = false; endlessTier = 0; runEmbersEarned = 0;
     enemies=[]; crates=[]; coinDrops=[]; relicDrops=[]; floatingTexts=[]; attackEffects=[]; attackCharge=0; enemyClock=0; enemyMoveCharge=0; defeated=0; bossesSlain=0; runLostLantern=false; achBanner=null; achQueue=[]; runStartTime=performance.now(); firstBossWarned=false;
     magnetLevel=0; chronoLevel=0; vampLevel=0; spikeLevel=0; vampKillCounter=0; chronoRefundedThisCast=0; aegisCharges=0;
@@ -5438,7 +5527,26 @@
           const revKilled = enemies.filter(e => e.hp <= 0);
           if (revKilled.length) handleKilledEnemies(revKilled, 'Second Chance shattered nearby foes!');
         }
+        if (typeof showRevivePill === 'function') showRevivePill('✦ SECOND CHANCE! Flame Rekindled (+2 🏮)', 'gold');
         $('status').textContent = '✦ SECOND CHANCE! Your flame refused to die (+2 lanterns, 2s immune)!';
+        updateHud();
+        return false;
+      }
+      if (level <= 5 && !earlyReviveUsed) {
+        earlyReviveUsed = true;
+        invulnTime = 2.0;
+        appendBodyPart();
+        sfx.levelup(); triggerShake(4.2, 0.24);
+        if (snake.length) {
+          const h = snake[0];
+          attackEffects.push({ cx:h.x, cy:h.y, r:3.5, kind:'eliteSpawn', color:'#ffd166', ttl:0.5, maxTtl:0.5 });
+          addFloatingText(h.x, h.y, 'FLEDGLING SPARK!', '#ffd166', 12);
+          enemies.filter(e => !e.isBoss && Math.hypot(e.x - h.x, e.y - h.y) <= 3.5).forEach(e => { e.hp = 0; });
+          const revKilled = enemies.filter(e => e.hp <= 0);
+          if (revKilled.length) handleKilledEnemies(revKilled, 'Fledgling Spark cleared nearby foes!');
+        }
+        if (typeof showRevivePill === 'function') showRevivePill('🔥 FLEDGLING SPARK! Early-Game Revive (+1 🏮)', 'gold');
+        $('status').textContent = '🔥 FLEDGLING SPARK! Early-game revive saved you (+1 lantern, 2s immune)!';
         updateHud();
         return false;
       }
@@ -5538,9 +5646,10 @@
       coopSec.style.display = inCoop ? 'block' : 'none';
       if (inCoop) {
         const pDown = !!(coop.partner && coop.partner.emberState);
+        const revCost = level <= 5 ? 15 : 30;
         const revBtn = $('buy-coop-revive-btn');
-        revBtn.textContent = pDown ? 'Revive · 30 crowns' : 'Partner Alive';
-        revBtn.disabled = !active || !pDown || coins < 30;
+        revBtn.textContent = pDown ? `Revive · ${revCost} crowns` : 'Partner Alive';
+        revBtn.disabled = !active || !pDown || coins < revCost;
         const wBtn = $('buy-coop-ward-btn');
         wBtn.textContent = 'Send · 25 crowns';
         wBtn.disabled = !active || coins < 25;
@@ -5871,6 +5980,8 @@
       if (typeof coop !== 'undefined' && coop.active && coop.connected && coop.partner && coop.partner.emberState) {
         sendCoop({ type: 'revive', reason: 'boss' });
         coop.partner.emberState = false;
+        coop.beaconTile = null;
+        if (typeof showRevivePill === 'function') showRevivePill('✦ BOSS SLAIN! Partner Rekindled!', 'coop');
         addFloatingText(snake[0] ? snake[0].x : 10, snake[0] ? snake[0].y : 10, 'PARTNER REKINDLED!', '#7ce8ff', 12);
       }
       achData.stats.totalBossKills += realDeadBosses;
@@ -6597,6 +6708,17 @@
       campfireTile = null;
       openCampfire();
       return;
+    }
+    if(typeof coop !== 'undefined' && coop.beaconTile && head.x === coop.beaconTile.x && head.y === coop.beaconTile.y) {
+      coop.beaconTile = null;
+      if (coop.partner) coop.partner.emberState = false;
+      sendCoop({ type: 'revive', reason: 'beacon' });
+      sfx.levelup();
+      attackEffects.push({ cx: head.x, cy: head.y, r: 2.5, color: '#7ce8ff', kind: 'eliteSpawn', ttl: 0.45, maxTtl: 0.45 });
+      addFloatingText(head.x, head.y, 'PARTNER REKINDLED!', '#7ce8ff', 12);
+      if (typeof showRevivePill === 'function') showRevivePill('✦ EMBER BEACON LIT! Partner Revived!', 'coop');
+      $('status').textContent = '✦ You lit the Ember Beacon and revived your partner!';
+      updateHud();
     }
 
     if(pickedCoins > 0) {
@@ -8369,6 +8491,25 @@
       drawPixelSprite(SPRITES.campfire, { O:'#06080f', F:'#ff6a2b', Y:'#ffd166', W:'#ffffff', B:'#7a4d19' }, cx, cy, 2);
       ctx.restore();
     }
+    // Co-Op Ember Beacon (touch to revive downed partner)
+    if (typeof coop !== 'undefined' && coop.beaconTile) {
+      const bx = coop.beaconTile.x * CELL, by = coop.beaconTile.y * CELL;
+      const pulse = 0.65 + 0.35 * Math.sin(visualTime * 10);
+      ctx.save();
+      ctx.strokeStyle = `rgba(124, 232, 255, ${pulse.toFixed(2)})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(bx + CELL / 2, by + CELL / 2, CELL * (0.58 + 0.1 * Math.sin(visualTime * 8)), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.shadowColor = '#7ce8ff';
+      ctx.shadowBlur = 14;
+      drawPixelSprite(SPRITES.campfire, { O:'#06080f', F:'#7ce8ff', Y:'#e6fbff', W:'#ffffff', B:'#355578' }, bx, by, 2);
+      ctx.fillStyle = '#e6fbff';
+      ctx.font = 'bold 8px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('REVIVE', bx + CELL / 2, by - 4);
+      ctx.restore();
+    }
 
     // Destructible soot urns
     crates.forEach(cr => {
@@ -9898,7 +10039,8 @@
         sendCoop({ type: 'bothDead', reason });
       }
     }
-    if (typeof coop !== 'undefined') { coop.emberState = false; coop.forceEnd = false; }
+    if (typeof coop !== 'undefined') { coop.emberState = false; coop.forceEnd = false; coop.beaconTile = null; }
+    if ($('ember-overlay')) $('ember-overlay').classList.remove('open');
     paused=false; pausePage=0; awaitingDirection=false; shopOpen=false; cursedShopOpen=false; gameOver=true; eliteBanner=null;
     stop(); updatePauseOverlay();
     $('shop-screen').style.display='none';
@@ -11055,6 +11197,7 @@
     topic: '',
     partner: null,
     emberState: false,
+    beaconTile: null,
     forceEnd: false,
     resonanceTime: 0,
     resonanceCd: 0,
@@ -11064,6 +11207,16 @@
     'wss://broker.emqx.io:8084/mqtt',
     'wss://broker.hivemq.com:8884/mqtt'
   ];
+  function showRevivePill(text, style='gold') {
+    const el = $('revive-pill-toast');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'revive-pill-toast show' + (style === 'coop' ? ' coop' : (style === 'warn' ? ' warn' : ''));
+    if (reviveToastTimer) clearTimeout(reviveToastTimer);
+    reviveToastTimer = setTimeout(() => {
+      el.classList.remove('show');
+    }, 3600);
+  }
   function randomRoomCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let s = '';
@@ -11097,6 +11250,8 @@
     coop.resonanceCd = 0;
     if ($('coop-setup-view')) $('coop-setup-view').style.display = 'block';
     if ($('coop-lobby-view')) $('coop-lobby-view').style.display = 'none';
+    if ($('ember-overlay')) $('ember-overlay').classList.remove('open');
+    coop.beaconTile = null;
   }
   function connectCoopChannel(roomCode, isHost, brokerIdx=0) {
     if (typeof mqtt === 'undefined') {
@@ -11148,8 +11303,10 @@
         } else if (msg.type === 'leave') {
           const wasPlaying = gameStarted && !gameOver;
           coop.connected = false;
+          coop.beaconTile = null;
           if (wasPlaying) {
             $('status').textContent = '👻 Partner left the Veil. Continuing solo!';
+            showRevivePill('👻 Partner left — continuing solo!', 'coop');
             if (coop.emberState) reviveFromEmberState('disconnect');
             coop.active = false;
             updateHud();
@@ -11234,7 +11391,31 @@
       start();
     } else if (msg.type === 'state') {
       if (!coop.partner) coop.partner = {};
-      coop.partner.snake = Array.isArray(msg.snake) ? msg.snake : [];
+      const nextSnake = Array.isArray(msg.snake) ? msg.snake : [];
+      const curSnake = Array.isArray(coop.partner.snake) ? coop.partner.snake : [];
+      const moved = nextSnake.length > 0 && (
+        !curSnake.length ||
+        curSnake[0].x !== nextSnake[0].x ||
+        curSnake[0].y !== nextSnake[0].y
+      );
+      if (moved) {
+        // Snapshot current visually interpolated position as the new start point to prevent snapping
+        const prevDur = coop.partner.interpDur || 0.24;
+        const curA = Math.max(0, Math.min(1, (coop.partner.interpT || 0) / prevDur));
+        const oldPrev = Array.isArray(coop.partner.prevSnake) ? coop.partner.prevSnake : curSnake;
+        coop.partner.prevSnake = nextSnake.map((seg, i) => {
+          const c = curSnake[i] || curSnake[curSnake.length - 1] || seg;
+          const p = oldPrev[i] || c;
+          return { x: lerpWrapped(p.x, c.x, curA), y: lerpWrapped(p.y, c.y, curA) };
+        });
+        coop.partner.interpT = 0;
+        coop.partner.interpDur = Math.max(0.08, Math.min(0.45, (Number(msg.tickMs) || 240) / 1000));
+      } else if (!curSnake.length && nextSnake.length) {
+        coop.partner.prevSnake = nextSnake.map(s => ({ x: s.x, y: s.y }));
+        coop.partner.interpT = 1;
+        coop.partner.interpDur = 0.24;
+      }
+      coop.partner.snake = nextSnake;
       coop.partner.dir = msg.dir || { x: 1, y: 0 };
       coop.partner.level = msg.level || 1;
       coop.partner.lanterns = msg.lanterns || 0;
@@ -11284,7 +11465,11 @@
       coop.partner.emberState = !!msg.active;
       if (msg.active) {
         sfx.hit();
-        $('status').textContent = '🕯️ Partner entered Ember State! Slay a Boss or buy Rekindle in the Market!';
+        coop.beaconTile = findSpawnTile(4);
+        showRevivePill('🔥 PARTNER DOWN! Touch the Blue Revive Beacon!', 'warn');
+        $('status').textContent = '🕯️ Partner down! Touch the glowing Blue Beacon, slay a Boss, or use Market!';
+      } else {
+        coop.beaconTile = null;
       }
       updateHud();
     } else if (msg.type === 'revive') {
@@ -11298,17 +11483,20 @@
   }
   function enterEmberState(reason) {
     coop.emberState = true;
+    coop.emberReason = reason || 'Your lantern was extinguished!';
     stop();
     paused = false; awaitingDirection = false; shopOpen = false; cursedShopOpen = false;
     $('shop-screen').style.display = 'none';
     $('cursed-shop-screen').style.display = 'none';
+    if ($('ember-overlay')) $('ember-overlay').classList.add('open');
     sfx.hit(); triggerShake(4, 0.25);
     sendCoop({ type: 'ember', active: true });
-    $('status').textContent = '🕯️ EMBER STATE! Waiting for your partner to slay a Boss or Rekindle you...';
+    $('status').textContent = '🕯️ EMBER STATE! Wait for a revive, or choose Leave to let your partner continue solo.';
     updateHud();
   }
   function reviveFromEmberState(source='partner') {
     coop.emberState = false;
+    if ($('ember-overlay')) $('ember-overlay').classList.remove('open');
     snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
     dir = { x: 1, y: 0 }; dirQueue = [];
     syncPrevPositions();
@@ -11316,6 +11504,7 @@
     sfx.levelup(); triggerShake(3.5, 0.2);
     attackEffects.push({ cx: 10, cy: 10, r: 3.0, color: '#7ce8ff', kind: 'eliteSpawn', ttl: 0.5, maxTtl: 0.5 });
     addFloatingText(10, 10, 'REKINDLED!', '#7ce8ff', 13);
+    showRevivePill(source === 'beacon' ? '✦ REKINDLED BY EMBER BEACON! (+2 🏮)' : (source === 'boss' ? '✦ BOSS SLAIN — REKINDLED! (+2 🏮)' : '✦ PARTNER REKINDLED YOU! (+2 🏮)'), 'coop');
     $('status').textContent = source === 'boss'
       ? '✦ Partner slew a Boss — you are REKINDLED! Press a direction to move!'
       : '✦ Partner rekindled your flame! Press a direction to move!';
@@ -11326,38 +11515,73 @@
   function drawPartnerGhost() {
     if (!coop.active || !coop.connected || !coop.partner || !coop.partner.snake || !coop.partner.snake.length || coop.partner.emberState) return;
     const pSnake = coop.partner.snake;
+    const pPrev = Array.isArray(coop.partner.prevSnake) ? coop.partner.prevSnake : pSnake;
+    const pAlpha = Math.max(0, Math.min(1, (coop.partner.interpT || 0) / (coop.partner.interpDur || 0.24)));
     const pSkin = SKIN_CATALOG.find(s => s.id === coop.partner.skinId) || SKIN_CATALOG[0];
     const headGrid = SKIN_HEADS[pSkin.spriteKey] || SPRITES.snakeHead;
+    const pDir = coop.partner.dir || { x: 1, y: 0 };
     const ghostPal = {
       O:'#0a1424', K:'#0c1829', W:'#e6fbff', I:'#355578', S:'#7ce8ff',
       C:'#7ce8ff', D:'#285270', M:'#5cb8e6', H:'#b8f4ff', E:'#ffffff', A:'#b59cff', R:'#7ce8ff', G:'#9be8ff', Y:'#e6fbff'
     };
     ctx.save();
     ctx.globalAlpha = 0.42;
+    if (pSnake.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(124, 232, 255, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([3, 3]);
+      for (let i = 1; i < pSnake.length; i++) {
+        const a = pSnake[i - 1], ap = pPrev[i - 1] || a;
+        const b = pSnake[i], bp = pPrev[i] || b;
+        const ax = lerpWrapped(ap.x, a.x, pAlpha), ay = lerpWrapped(ap.y, a.y, pAlpha);
+        const bx = lerpWrapped(bp.x, b.x, pAlpha), by = lerpWrapped(bp.y, b.y, pAlpha);
+        if (Math.abs(ax - bx) <= 1.5 && Math.abs(ay - by) <= 1.5) {
+          ctx.beginPath();
+          ctx.moveTo(ax * CELL + CELL / 2, ay * CELL + CELL / 2);
+          ctx.lineTo(bx * CELL + CELL / 2, by * CELL + CELL / 2);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
     for (let i = pSnake.length - 1; i >= 0; i--) {
       const seg = pSnake[i];
-      const px = seg.x * CELL, py = seg.y * CELL + Math.round(Math.sin(visualTime * 5 + i) * 1.2);
+      const pseg = pPrev[i] || seg;
+      const ix = lerpWrapped(pseg.x, seg.x, pAlpha);
+      const iy = lerpWrapped(pseg.y, seg.y, pAlpha);
+      const bob = Math.round(Math.sin(visualTime * 5 + i) * 1.2);
       if (i === 0) {
-        drawPixelSprite(headGrid, ghostPal, px, py, 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(px + 10, py + 12, 2, 4);
-        ctx.fillRect(px + 18, py + 12, 2, 4);
+        drawWrapped(ix, iy, (px, py) => {
+          drawPixelSprite(headGrid, ghostPal, px, py + bob, 2);
+          ctx.fillStyle = '#ffffff';
+          const baseEyeY = pSkin.eyeY || 6;
+          const eyeY = pDir.y < 0 ? baseEyeY - 0.5 : (pDir.y > 0 ? baseEyeY + 0.5 : baseEyeY);
+          const eyeCols = pDir.x < 0 ? [4.5, 8.5] : (pDir.x > 0 ? [5.5, 9.5] : [5, 9]);
+          eyeCols.forEach(ec => ctx.fillRect(Math.round(px + ec * 2), Math.round(py + bob + eyeY * 2), 2, 4));
+        });
       } else {
-        drawPixelSprite(SPRITES.snakeBody, ghostPal, px, py, 2);
+        drawWrapped(ix, iy, (px, py) => {
+          drawPixelSprite(SPRITES.snakeBody, ghostPal, px, py + bob, 2);
+        });
       }
     }
     if (coop.partner.tag) {
-      const h = pSnake[0];
+      const h = pSnake[0], ph = pPrev[0] || h;
+      const hx = lerpWrapped(ph.x, h.x, pAlpha), hy = lerpWrapped(ph.y, h.y, pAlpha);
       ctx.globalAlpha = 0.85;
       ctx.fillStyle = '#7ce8ff';
       ctx.font = 'bold 8px ui-monospace, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(coop.partner.tag, h.x * CELL + CELL / 2, h.y * CELL - 4);
+      ctx.fillText(coop.partner.tag, hx * CELL + CELL / 2, hy * CELL - 4);
     }
     ctx.restore();
   }
   function updateCoopFrame(dt) {
     if (!coop.active || !coop.connected) return;
+    if (coop.partner && coop.partner.interpDur > 0 && coop.partner.interpT < coop.partner.interpDur) {
+      coop.partner.interpT = Math.min(coop.partner.interpDur, (coop.partner.interpT || 0) + dt);
+    }
     if (coop.resonanceTime > 0) {
       coop.resonanceTime = Math.max(0, coop.resonanceTime - dt);
       if (coop.resonanceTime === 0) updateHud();
@@ -11391,15 +11615,21 @@
       }
     }
 
-    // Stream lightweight Ghost state every ~120ms
+    // Send immediately whenever our Wraith steps to a new tile, plus a 250ms heartbeat when idle/paused
     coop.sendTimer += dt;
-    if (coop.sendTimer >= 0.12) {
+    const headKey = coop.emberState
+      ? 'ember'
+      : (snake.length ? `${snake[0].x},${snake[0].y},${snake.length},${shopOpen?1:0},${paused?1:0},${pendingSkillPoints>0?1:0}` : '');
+    const headChanged = headKey !== coop.lastHeadKey;
+    if (headChanged || coop.sendTimer >= 0.25) {
       coop.sendTimer = 0;
+      coop.lastHeadKey = headKey;
       const tag = coop.emberState ? 'EMBER' : (shopOpen ? 'SHOPPING' : (pendingSkillPoints > 0 ? 'LV UP' : (paused ? 'PAUSED' : '')));
       sendCoop({
         type: 'state',
         snake: coop.emberState ? [] : snake.slice(0, 12),
         dir,
+        tickMs: tickDelay(),
         level,
         lanterns: Math.max(0, snake.length - 1),
         aspect: chosen,
@@ -11432,11 +11662,27 @@
     coop.emberState = false;
     start();
   });
+  $('ember-leave-btn').addEventListener('click', () => {
+    if (!coop.emberState || gameOver) return;
+    const reason = coop.emberReason || 'You left the Twin Vigil while your partner continued.';
+    cleanupCoop();
+    coop.forceEnd = true;
+    endGame(reason);
+  });
+  $('ember-end-both-btn').addEventListener('click', () => {
+    if (!coop.emberState || gameOver) return;
+    sendCoop({ type: 'bothDead', reason: 'The Twin Vigil was ended together.' });
+    coop.forceEnd = true;
+    endGame('You ended the Twin Vigil together.');
+  });
   $('buy-coop-revive-btn').addEventListener('click', () => {
-    if (!coop.active || !coop.connected || !coop.partner || !coop.partner.emberState || coins < 30) return;
-    coins -= 30;
+    const revCost = level <= 5 ? 15 : 30;
+    if (!coop.active || !coop.connected || !coop.partner || !coop.partner.emberState || coins < revCost) return;
+    coins -= revCost;
     coop.partner.emberState = false;
+    coop.beaconTile = null;
     sendCoop({ type: 'revive', reason: 'market' });
+    showRevivePill('✦ PARTNER REKINDLED!', 'coop');
     sfx.relic(); updateHud();
     renderShopModal('🔥 Rekindled your partner across the Veil!');
   });

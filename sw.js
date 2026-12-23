@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lantern-wraith-v0.9.11';
+const CACHE_NAME = 'lantern-wraith-v0.9.14';
 const CORE_ASSETS = [
   './',
   './index.html',
