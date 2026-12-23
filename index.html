@@ -2027,6 +2027,7 @@
           <button type="button" class="meta-btn start-pill" id="start-btn">START</button>
           <button type="button" class="meta-btn" id="game-settings-btn" aria-label="Open settings"><svg class="pixel-gear-svg" viewBox="0 0 16 16" width="11" height="11" shape-rendering="crispEdges" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path fill="currentColor" d="M7 1h2v2H7zM7 13h2v2H7zM1 7h2v2H1zM13 7h2v2h-2zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2zM5 4h6v2H5zM5 10h6v2H5zM4 5h2v6H4zM10 5h2v6h-2z"/></svg>SETTINGS</button>
           <button type="button" class="meta-btn" id="mute-btn" aria-label="Toggle sound">🔊 SFX</button>
+          <button type="button" class="meta-btn" id="bgm-btn" aria-label="Toggle music">🎵 BGM</button>
         </div>
       </div>
     </section>
@@ -2117,7 +2118,7 @@
       <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
       <div class="reliquary-grid" id="reliquary-grid"></div>
     </div>
-      <div class="hub-version">v0.9.17</div>
+      <div class="hub-version">v0.9.18</div>
     </div>
   </div>
 </div>
@@ -3470,6 +3471,46 @@
     shakeMag = Math.max(shakeMag, mag);
     shakeTime = Math.max(shakeTime, dur);
   }
+  // --- Procedural Chiptune BGM (4 Biome Themes + Boss/Surge Tempo Scaling) ---
+  let bgmMuted = localStorage.getItem('plusQuestBgmMuted') === '1';
+  let bgmTimer = 0, bgmStep = 0;
+  let hitStopTime = 0, phasePulseTime = 0;
+  const BGM_THEMES = [
+    // Flooded Nave (D minor gothic arpeggio)
+    { bass:[73.42, 73.42, 87.31, 65.41], lead:[293.66, 349.23, 440.00, 349.23, 261.63, 329.63, 392.00, 329.63] },
+    // Soot Catacombs (E phrygian)
+    { bass:[82.41, 82.41, 87.31, 73.42], lead:[329.63, 349.23, 440.00, 349.23, 293.66, 329.63, 392.00, 329.63] },
+    // Kiln Vaults (C minor driving)
+    { bass:[65.41, 77.78, 87.31, 98.00], lead:[261.63, 311.13, 392.00, 466.16, 392.00, 311.13, 349.23, 293.66] },
+    // Astral Belfry (F# minor mystic)
+    { bass:[92.50, 92.50, 110.00, 82.41], lead:[369.99, 440.00, 554.37, 440.00, 329.63, 392.00, 493.88, 392.00] }
+  ];
+  function triggerHitStop(dur=0.04) {
+    hitStopTime = Math.max(hitStopTime, dur);
+  }
+  function updateBgm(dt) {
+    if (bgmMuted || soundMuted || !running || paused || gameOver || !gameStarted) return;
+    const ac = getAudio();
+    if (!ac || ac.state !== 'running') return;
+    const hasBoss = enemies.some(e => e.isBoss && !(e.bossType === 'mimicChest' && e.disguised));
+    const tempoMult = (hasBoss ? 1.28 : 1.0) * (1 + Math.min(0.35, overdriveStage * 0.04));
+    const stepDur = 0.22 / tempoMult;
+    bgmTimer += dt;
+    if (bgmTimer < stepDur) return;
+    bgmTimer -= stepDur;
+    const theme = BGM_THEMES[currentBiome().idx % BGM_THEMES.length];
+    const leadFreq = theme.lead[bgmStep % theme.lead.length];
+    const bassFreq = theme.bass[Math.floor(bgmStep / 2) % theme.bass.length];
+    const isAccent = (bgmStep % 4 === 0);
+    // Soft triangle bassline
+    if (bgmStep % 2 === 0) {
+      playTone(bassFreq * (hasBoss ? 1.0 : 1.0), stepDur * 1.6, 'triangle', hasBoss ? 0.036 : 0.026);
+    }
+    // Subtle chiptune lead pulse
+    playTone(leadFreq * (hasBoss && bgmStep % 8 === 7 ? 1.5 : 1.0), stepDur * 0.72, hasBoss ? 'square' : 'triangle', isAccent ? 0.022 : 0.015);
+    bgmStep = (bgmStep + 1) % 16;
+  }
+
 
   // --- Permanent Sanctuary Meta-Progression (Roguelite Hub) ---
   const META_KEY = 'plusQuestMetaV2';
@@ -4640,7 +4681,9 @@
     return enemies.some(e => e.isBoss && e.isElite);
   }
   function isBossImmune(e) {
-    return !!(e && e.isBoss && e.bossType === 'skeletonKing' && skeletonMinionsOf(e).length > 0);
+    if (!e || !e.isBoss) return false;
+    if (e.coopVeilWard) return true;
+    return e.bossType === 'skeletonKing' && skeletonMinionsOf(e).length > 0;
   }
   function isBossPhased(e) {
     return !!(e && e.isBoss && e.bossType === 'phantomReaper' && e.phased);
@@ -5476,7 +5519,7 @@
       });
     }
     target.hitFlash = 0.16;
-    sfx.slam(); triggerShake(3.6, 0.18);
+    sfx.slam(); triggerShake(3.6, 0.18); triggerHitStop(0.04);
     attackEffects.push({ cx: target.x, cy: target.y, r: 1.0, kind: 'ramImpact', ttl: 0.32, maxTtl: 0.32 });
     const label = hit.isCrit ? `RAM CRIT -${ramDmg}!` : (hit.frontBlocked ? `CRUSH -${ramDmg}!` : `RAM -${ramDmg}!`);
     addFloatingText(target.x, target.y, label, hit.isCrit ? '#ffd166' : '#f5b584', 11);
@@ -6019,9 +6062,16 @@
   function handleKilledEnemies(killed, customStatusPrefix=null) {
     if(!killed.length) return;
     const deadBosses=killed.filter(e=>e.isBoss);
+    const deadAnchors = killed.filter(e => e.kind === 'veilAnchor');
+    if (deadAnchors.length && typeof coop !== 'undefined' && coop.active && coop.connected) {
+      deadAnchors.forEach(a => sendCoop({ type: 'veilAnchorBreak', bossType: a.anchorBossType }));
+      showRevivePill('✦ VEIL ANCHOR SHATTERED! Boss Ward Broken!', 'coop');
+      sfx.shieldBreak();
+    }
     const realDeadBosses = deadBosses.filter(b => !b.isHydraClone).length;
     bossesSlain += realDeadBosses;
     if (realDeadBosses > 0) {
+      triggerHitStop(0.06); triggerShake(5.5, 0.28);
       if (typeof coop !== 'undefined' && coop.active && coop.connected) {
         deadBosses.filter(b => !b.isHydraClone && !b._fromCoopKill).forEach(b => {
           sendCoop({ type: 'bossKill', bossType: b.bossType });
@@ -7189,7 +7239,53 @@
     updateHud();
     return boss;
   }
+
+  function spawnVeilAnchor(bossType) {
+    const p = findSpawnTile(5);
+    const hp = Math.max(4, Math.round(regularEnemyHp(currentEnemyTier()) * 1.2));
+    enemies.push({
+      x: p.x, y: p.y, prevX: p.x, prevY: p.y,
+      hp, maxHp: hp, isBoss: false, kind: 'veilAnchor',
+      anchorBossType: bossType, tier: currentEnemyTier(),
+      noCoinDrop: false, facing: { x: 1, y: 0 },
+      burnRemaining: 0, burnTickTimer: 0, hitFlash: 0, fieldTime: 0, enraged: false
+    });
+    attackEffects.push({ cx: p.x, cy: p.y, r: 1.8, color: '#7ce8ff', kind: 'eliteSpawn', ttl: 0.45, maxTtl: 0.45 });
+    addFloatingText(p.x, p.y, 'VEIL ANCHOR!', '#7ce8ff', 12);
+    showRevivePill('👻 SLAY THE CYAN VEIL ANCHOR TO BREAK BOSS WARD!', 'coop');
+    $('status').textContent = '👻 A Veil Anchor appeared! Destroy it to shatter your partner's Boss Ward!';
+  }
+  function checkBossPhaseShifts() {
+    enemies.forEach(b => {
+      if (!b.isBoss || b.isHydraClone || b.phase2 || b.hp <= 0) return;
+      if (b.hp <= b.maxHp * 0.5) {
+        b.phase2 = true;
+        b.burstTicks = Math.max(b.burstTicks || 0, 2);
+        phasePulseTime = 0.75;
+        triggerShake(4.8, 0.24);
+        triggerHitStop(0.045);
+        sfx.boss();
+        attackEffects.push({ cx: b.x, cy: b.y, r: 2.8, color: '#ff5d73', kind: 'eliteSpawn', ttl: 0.5, maxTtl: 0.5 });
+        addFloatingText(b.x, b.y, 'PHASE 2!', '#ff5d73', 13);
+        $('status').textContent = `⚠ ${bossName(b.bossType).toUpperCase()} ENTERED PHASE 2!`;
+        // Co-Op Boss Mechanic: Host triggers Cross-Veil Ward Seal at 50% HP
+        if (typeof coop !== 'undefined' && coop.active && coop.connected && coop.isHost && coop.partner && !coop.partner.dead) {
+          const wardOnHost = Math.random() < 0.5;
+          if (wardOnHost) {
+            b.coopVeilWard = true;
+            showRevivePill('🛡️ VEIL WARD! Partner must slay the Veil Anchor!', 'warn');
+            sendCoop({ type: 'veilWard', bossType: b.bossType, target: 'guestAnchor' });
+          } else {
+            spawnVeilAnchor(b.bossType);
+            sendCoop({ type: 'veilWard', bossType: b.bossType, target: 'guestWard' });
+          }
+          updateHud();
+        }
+      }
+    });
+  }
   function syncBloodHydras() {
+    checkBossPhaseShifts();
     const hydras = enemies.filter(e => e.isBoss && e.bossType === 'bloodHydra' && e.hydraState);
     if (!hydras.length) return;
     const groups = new Map();
@@ -7951,6 +8047,7 @@
         ttl: 0.24, maxTtl: 0.24
       });
     });
+    if (anyCrit) triggerHitStop(0.028);
     const killed=hitList.filter(e=>e.hp<=0);
     if(killed.length) {
       handleKilledEnemies(killed);
@@ -8006,7 +8103,10 @@
     const getStatusInfo = ({ boss, headCount }) => {
       const chips = [];
       let stateCls = '';
-      if (isBossImmune(boss)) {
+      if (boss.coopVeilWard) {
+        chips.push('<span class="boss-state-chip immune">VEIL WARD</span>');
+        stateCls = ' immune';
+      } else if (isBossImmune(boss)) {
         const gCount = skeletonMinionsOf(boss).length;
         chips.push(`<span class="boss-state-chip immune">IMMUNE · ${gCount} guard${gCount === 1 ? '' : 's'}</span>`);
         stateCls = ' immune';
@@ -8310,6 +8410,10 @@
       ctx.translate(sx, sy);
     }
     ctx.drawImage(floorCanvas, 0, 0);
+    if (phasePulseTime > 0) {
+      ctx.fillStyle = `rgba(255, 58, 92, ${(phasePulseTime * 0.22).toFixed(3)})`;
+      ctx.fillRect(0, 0, 600, 600);
+    }
 
     dustMotes.forEach(d => {
       const mx = ((d.x + visualTime * d.vx) % 600 + 600) % 600;
@@ -8839,6 +8943,17 @@
           ? { O:'#06080f', W:'#ffffff', D:'#2b0918', P:'#9e285c', K:'#0c0512', E:'#ffd166' }
           : { O:'#06080f', W:'#ffffff', D:'#180d2b', P:'#5c359c', K:'#07040d', E:'#ff7ad9' },
         ex, eyBob, 2);
+      } else if(e.kind==='veilAnchor') {
+        ctx.save();
+        ctx.shadowColor = '#7ce8ff';
+        ctx.shadowBlur = 14;
+        drawPixelSprite(SPRITES.phantomReaper, { O:'#06080f', P:'#e6fbff', K:'#0c1829', C:'#3db8e6' }, ex, eyBob, 2);
+        ctx.strokeStyle = '#7ce8ff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(Math.round(ex + CELL / 2), Math.round(eyBob + CELL / 2), CELL * 0.56, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
       } else if(e.kind==='gildedScarab') {
         drawPixelSprite(SPRITES.gildedScarab, { O:'#06080f', Y:'#ffd166', W:'#ffffff', G:'#2fb364', E:'#7ef59b', K:'#121812', D:'#8c5814' }, ex, eyBob, 2);
       } else if(e.kind==='goblin') {
@@ -9626,9 +9741,18 @@
   function frame(now) {
     requestAnimationFrame(frame);
     try {
-    const frameDt = Math.min(0.1, Math.max(0, (now - lastFrameTime) / 1000));
+    const rawDt = Math.min(0.1, Math.max(0, (now - lastFrameTime) / 1000));
     lastFrameTime = now;
-    visualTime += frameDt;
+    visualTime += rawDt;
+    if (phasePulseTime > 0) phasePulseTime = Math.max(0, phasePulseTime - rawDt);
+    updateBgm(rawDt);
+    if (hitStopTime > 0) {
+      hitStopTime = Math.max(0, hitStopTime - rawDt);
+      if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - rawDt);
+      draw(tickAccumulator / Math.max(1, tickDelay()));
+      return;
+    }
+    const frameDt = rawDt;
 
     if (oilPuddles.length) {
       if (running) {
@@ -10591,7 +10715,18 @@
     updateMuteButton();
     if (!soundMuted) sfx.coin();
   });
+  function updateBgmButton() {
+    const b = $('bgm-btn');
+    if (b) b.textContent = bgmMuted ? '🔇 BGM' : '🎵 BGM';
+  }
+  if ($('bgm-btn')) $('bgm-btn').addEventListener('click', () => {
+    bgmMuted = !bgmMuted;
+    localStorage.setItem('plusQuestBgmMuted', bgmMuted ? '1' : '0');
+    updateBgmButton();
+    if (!bgmMuted) sfx.orb();
+  });
   updateMuteButton();
+  updateBgmButton();
   renderMetaUI();
 
   // --- Level 6 Job System -------------------------------------------------
@@ -11396,6 +11531,7 @@
           const wasPlaying = gameStarted && !gameOver;
           coop.connected = false;
           coop.beaconTile = null;
+          enemies.forEach(e => { if (e.coopVeilWard) e.coopVeilWard = false; });
           if (wasPlaying) {
             $('status').textContent = '👻 Partner left the Veil. Continuing solo!';
             showRevivePill('👻 Partner left — continuing solo!', 'coop');
@@ -11532,6 +11668,36 @@
         }
         updateHud();
       }
+    } else if (msg.type === 'veilWard') {
+      if (!gameStarted || gameOver || coop.dead) return;
+      if (msg.target === 'guestAnchor') {
+        spawnVeilAnchor(msg.bossType);
+      } else if (msg.target === 'guestWard') {
+        const b = enemies.find(e => e.isBoss && e.bossType === msg.bossType && e.hp > 0);
+        if (b) {
+          b.coopVeilWard = true;
+          showRevivePill('🛡️ VEIL WARD! Partner must slay the Veil Anchor!', 'warn');
+          updateHud();
+        }
+      }
+    } else if (msg.type === 'veilAnchorBreak') {
+      if (!gameStarted || gameOver || coop.dead) return;
+      const b = enemies.find(e => e.isBoss && (e.coopVeilWard || e.bossType === msg.bossType) && e.hp > 0);
+      if (b) {
+        b.coopVeilWard = false;
+        const bonusDmg = Math.max(5, Math.ceil(b.maxHp * 0.10));
+        b.hp -= bonusDmg;
+        b.coopLastHp = b.hp;
+        b.hitFlash = 0.2;
+        sfx.shieldBreak(); triggerShake(4, 0.2); triggerHitStop(0.04);
+        attackEffects.push({ cx: b.x, cy: b.y, r: 2.2, kind: 'shieldBreak', ttl: 0.45, maxTtl: 0.45 });
+        addFloatingText(b.x, b.y, `WARD SHATTER -${bonusDmg}!`, '#7ce8ff', 12);
+        showRevivePill('✦ VEIL WARD SHATTERED! (-10% Boss HP)', 'coop');
+        syncBloodHydras();
+        const killed = enemies.filter(e => e.hp <= 0);
+        if (killed.length) handleKilledEnemies(killed, '✦ Veil Ward Shatter vanquished the Warden!');
+        updateHud();
+      }
     } else if (msg.type === 'bossKill') {
       if (!gameStarted || gameOver || coop.dead) return;
       const target = enemies.find(e => e.isBoss && e.bossType === msg.bossType && e.hp > 0);
@@ -11560,6 +11726,7 @@
     } else if (msg.type === 'playerDied') {
       if (!coop.partner) coop.partner = {};
       coop.partner.dead = true;
+      enemies.forEach(e => { if (e.coopVeilWard) e.coopVeilWard = false; });
       showRevivePill('👻 Partner fell — they can Spectate or Leave!', 'warn');
       $('status').textContent = '👻 Your partner fell! They can Spectate you or Leave.';
       updateHud();
