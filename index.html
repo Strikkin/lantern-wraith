@@ -1988,7 +1988,7 @@
       <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
       <div class="reliquary-grid" id="reliquary-grid"></div>
     </div>
-      <div class="hub-version">v0.9.8</div>
+      <div class="hub-version">v0.9.9</div>
     </div>
   </div>
 </div>
@@ -11084,9 +11084,23 @@
     if ($('coop-setup-view')) $('coop-setup-view').style.display = 'block';
     if ($('coop-lobby-view')) $('coop-lobby-view').style.display = 'none';
   }
+  const COOP_PEER_OPTS = {
+    debug: 0,
+    secure: location.protocol === 'https:',
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' }
+      ],
+      iceCandidatePoolSize: 10
+    }
+  };
   function wireCoopConn(conn) {
     coop.conn = conn;
-    conn.on('open', () => {
+    const onOpen = () => {
+      if (coop.connected) return;
       coop.connected = true;
       coop.active = true;
       setCoopStatus('✦ Connected across the Veil!');
@@ -11096,7 +11110,9 @@
         sb.disabled = !coop.isHost;
         sb.textContent = coop.isHost ? '🕯️ Begin Twin Vigil' : 'Waiting for Host to Start...';
       }
-    });
+    };
+    conn.on('open', onOpen);
+    if (conn.open) onOpen();
     conn.on('data', handleCoopMsg);
     conn.on('close', () => {
       const wasPlaying = gameStarted && !gameOver;
@@ -11112,7 +11128,10 @@
         if ($('coop-start-btn')) { $('coop-start-btn').disabled = true; $('coop-start-btn').textContent = 'Waiting for Partner...'; }
       }
     });
-    conn.on('error', () => setCoopStatus('Connection hiccup — try rejoining.', true));
+    conn.on('error', err => {
+      const detail = (err && (err.type || err.message)) ? ` (${err.type || err.message})` : '';
+      setCoopStatus(`Connection hiccup${detail} — tap Back & try again.`, true);
+    });
   }
   function hostCoop() {
     if (typeof Peer === 'undefined') {
@@ -11131,14 +11150,20 @@
     $('coop-start-btn').disabled = true;
     $('coop-start-btn').textContent = 'Waiting for Partner...';
     setCoopStatus('Opening Veil channel...');
-    const peer = new Peer('lw-coop-' + coop.roomCode);
+    const peer = new Peer('lw-coop-' + coop.roomCode, COOP_PEER_OPTS);
     coop.peer = peer;
     peer.on('open', () => setCoopStatus(`Room ${coop.roomCode} ready! Share the code.`));
     peer.on('connection', conn => {
       if (coop.conn && coop.conn.open) { conn.close(); return; }
       wireCoopConn(conn);
     });
-    peer.on('error', err => setCoopStatus('Host error: ' + (err.type || err.message), true));
+    peer.on('error', err => {
+      if (err && err.type === 'unavailable-id') {
+        hostCoop();
+        return;
+      }
+      setCoopStatus('Host error: ' + ((err && (err.type || err.message)) || 'unknown'), true);
+    });
   }
   function joinCoop() {
     if (typeof Peer === 'undefined') {
@@ -11159,13 +11184,18 @@
     $('coop-start-btn').disabled = true;
     $('coop-start-btn').textContent = 'Connecting...';
     setCoopStatus(`Joining ${raw}...`);
-    const peer = new Peer();
+    const peer = new Peer(undefined, COOP_PEER_OPTS);
     coop.peer = peer;
     peer.on('open', () => {
-      const conn = peer.connect('lw-coop-' + raw, { reliable: true });
+      const conn = peer.connect('lw-coop-' + raw, { reliable: true, serialization: 'json' });
       wireCoopConn(conn);
     });
-    peer.on('error', err => setCoopStatus('Could not join ' + raw + ': ' + (err.type || err.message), true));
+    peer.on('error', err => {
+      const msg = err && err.type === 'peer-unavailable'
+        ? `Room ${raw} not found — check the code & make sure Host is open.`
+        : ('Could not join ' + raw + ': ' + ((err && (err.type || err.message)) || 'unknown'));
+      setCoopStatus(msg, true);
+    });
   }
   function handleCoopMsg(msg) {
     if (!msg || typeof msg !== 'object') return;
