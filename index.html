@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js" defer></script>
 <style>
   :root {
     --bg:#06080f;
@@ -1992,7 +1992,7 @@
       <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
       <div class="reliquary-grid" id="reliquary-grid"></div>
     </div>
-      <div class="hub-version">v0.9.10</div>
+      <div class="hub-version">v0.9.11</div>
     </div>
   </div>
 </div>
@@ -11044,14 +11044,15 @@
     updateStartButton();
     renderStats();
 
-  // --- Twin Veils (2-Player PeerJS WebRTC Co-Op) ---
+  // --- Twin Veils (2-Player MQTT-over-WSS Co-Op — zero WebRTC NAT issues) ---
   const coop = {
     active: false,
     connected: false,
     isHost: false,
     roomCode: '',
-    peer: null,
-    conn: null,
+    myId: 'lw_' + Math.random().toString(36).slice(2, 10),
+    client: null,
+    topic: '',
     partner: null,
     emberState: false,
     forceEnd: false,
@@ -11059,6 +11060,10 @@
     resonanceCd: 0,
     sendTimer: 0
   };
+  const COOP_BROKERS = [
+    'wss://broker.emqx.io:8084/mqtt',
+    'wss://broker.hivemq.com:8884/mqtt'
+  ];
   function randomRoomCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let s = '';
@@ -11070,17 +11075,22 @@
     if (el) { el.textContent = txt; el.style.color = isErr ? '#ff8095' : 'var(--soul)'; }
   }
   function sendCoop(msg) {
-    if (coop.conn && coop.conn.open) {
-      try { coop.conn.send(msg); } catch (_) {}
+    if (coop.client && coop.client.connected && coop.topic) {
+      try {
+        coop.client.publish(coop.topic, JSON.stringify({ from: coop.myId, ...msg }), { qos: 0 });
+      } catch (_) {}
     }
   }
   function cleanupCoop() {
-    if (coop.conn) { try { coop.conn.close(); } catch (_) {} coop.conn = null; }
-    if (coop.peer) { try { coop.peer.destroy(); } catch (_) {} coop.peer = null; }
+    if (coop.client) {
+      try { sendCoop({ type: 'leave' }); coop.client.end(true); } catch (_) {}
+      coop.client = null;
+    }
     coop.active = false;
     coop.connected = false;
     coop.isHost = false;
     coop.roomCode = '';
+    coop.topic = '';
     coop.partner = null;
     coop.emberState = false;
     coop.resonanceTime = 0;
@@ -11088,58 +11098,82 @@
     if ($('coop-setup-view')) $('coop-setup-view').style.display = 'block';
     if ($('coop-lobby-view')) $('coop-lobby-view').style.display = 'none';
   }
-  const COOP_PEER_OPTS = {
-    debug: 0,
-    secure: location.protocol === 'https:',
-    config: {
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun.cloudflare.com:3478' }
-      ]
+  function connectCoopChannel(roomCode, isHost, brokerIdx=0) {
+    if (typeof mqtt === 'undefined') {
+      setCoopStatus('Co-Op library is still loading — wait a second and tap again.', true);
+      return;
     }
-  };
-  function wireCoopConn(conn) {
-    coop.conn = conn;
-    const onOpen = () => {
-      if (coop.connected) return;
-      coop.connected = true;
-      coop.active = true;
-      setCoopStatus('✦ Connected across the Veil!');
-      sendCoop({ type: 'hello', aspect: chosen, skinId: getEquippedSkin().id });
-      const sb = $('coop-start-btn');
-      if (sb) {
-        sb.disabled = !coop.isHost;
-        sb.textContent = coop.isHost ? '🕯️ Begin Twin Vigil' : 'Waiting for Host to Start...';
-      }
-    };
-    conn.on('open', onOpen);
-    if (conn.open) onOpen();
-    conn.on('data', handleCoopMsg);
-    conn.on('close', () => {
-      const wasPlaying = gameStarted && !gameOver;
-      coop.connected = false;
-      if (wasPlaying) {
-        $('status').textContent = '👻 Partner disconnected from the Veil. Continuing solo!';
-        if (coop.emberState) reviveFromEmberState('disconnect');
-        coop.active = false;
-        updateHud();
-      } else {
-        setCoopStatus('Partner disconnected.', true);
-        if ($('coop-partner-aspect')) $('coop-partner-aspect').textContent = 'Disconnected';
-        if ($('coop-start-btn')) { $('coop-start-btn').disabled = true; $('coop-start-btn').textContent = 'Waiting for Partner...'; }
-      }
+    const url = COOP_BROKERS[brokerIdx] || COOP_BROKERS[0];
+    coop.topic = 'lantern-wraith/v1/room/' + roomCode;
+    let settled = false;
+    const client = mqtt.connect(url, {
+      clientId: coop.myId + '_' + Math.floor(Math.random() * 9999),
+      clean: true,
+      connectTimeout: 7000,
+      reconnectPeriod: 0
     });
-    conn.on('error', err => {
-      const detail = (err && (err.type || err.message)) ? ` (${err.type || err.message})` : '';
-      setCoopStatus(`Connection hiccup${detail} — tap Back & try again.`, true);
+    coop.client = client;
+    client.on('connect', () => {
+      settled = true;
+      client.subscribe(coop.topic, err => {
+        if (err) {
+          setCoopStatus('Failed to join Veil channel.', true);
+          return;
+        }
+        if (isHost) {
+          setCoopStatus(`Room ${roomCode} ready! Share the code.`);
+        } else {
+          setCoopStatus(`Joined ${roomCode} — signaling Host...`);
+          sendCoop({ type: 'hello', aspect: chosen, skinId: getEquippedSkin().id, needReply: true });
+        }
+      });
+    });
+    client.on('message', (topic, payload) => {
+      if (topic !== coop.topic) return;
+      try {
+        const msg = JSON.parse(payload.toString());
+        if (!msg || msg.from === coop.myId) return;
+        if (msg.type === 'hello') {
+          coop.connected = true;
+          coop.active = true;
+          setCoopStatus('✦ Connected across the Veil!');
+          if (msg.needReply) {
+            sendCoop({ type: 'hello', aspect: chosen, skinId: getEquippedSkin().id, needReply: false });
+          }
+          const sb = $('coop-start-btn');
+          if (sb) {
+            sb.disabled = !coop.isHost;
+            sb.textContent = coop.isHost ? '🕯️ Begin Twin Vigil' : 'Waiting for Host to Start...';
+          }
+        } else if (msg.type === 'leave') {
+          const wasPlaying = gameStarted && !gameOver;
+          coop.connected = false;
+          if (wasPlaying) {
+            $('status').textContent = '👻 Partner left the Veil. Continuing solo!';
+            if (coop.emberState) reviveFromEmberState('disconnect');
+            coop.active = false;
+            updateHud();
+          } else {
+            setCoopStatus('Partner disconnected.', true);
+            if ($('coop-partner-aspect')) $('coop-partner-aspect').textContent = 'Disconnected';
+            if ($('coop-start-btn')) { $('coop-start-btn').disabled = true; $('coop-start-btn').textContent = 'Waiting for Partner...'; }
+          }
+          return;
+        }
+        handleCoopMsg(msg);
+      } catch (_) {}
+    });
+    client.on('error', () => {
+      if (!settled && brokerIdx + 1 < COOP_BROKERS.length) {
+        try { client.end(true); } catch (_) {}
+        setCoopStatus('Switching relay server...');
+        connectCoopChannel(roomCode, isHost, brokerIdx + 1);
+      } else if (!settled) {
+        setCoopStatus('Could not reach relay server — check internet & try again.', true);
+      }
     });
   }
   function hostCoop() {
-    if (typeof Peer === 'undefined') {
-      setCoopStatus('PeerJS is still loading — wait a second and tap again.', true);
-      return;
-    }
     cleanupCoop();
     coop.isHost = true;
     coop.roomCode = randomRoomCode();
@@ -11152,26 +11186,9 @@
     $('coop-start-btn').disabled = true;
     $('coop-start-btn').textContent = 'Waiting for Partner...';
     setCoopStatus('Opening Veil channel...');
-    const peer = new Peer('lw-coop-' + coop.roomCode, COOP_PEER_OPTS);
-    coop.peer = peer;
-    peer.on('open', () => setCoopStatus(`Room ${coop.roomCode} ready! Share the code.`));
-    peer.on('connection', conn => {
-      if (coop.conn && coop.conn.open) { conn.close(); return; }
-      wireCoopConn(conn);
-    });
-    peer.on('error', err => {
-      if (err && err.type === 'unavailable-id') {
-        hostCoop();
-        return;
-      }
-      setCoopStatus('Host error: ' + ((err && (err.type || err.message)) || 'unknown'), true);
-    });
+    connectCoopChannel(coop.roomCode, true, 0);
   }
   function joinCoop() {
-    if (typeof Peer === 'undefined') {
-      setCoopStatus('PeerJS is still loading — wait a second and tap again.', true);
-      return;
-    }
     const raw = ($('coop-code-input').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (raw.length !== 4) { setCoopStatus('Enter a 4-character room code.', true); return; }
     cleanupCoop();
@@ -11186,18 +11203,7 @@
     $('coop-start-btn').disabled = true;
     $('coop-start-btn').textContent = 'Connecting...';
     setCoopStatus(`Joining ${raw}...`);
-    const peer = new Peer(undefined, COOP_PEER_OPTS);
-    coop.peer = peer;
-    peer.on('open', () => {
-      const conn = peer.connect('lw-coop-' + raw, { serialization: 'json' });
-      wireCoopConn(conn);
-    });
-    peer.on('error', err => {
-      const msg = err && err.type === 'peer-unavailable'
-        ? `Room ${raw} not found — check the code & make sure Host is open.`
-        : ('Could not join ' + raw + ': ' + ((err && (err.type || err.message)) || 'unknown'));
-      setCoopStatus(msg, true);
-    });
+    connectCoopChannel(raw, false, 0);
   }
   function handleCoopMsg(msg) {
     if (!msg || typeof msg !== 'object') return;
