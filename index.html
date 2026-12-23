@@ -1762,17 +1762,21 @@
   }
   .coop-input {
     flex:1;
-    padding:9px 12px;
+    min-width:0;
+    width:100%;
+    padding:9px 10px;
     background:#070c15;
     border:2px solid #354769;
     border-radius:999px;
     color:var(--soul);
     font-family:'Silkscreen', ui-monospace, monospace;
-    font-size:14px;
-    letter-spacing:4px;
+    font-size:16px;
+    letter-spacing:3px;
     text-transform:uppercase;
     text-align:center;
     outline:none;
+    -webkit-user-select:text;
+    user-select:text;
   }
   .coop-input:focus { border-color:var(--soul); }
   .coop-status {
@@ -1988,7 +1992,7 @@
       <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
       <div class="reliquary-grid" id="reliquary-grid"></div>
     </div>
-      <div class="hub-version">v0.9.9</div>
+      <div class="hub-version">v0.9.10</div>
     </div>
   </div>
 </div>
@@ -2021,7 +2025,7 @@
     <div id="coop-setup-view">
       <button type="button" class="btn pill full" id="coop-host-btn" style="margin-bottom:10px">🕯️ Host Twin Vigil</button>
       <div class="coop-join-row">
-        <input type="text" class="coop-input" id="coop-code-input" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false">
+        <input type="text" class="coop-input" id="coop-code-input" maxlength="8" placeholder="CODE" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
         <button type="button" class="btn secondary pill" id="coop-join-btn" style="flex:0 0 auto;min-width:96px">Join</button>
       </div>
     </div>
@@ -11091,10 +11095,8 @@
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' },
         { urls: 'stun:stun.cloudflare.com:3478' }
-      ],
-      iceCandidatePoolSize: 10
+      ]
     }
   };
   function wireCoopConn(conn) {
@@ -11187,7 +11189,7 @@
     const peer = new Peer(undefined, COOP_PEER_OPTS);
     coop.peer = peer;
     peer.on('open', () => {
-      const conn = peer.connect('lw-coop-' + raw, { reliable: true, serialization: 'json' });
+      const conn = peer.connect('lw-coop-' + raw, { serialization: 'json' });
       wireCoopConn(conn);
     });
     peer.on('error', err => {
@@ -11411,6 +11413,10 @@
     $('class-screen').style.display = 'grid';
   });
   $('coop-host-btn').addEventListener('click', hostCoop);
+  $('coop-code-input').addEventListener('input', e => {
+    const clean = (e.target.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    if (e.target.value !== clean) e.target.value = clean;
+  });
   $('coop-join-btn').addEventListener('click', joinCoop);
   $('coop-start-btn').addEventListener('click', () => {
     if (!coop.isHost || !coop.connected) return;
