@@ -883,25 +883,26 @@
   .settings-gear-btn {
     position:absolute;
     top:50%;
-    right:0;
+    right:2px;
     transform:translateY(-58%);
-    width:26px;
-    height:26px;
-    display:grid;
-    place-items:center;
-    border:1px solid #2a3752;
-    border-radius:999px;
-    background:rgba(12, 17, 30, 0.55);
+    width:24px;
+    height:24px;
+    padding:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:none;
+    border-radius:0;
+    background:transparent;
     color:var(--muted);
-    font-size:12.5px;
-    opacity:0.65;
+    opacity:0.62;
     box-shadow:none;
-    transition:opacity .15s, border-color .15s, color .15s, background .15s;
+    transition:opacity .15s, color .15s, transform .15s;
     touch-action:manipulation;
     -webkit-tap-highlight-color:transparent;
   }
-  .settings-gear-btn:hover { opacity:1; border-color:var(--soul); color:var(--bone); background:#131c30; }
-  .settings-gear-btn:active { opacity:1; transform:translateY(-52%); }
+  .settings-gear-btn:hover { opacity:1; color:var(--soul); }
+  .settings-gear-btn:active { opacity:1; transform:translateY(-52%) scale(0.94); }
   .settings-modal {
     width:min(100%,460px);
     border-color:var(--soul) !important;
@@ -1889,7 +1890,7 @@
       <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
       <div class="reliquary-grid" id="reliquary-grid"></div>
     </div>
-      <div class="hub-version">v0.9.5</div>
+      <div class="hub-version">v0.9.6</div>
     </div>
   </div>
 </div>
@@ -10342,6 +10343,7 @@
     }
     let count=stats.aoe||1;
     if(currentJob==='berserker') count++;
+    if(currentJob==='ice') count=1;
     const hits=valid.slice(0,count);
     let playedCrit=false;
     let caskTriggered=false;
