@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <style>
   :root {
     --bg:#06080f;
@@ -1721,6 +1722,102 @@
   }
   .relic-pill.job-ending { border-color:#ff5d73; color:#ffe0e6; background:#35101a; animation:jobPulse .55s steps(2,end) infinite; }
   @keyframes jobPulse { 50% { opacity:.48; } }
+
+  .btn.coop-btn {
+    color:#dcf7ff;
+    border-color:#7ce8ff;
+    background:linear-gradient(180deg,#1a3b4a,#0e222e);
+    box-shadow:inset 0 -2px 0 #07141c, 0 3px 0 #05070d;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    font-size:10.5px;
+  }
+  .btn.coop-btn:hover:not(:disabled) { border-color:#b8f4ff; }
+  .coop-modal {
+    width:min(100%,460px);
+    border-color:#7ce8ff !important;
+    box-shadow:inset 0 0 0 3px #061017, 0 0 34px #7ce8ff33 !important;
+  }
+  .coop-code-box {
+    margin:10px 0 12px;
+    padding:12px;
+    background:#070d16;
+    border:2px dashed #4d8aa8;
+    border-radius:6px;
+  }
+  .coop-code-val {
+    font-family:'Silkscreen', ui-monospace, monospace;
+    font-size:28px;
+    letter-spacing:6px;
+    color:var(--soul);
+    text-shadow:0 0 14px #9be8ff66;
+    margin:4px 0;
+  }
+  .coop-join-row {
+    display:flex;
+    gap:8px;
+    margin:10px 0;
+  }
+  .coop-input {
+    flex:1;
+    padding:9px 12px;
+    background:#070c15;
+    border:2px solid #354769;
+    border-radius:999px;
+    color:var(--soul);
+    font-family:'Silkscreen', ui-monospace, monospace;
+    font-size:14px;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    text-align:center;
+    outline:none;
+  }
+  .coop-input:focus { border-color:var(--soul); }
+  .coop-status {
+    min-height:20px;
+    margin:6px 0 10px;
+    font-size:11.5px;
+    color:var(--soul);
+    font-weight:700;
+  }
+  .coop-roster {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin:10px 0 12px;
+    text-align:left;
+  }
+  .coop-slot {
+    padding:8px 10px;
+    background:#090f1c;
+    border:1px solid #2d425e;
+    border-radius:5px;
+    font-size:10.5px;
+  }
+  .coop-slot b {
+    display:block;
+    font-family:'Silkscreen', ui-monospace, monospace;
+    font-size:9.5px;
+    color:var(--bone);
+    margin-bottom:2px;
+  }
+  .relic-pill.coop-partner { border-color:#7ce8ff; color:#d6faff; background:#0d212e; }
+  .relic-pill.coop-ember { border-color:#ff8438; color:#ffd199; background:#2b120b; animation:jobPulse .8s steps(2,end) infinite; }
+  .relic-pill.coop-res { border-color:#b59cff; color:#f0e6ff; background:#1f1338; box-shadow:0 0 8px #b59cff55; }
+  .shop-coop-divider {
+    font-family:'Silkscreen', ui-monospace, monospace;
+    font-size:9.5px;
+    color:var(--soul);
+    letter-spacing:1px;
+    text-transform:uppercase;
+    margin:12px 0 8px;
+    padding-top:8px;
+    border-top:1px dashed #35506b;
+    text-align:center;
+  }
+  .shop-item.coop-gift { border-color:#3a6a85; background:#091521; }
 </style>
 </head>
 <body>
@@ -1862,6 +1959,7 @@
           <span>🎭 Skins</span>
           <span class="shard-chip" id="class-skin-summary" style="border-color:#a87a32;color:#ffe294">1/12</span>
         </button>
+        <button type="button" class="btn pill coop-btn" id="open-coop-btn">👻 Twin Veils</button>
         <button type="button" class="btn pill" id="choose-btn">Enter the Nave</button>
       </div>
 
@@ -1890,7 +1988,7 @@
       <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
       <div class="reliquary-grid" id="reliquary-grid"></div>
     </div>
-      <div class="hub-version">v0.9.7</div>
+      <div class="hub-version">v0.9.8</div>
     </div>
   </div>
 </div>
@@ -1911,6 +2009,45 @@
   </div>
 </div>
 
+
+
+<div class="overlay" id="coop-screen" style="display:none;z-index:6">
+  <div class="panel modal coop-modal">
+    <div class="tag" style="color:#7ce8ff">❖ 2-Player Co-Op · Twin Veils ❖</div>
+    <h2>Twin Veils Lobby</h2>
+    <p style="margin-bottom:8px;font-size:11.5px">Play together on separate boards with a live Ghost overlay, Linked Boss HP, Resonance high-fives, Cross-Veil Gifts, and Lantern Revives.</p>
+    <div class="coop-status" id="coop-status">Choose Host or enter a 4-letter Room Code to join.</div>
+
+    <div id="coop-setup-view">
+      <button type="button" class="btn pill full" id="coop-host-btn" style="margin-bottom:10px">🕯️ Host Twin Vigil</button>
+      <div class="coop-join-row">
+        <input type="text" class="coop-input" id="coop-code-input" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false">
+        <button type="button" class="btn secondary pill" id="coop-join-btn" style="flex:0 0 auto;min-width:96px">Join</button>
+      </div>
+    </div>
+
+    <div id="coop-lobby-view" style="display:none">
+      <div class="coop-code-box">
+        <div class="tag" style="color:#7ce8ff">Room Code</div>
+        <div class="coop-code-val" id="coop-room-code">----</div>
+        <div style="font-size:10.5px;color:var(--muted)">Have your partner enter this code in Twin Veils</div>
+      </div>
+      <div class="coop-roster">
+        <div class="coop-slot">
+          <b>You (<span id="coop-my-role">Host</span>)</b>
+          <span id="coop-my-aspect" style="color:var(--soul)">Pyrebound</span>
+        </div>
+        <div class="coop-slot">
+          <b>Partner</b>
+          <span id="coop-partner-aspect" style="color:var(--muted)">Waiting...</span>
+        </div>
+      </div>
+      <button type="button" class="btn pill full" id="coop-start-btn" disabled style="margin-bottom:8px">Waiting for Partner...</button>
+    </div>
+
+    <button type="button" class="btn secondary pill full" id="coop-close-btn">← Back to Sanctuary</button>
+  </div>
+</div>
 
 <div class="overlay" id="campfire-screen" style="display:none">
   <div class="panel modal campfire-modal">
@@ -2186,6 +2323,39 @@
           </div>
         </div>
         <button type="button" class="btn shop-btn" id="buy-lucky-btn">Buy · 38 crowns</button>
+      </div>
+      <div id="shop-coop-section" style="display:none">
+        <div class="shop-coop-divider">❖ Twin Veils · Cross-Veil Gifts ❖</div>
+        <div class="shop-item coop-gift">
+          <div class="shop-item-info">
+            <span class="emoji">🔥</span>
+            <div>
+              <b>Rekindle Partner</b>
+              <small id="coop-revive-desc">Revive your downed partner with 2 lanterns &amp; 2s immunity.</small>
+            </div>
+          </div>
+          <button type="button" class="btn shop-btn" id="buy-coop-revive-btn">Buy · 30 crowns</button>
+        </div>
+        <div class="shop-item coop-gift">
+          <div class="shop-item-info">
+            <span class="emoji">🪨</span>
+            <div>
+              <b>Send Wardstone</b>
+              <small>Grant your partner a 60s Wardstone hit shield across the veil.</small>
+            </div>
+          </div>
+          <button type="button" class="btn shop-btn" id="buy-coop-ward-btn">Buy · 25 crowns</button>
+        </div>
+        <div class="shop-item coop-gift">
+          <div class="shop-item-info">
+            <span class="emoji">💰</span>
+            <div>
+              <b>Send Crown Pouch (+20)</b>
+              <small>Send 20 Crowns directly to your partner’s purse.</small>
+            </div>
+          </div>
+          <button type="button" class="btn shop-btn" id="buy-coop-coins-btn">Buy · 20 crowns</button>
+        </div>
       </div>
     </div>
     <button type="button" class="btn secondary full" id="close-shop-btn">Back to Vigil</button>
@@ -4538,6 +4708,7 @@
       ? 0.13 * Math.pow(1.16, s - 4)
       : 0.13 * Math.pow(1.16, 4) * Math.pow(1.10, s - 8);
     if (battleTonicTime > 0) rate *= 1.25;
+    if (typeof coop !== 'undefined' && coop.resonanceTime > 0) rate *= 1.20;
     return rate;
   }
 
@@ -5357,6 +5528,23 @@
     luckyBtn.textContent = luckyCharmActive ? 'Active' : `Buy · ${luckyCost} crowns`;
     luckyBtn.disabled = !active || luckyCharmActive || coins < luckyCost;
 
+    const coopSec = $('shop-coop-section');
+    if (coopSec) {
+      const inCoop = typeof coop !== 'undefined' && coop.active && coop.connected;
+      coopSec.style.display = inCoop ? 'block' : 'none';
+      if (inCoop) {
+        const pDown = !!(coop.partner && coop.partner.emberState);
+        const revBtn = $('buy-coop-revive-btn');
+        revBtn.textContent = pDown ? 'Revive · 30 crowns' : 'Partner Alive';
+        revBtn.disabled = !active || !pDown || coins < 30;
+        const wBtn = $('buy-coop-ward-btn');
+        wBtn.textContent = 'Send · 25 crowns';
+        wBtn.disabled = !active || coins < 25;
+        const cBtn = $('buy-coop-coins-btn');
+        cBtn.textContent = 'Send · 20 crowns';
+        cBtn.disabled = !active || coins < 20;
+      }
+    }
     $('close-shop-btn').textContent = pendingSkillPoints > 0
       ? `Spend ${pendingSkillPoints} Skill Point${pendingSkillPoints===1?'':'s'}`
       : 'Back to Vigil';
@@ -5676,6 +5864,11 @@
     const realDeadBosses = deadBosses.filter(b => !b.isHydraClone).length;
     bossesSlain += realDeadBosses;
     if (realDeadBosses > 0) {
+      if (typeof coop !== 'undefined' && coop.active && coop.connected && coop.partner && coop.partner.emberState) {
+        sendCoop({ type: 'revive', reason: 'boss' });
+        coop.partner.emberState = false;
+        addFloatingText(snake[0] ? snake[0].x : 10, snake[0] ? snake[0].y : 10, 'PARTNER REKINDLED!', '#7ce8ff', 12);
+      }
       achData.stats.totalBossKills += realDeadBosses;
       saveAchData();
       addEquippedSkinXp(realDeadBosses * 5, true);
@@ -7777,6 +7970,17 @@
     if(dimmedTime > 0) badges.push(`<span class="relic-pill cursed">🦋 Dimmed -2 RNG ${Math.ceil(dimmedTime)}s</span>`);
     if(hunterContractActive) badges.push(`<span class="relic-pill contract">📜 Contract (+25%g)</span>`);
     if(luckyCharmActive) badges.push(`<span class="relic-pill lucky">🍀 Relic Charm</span>`);
+    if(typeof coop !== 'undefined' && coop.active && coop.connected) {
+      if (coop.partner) {
+        const pTxt = coop.partner.emberState
+          ? `👻 Partner EMBER (Down)`
+          : `👻 Partner LV${coop.partner.level || 1} · 🏮${coop.partner.lanterns || 0}`;
+        badges.push(`<span class="relic-pill ${coop.partner.emberState ? 'coop-ember' : 'coop-partner'}">${pTxt}</span>`);
+      }
+      if (coop.resonanceTime > 0) {
+        badges.push(`<span class="relic-pill coop-res">✦ Resonance +20% ASPD ${Math.ceil(coop.resonanceTime)}s</span>`);
+      }
+    }
     if(endlessMode) {
       badges.push(`<span class="relic-pill endless">∞ ENDLESS T${endlessTier} (${endlessRewardMult().toFixed(2)}×)</span>`);
     }
@@ -8615,6 +8819,7 @@
     });
 
     ctx.save();
+    if (typeof drawPartnerGhost === 'function') drawPartnerGhost();
     if(invulnTime > 0 && Math.floor(visualTime * 16) % 2 === 1) ctx.globalAlpha=0.4;
     const c=classes[chosen];
     const eqSkin = getEquippedSkin();
@@ -9193,6 +9398,20 @@
       ctx.font='12px ui-monospace, monospace';
       ctx.fillText('Swipe on the board, or use WASD / arrow keys', 300, 319);
     }
+    if (typeof coop !== 'undefined' && coop.emberState && !gameOver) {
+      ctx.fillStyle = 'rgba(10, 6, 14, 0.78)';
+      ctx.fillRect(60, 22, 480, 56);
+      ctx.strokeStyle = '#ff8438';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(60, 22, 480, 56);
+      ctx.fillStyle = '#ffd199';
+      ctx.font = 'bold 14px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('🕯️ EMBER STATE — SPECTATING PARTNER', 300, 44);
+      ctx.fillStyle = '#cfd9ea';
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.fillText('Your partner can revive you by slaying a Boss or via Crown Market!', 300, 64);
+    }
     ctx.restore();
   }
 
@@ -9542,6 +9761,7 @@
       }
     }
 
+    if (typeof updateCoopFrame === 'function') updateCoopFrame(frameDt);
     const alpha = running ? Math.min(1, tickAccumulator / tickDelay()) : 1;
     draw(alpha);
     } catch (err) {
@@ -9632,7 +9852,10 @@
   });
   $('camp-skip-btn').addEventListener('click', () => closeCampfire());
 
-  function openVictoryScreen() {
+  function openVictoryScreen(fromPartner=false) {
+    if (!fromPartner && typeof coop !== 'undefined' && coop.active && coop.connected) {
+      sendCoop({ type: 'victory' });
+    }
     victoryClaimed = true; victoryOpen = true;
     stop(); paused = false; pausePage = 0; awaitingDirection = false;
     const mult = tormentRewardMult();
@@ -9663,6 +9886,15 @@
   });
 
   function endGame(reason='You were defeated!', isVictory=false){
+    if (typeof coop !== 'undefined' && coop.active && coop.connected && !isVictory && !coop.forceEnd) {
+      if (coop.partner && !coop.partner.emberState && !coop.partner.dead) {
+        enterEmberState(reason);
+        return;
+      } else {
+        sendCoop({ type: 'bothDead', reason });
+      }
+    }
+    if (typeof coop !== 'undefined') { coop.emberState = false; coop.forceEnd = false; }
     paused=false; pausePage=0; awaitingDirection=false; shopOpen=false; cursedShopOpen=false; gameOver=true; eliteBanner=null;
     stop(); updatePauseOverlay();
     $('shop-screen').style.display='none';
@@ -10807,6 +11039,380 @@
     updateSkillButton(true);
     updateStartButton();
     renderStats();
+
+  // --- Twin Veils (2-Player PeerJS WebRTC Co-Op) ---
+  const coop = {
+    active: false,
+    connected: false,
+    isHost: false,
+    roomCode: '',
+    peer: null,
+    conn: null,
+    partner: null,
+    emberState: false,
+    forceEnd: false,
+    resonanceTime: 0,
+    resonanceCd: 0,
+    sendTimer: 0
+  };
+  function randomRoomCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let s = '';
+    for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  }
+  function setCoopStatus(txt, isErr=false) {
+    const el = $('coop-status');
+    if (el) { el.textContent = txt; el.style.color = isErr ? '#ff8095' : 'var(--soul)'; }
+  }
+  function sendCoop(msg) {
+    if (coop.conn && coop.conn.open) {
+      try { coop.conn.send(msg); } catch (_) {}
+    }
+  }
+  function cleanupCoop() {
+    if (coop.conn) { try { coop.conn.close(); } catch (_) {} coop.conn = null; }
+    if (coop.peer) { try { coop.peer.destroy(); } catch (_) {} coop.peer = null; }
+    coop.active = false;
+    coop.connected = false;
+    coop.isHost = false;
+    coop.roomCode = '';
+    coop.partner = null;
+    coop.emberState = false;
+    coop.resonanceTime = 0;
+    coop.resonanceCd = 0;
+    if ($('coop-setup-view')) $('coop-setup-view').style.display = 'block';
+    if ($('coop-lobby-view')) $('coop-lobby-view').style.display = 'none';
+  }
+  function wireCoopConn(conn) {
+    coop.conn = conn;
+    conn.on('open', () => {
+      coop.connected = true;
+      coop.active = true;
+      setCoopStatus('✦ Connected across the Veil!');
+      sendCoop({ type: 'hello', aspect: chosen, skinId: getEquippedSkin().id });
+      const sb = $('coop-start-btn');
+      if (sb) {
+        sb.disabled = !coop.isHost;
+        sb.textContent = coop.isHost ? '🕯️ Begin Twin Vigil' : 'Waiting for Host to Start...';
+      }
+    });
+    conn.on('data', handleCoopMsg);
+    conn.on('close', () => {
+      const wasPlaying = gameStarted && !gameOver;
+      coop.connected = false;
+      if (wasPlaying) {
+        $('status').textContent = '👻 Partner disconnected from the Veil. Continuing solo!';
+        if (coop.emberState) reviveFromEmberState('disconnect');
+        coop.active = false;
+        updateHud();
+      } else {
+        setCoopStatus('Partner disconnected.', true);
+        if ($('coop-partner-aspect')) $('coop-partner-aspect').textContent = 'Disconnected';
+        if ($('coop-start-btn')) { $('coop-start-btn').disabled = true; $('coop-start-btn').textContent = 'Waiting for Partner...'; }
+      }
+    });
+    conn.on('error', () => setCoopStatus('Connection hiccup — try rejoining.', true));
+  }
+  function hostCoop() {
+    if (typeof Peer === 'undefined') {
+      setCoopStatus('PeerJS is still loading — wait a second and tap again.', true);
+      return;
+    }
+    cleanupCoop();
+    coop.isHost = true;
+    coop.roomCode = randomRoomCode();
+    $('coop-setup-view').style.display = 'none';
+    $('coop-lobby-view').style.display = 'block';
+    $('coop-room-code').textContent = coop.roomCode;
+    $('coop-my-role').textContent = 'Host';
+    $('coop-my-aspect').textContent = classes[chosen].name;
+    $('coop-partner-aspect').textContent = 'Waiting...';
+    $('coop-start-btn').disabled = true;
+    $('coop-start-btn').textContent = 'Waiting for Partner...';
+    setCoopStatus('Opening Veil channel...');
+    const peer = new Peer('lw-coop-' + coop.roomCode);
+    coop.peer = peer;
+    peer.on('open', () => setCoopStatus(`Room ${coop.roomCode} ready! Share the code.`));
+    peer.on('connection', conn => {
+      if (coop.conn && coop.conn.open) { conn.close(); return; }
+      wireCoopConn(conn);
+    });
+    peer.on('error', err => setCoopStatus('Host error: ' + (err.type || err.message), true));
+  }
+  function joinCoop() {
+    if (typeof Peer === 'undefined') {
+      setCoopStatus('PeerJS is still loading — wait a second and tap again.', true);
+      return;
+    }
+    const raw = ($('coop-code-input').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (raw.length !== 4) { setCoopStatus('Enter a 4-character room code.', true); return; }
+    cleanupCoop();
+    coop.isHost = false;
+    coop.roomCode = raw;
+    $('coop-setup-view').style.display = 'none';
+    $('coop-lobby-view').style.display = 'block';
+    $('coop-room-code').textContent = raw;
+    $('coop-my-role').textContent = 'Guest';
+    $('coop-my-aspect').textContent = classes[chosen].name;
+    $('coop-partner-aspect').textContent = 'Connecting...';
+    $('coop-start-btn').disabled = true;
+    $('coop-start-btn').textContent = 'Connecting...';
+    setCoopStatus(`Joining ${raw}...`);
+    const peer = new Peer();
+    coop.peer = peer;
+    peer.on('open', () => {
+      const conn = peer.connect('lw-coop-' + raw, { reliable: true });
+      wireCoopConn(conn);
+    });
+    peer.on('error', err => setCoopStatus('Could not join ' + raw + ': ' + (err.type || err.message), true));
+  }
+  function handleCoopMsg(msg) {
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'hello') {
+      coop.partner = {
+        aspect: msg.aspect || 'warrior',
+        skinId: msg.skinId || 'default',
+        snake: [],
+        dir: { x: 1, y: 0 },
+        level: 1,
+        lanterns: 2,
+        tag: '',
+        emberState: false,
+        dead: false
+      };
+      const el = $('coop-partner-aspect');
+      if (el) {
+        el.textContent = (classes[coop.partner.aspect] ? classes[coop.partner.aspect].name : 'Wraith') + ' (Ready)';
+        el.style.color = '#7ef59b';
+      }
+      sfx.relic();
+    } else if (msg.type === 'start') {
+      $('coop-screen').style.display = 'none';
+      coop.active = true;
+      coop.emberState = false;
+      coop.resonanceTime = 0;
+      coop.resonanceCd = 0;
+      start();
+    } else if (msg.type === 'state') {
+      if (!coop.partner) coop.partner = {};
+      coop.partner.snake = Array.isArray(msg.snake) ? msg.snake : [];
+      coop.partner.dir = msg.dir || { x: 1, y: 0 };
+      coop.partner.level = msg.level || 1;
+      coop.partner.lanterns = msg.lanterns || 0;
+      coop.partner.aspect = msg.aspect || 'warrior';
+      coop.partner.skinId = msg.skinId || 'default';
+      coop.partner.tag = msg.tag || '';
+      coop.partner.emberState = !!msg.emberState;
+    } else if (msg.type === 'bossDmg') {
+      if (!gameStarted || gameOver || coop.emberState) return;
+      const dmg = Math.max(1, Math.floor(Number(msg.dmg) || 0));
+      const target = enemies.find(e => e.isBoss && e.bossType === msg.bossType && e.hp > 0 && !isUntargetable(e))
+        || enemies.find(e => e.isBoss && e.hp > 0 && !isUntargetable(e));
+      if (target) {
+        target.hp -= dmg;
+        target.coopLastHp = target.hp;
+        target.hitFlash = 0.14;
+        addFloatingText(target.x, target.y, `👻 -${dmg}`, '#7ce8ff', 11);
+        syncBloodHydras();
+        const killed = enemies.filter(e => e.hp <= 0);
+        if (killed.length) handleKilledEnemies(killed, '👻 Partner helped vanquish the Warden!');
+      }
+    } else if (msg.type === 'resonance') {
+      coop.resonanceTime = Math.max(coop.resonanceTime, 4.0);
+      coop.resonanceCd = 10.0;
+      sfx.relic();
+      if (snake.length) {
+        attackEffects.push({ cx: snake[0].x, cy: snake[0].y, r: 1.5, kind: 'arcaneBlast', ttl: 0.4, maxTtl: 0.4 });
+        addFloatingText(snake[0].x, snake[0].y, '✦ RESONANCE! +20% ASPD', '#b59cff', 11);
+      }
+      updateHud();
+    } else if (msg.type === 'gift') {
+      if (!gameStarted || gameOver) return;
+      sfx.relic();
+      if (msg.kind === 'ward') {
+        wardstoneTime = Math.max(wardstoneTime, 60.0);
+        if (snake.length) addFloatingText(snake[0].x, snake[0].y, '🎁 PARTNER WARDSTONE!', '#7ce8ff', 12);
+        $('status').textContent = '🎁 Your partner sent a Wardstone shield across the Veil!';
+      } else if (msg.kind === 'coins') {
+        const amt = Math.max(1, Number(msg.amount) || 20);
+        coins += amt;
+        if (snake.length) addFloatingText(snake[0].x, snake[0].y, `🎁 +${amt}g FROM PARTNER!`, '#ffd166', 12);
+        $('status').textContent = `🎁 Your partner sent +${amt} Crowns across the Veil!`;
+      }
+      updateHud();
+    } else if (msg.type === 'ember') {
+      if (!coop.partner) coop.partner = {};
+      coop.partner.emberState = !!msg.active;
+      if (msg.active) {
+        sfx.hit();
+        $('status').textContent = '🕯️ Partner entered Ember State! Slay a Boss or buy Rekindle in the Market!';
+      }
+      updateHud();
+    } else if (msg.type === 'revive') {
+      if (coop.emberState && !gameOver) reviveFromEmberState(msg.reason || 'partner');
+    } else if (msg.type === 'bothDead') {
+      coop.forceEnd = true;
+      endGame('Both Wraiths were extinguished in the Nave!');
+    } else if (msg.type === 'victory') {
+      if (!victoryClaimed && !gameOver) openVictoryScreen(true);
+    }
+  }
+  function enterEmberState(reason) {
+    coop.emberState = true;
+    stop();
+    paused = false; awaitingDirection = false; shopOpen = false; cursedShopOpen = false;
+    $('shop-screen').style.display = 'none';
+    $('cursed-shop-screen').style.display = 'none';
+    sfx.hit(); triggerShake(4, 0.25);
+    sendCoop({ type: 'ember', active: true });
+    $('status').textContent = '🕯️ EMBER STATE! Waiting for your partner to slay a Boss or Rekindle you...';
+    updateHud();
+  }
+  function reviveFromEmberState(source='partner') {
+    coop.emberState = false;
+    snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+    dir = { x: 1, y: 0 }; dirQueue = [];
+    syncPrevPositions();
+    invulnTime = 2.2;
+    sfx.levelup(); triggerShake(3.5, 0.2);
+    attackEffects.push({ cx: 10, cy: 10, r: 3.0, color: '#7ce8ff', kind: 'eliteSpawn', ttl: 0.5, maxTtl: 0.5 });
+    addFloatingText(10, 10, 'REKINDLED!', '#7ce8ff', 13);
+    $('status').textContent = source === 'boss'
+      ? '✦ Partner slew a Boss — you are REKINDLED! Press a direction to move!'
+      : '✦ Partner rekindled your flame! Press a direction to move!';
+    awaitingDirection = true;
+    sendCoop({ type: 'ember', active: false });
+    updateHud(); updateStartButton();
+  }
+  function drawPartnerGhost() {
+    if (!coop.active || !coop.connected || !coop.partner || !coop.partner.snake || !coop.partner.snake.length || coop.partner.emberState) return;
+    const pSnake = coop.partner.snake;
+    const pSkin = SKIN_CATALOG.find(s => s.id === coop.partner.skinId) || SKIN_CATALOG[0];
+    const headGrid = SKIN_HEADS[pSkin.spriteKey] || SPRITES.snakeHead;
+    const ghostPal = {
+      O:'#0a1424', K:'#0c1829', W:'#e6fbff', I:'#355578', S:'#7ce8ff',
+      C:'#7ce8ff', D:'#285270', M:'#5cb8e6', H:'#b8f4ff', E:'#ffffff', A:'#b59cff', R:'#7ce8ff', G:'#9be8ff', Y:'#e6fbff'
+    };
+    ctx.save();
+    ctx.globalAlpha = 0.42;
+    for (let i = pSnake.length - 1; i >= 0; i--) {
+      const seg = pSnake[i];
+      const px = seg.x * CELL, py = seg.y * CELL + Math.round(Math.sin(visualTime * 5 + i) * 1.2);
+      if (i === 0) {
+        drawPixelSprite(headGrid, ghostPal, px, py, 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(px + 10, py + 12, 2, 4);
+        ctx.fillRect(px + 18, py + 12, 2, 4);
+      } else {
+        drawPixelSprite(SPRITES.snakeBody, ghostPal, px, py, 2);
+      }
+    }
+    if (coop.partner.tag) {
+      const h = pSnake[0];
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = '#7ce8ff';
+      ctx.font = 'bold 8px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(coop.partner.tag, h.x * CELL + CELL / 2, h.y * CELL - 4);
+    }
+    ctx.restore();
+  }
+  function updateCoopFrame(dt) {
+    if (!coop.active || !coop.connected) return;
+    if (coop.resonanceTime > 0) {
+      coop.resonanceTime = Math.max(0, coop.resonanceTime - dt);
+      if (coop.resonanceTime === 0) updateHud();
+    }
+    if (coop.resonanceCd > 0) coop.resonanceCd = Math.max(0, coop.resonanceCd - dt);
+
+    // Linked Boss HP: detect any damage dealt to bosses on our board and mirror to partner
+    if (gameStarted && !gameOver && !coop.emberState) {
+      enemies.forEach(e => {
+        if (!e.isBoss || e.isHydraClone) return;
+        if (typeof e.coopLastHp !== 'number') { e.coopLastHp = e.hp; return; }
+        const diff = e.coopLastHp - e.hp;
+        if (diff > 0) {
+          sendCoop({ type: 'bossDmg', bossType: e.bossType, dmg: Math.ceil(diff) });
+        }
+        e.coopLastHp = e.hp;
+      });
+    }
+
+    // Ghost High-Five (Kindled Resonance)
+    if (running && !coop.emberState && coop.resonanceCd <= 0 && snake.length && coop.partner && coop.partner.snake && coop.partner.snake.length && !coop.partner.emberState) {
+      const h = snake[0], ph = coop.partner.snake[0];
+      if (Math.abs(h.x - ph.x) <= 1 && Math.abs(h.y - ph.y) <= 1) {
+        coop.resonanceTime = 4.0;
+        coop.resonanceCd = 10.0;
+        sendCoop({ type: 'resonance' });
+        sfx.relic();
+        attackEffects.push({ cx: h.x, cy: h.y, r: 1.5, kind: 'arcaneBlast', ttl: 0.4, maxTtl: 0.4 });
+        addFloatingText(h.x, h.y, '✦ RESONANCE! +20% ASPD', '#b59cff', 11);
+        updateHud();
+      }
+    }
+
+    // Stream lightweight Ghost state every ~120ms
+    coop.sendTimer += dt;
+    if (coop.sendTimer >= 0.12) {
+      coop.sendTimer = 0;
+      const tag = coop.emberState ? 'EMBER' : (shopOpen ? 'SHOPPING' : (pendingSkillPoints > 0 ? 'LV UP' : (paused ? 'PAUSED' : '')));
+      sendCoop({
+        type: 'state',
+        snake: coop.emberState ? [] : snake.slice(0, 12),
+        dir,
+        level,
+        lanterns: Math.max(0, snake.length - 1),
+        aspect: chosen,
+        skinId: getEquippedSkin().id,
+        tag,
+        emberState: coop.emberState
+      });
+    }
+  }
+  $('open-coop-btn').addEventListener('click', () => {
+    $('class-screen').style.display = 'none';
+    $('coop-screen').style.display = 'grid';
+  });
+  $('coop-close-btn').addEventListener('click', () => {
+    cleanupCoop();
+    $('coop-screen').style.display = 'none';
+    $('class-screen').style.display = 'grid';
+  });
+  $('coop-host-btn').addEventListener('click', hostCoop);
+  $('coop-join-btn').addEventListener('click', joinCoop);
+  $('coop-start-btn').addEventListener('click', () => {
+    if (!coop.isHost || !coop.connected) return;
+    sendCoop({ type: 'start' });
+    $('coop-screen').style.display = 'none';
+    coop.active = true;
+    coop.emberState = false;
+    start();
+  });
+  $('buy-coop-revive-btn').addEventListener('click', () => {
+    if (!coop.active || !coop.connected || !coop.partner || !coop.partner.emberState || coins < 30) return;
+    coins -= 30;
+    coop.partner.emberState = false;
+    sendCoop({ type: 'revive', reason: 'market' });
+    sfx.relic(); updateHud();
+    renderShopModal('🔥 Rekindled your partner across the Veil!');
+  });
+  $('buy-coop-ward-btn').addEventListener('click', () => {
+    if (!coop.active || !coop.connected || coins < 25) return;
+    coins -= 25;
+    sendCoop({ type: 'gift', kind: 'ward' });
+    sfx.relic(); updateHud();
+    renderShopModal('🪨 Sent a Wardstone shield to your partner!');
+  });
+  $('buy-coop-coins-btn').addEventListener('click', () => {
+    if (!coop.active || !coop.connected || coins < 20) return;
+    coins -= 20;
+    sendCoop({ type: 'gift', kind: 'coins', amount: 20 });
+    sfx.coin(); updateHud();
+    renderShopModal('💰 Sent 20 Crowns to your partner!');
+  });
+
     requestAnimationFrame(frame);
     setTimeout(fitBoardToViewport, 80);
   } catch (initErr) {
