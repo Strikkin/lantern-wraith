@@ -1696,7 +1696,7 @@
       <button type="button" class="settings-gear-btn" id="hub-settings-btn" aria-label="Open settings" title="Settings & Updates">⚙️</button>
       <div class="tag">❖ The Sanctuary · Eternal Roguelite ❖</div>
       <h1>LANTERN <span>WRAITH</span></h1>
-      <div class="tag">Lantern Wraith · v0.8.8</div>
+      <div class="tag">Lantern Wraith · v0.8.9</div>
     </div>
     <div class="hub-currencies">
       <span class="hub-curr-pill shards" id="hub-shards-pill">✦ Shards: 0</span>
@@ -2158,7 +2158,7 @@
     },
     archer: {
       name:'Oilmancer', icon:'🛢️',
-      desc:'Long-range oil-flinging wraith. Throws 2×2 oil flasks that linger and fade over 1.5s (scaling with ATK & ATK SPD). Max range 8. Passive: Heavy Cask lobs a 3×3 pressurized cask every 5s (3s duration; guaranteed-crit 1×1 for Flashpoint). Skill: Flashfire detonates all active oil puddles.',
+      desc:'Long-range oil-flinging wraith. Throws 2×2 oil flasks that linger and fade over 2.0s (scaling with ATK & ATK SPD). Max range 8. Passive: Heavy Cask lobs a 3×3 pressurized cask every 5s (3.5s duration; guaranteed-crit 1×1 for Flashpoint). Skill: Flashfire detonates all active oil puddles.',
       color:'#7be6c4', scaleDark:'#1c4d42', scaleMid:'#3d9982', scaleHi:'#8ce8cc', eye:'#fff2b2',
       baseDamage:1,
       maxRange:8,
@@ -4472,13 +4472,13 @@
     const cleanSkillDesc = c.skillDesc.replace(/\s*\(Key:\s*E\)\s*$/i, '');
     const classRole = {
       warrior: 'Close-range wraith built to bash through wardens and absorb hits.',
-      archer: 'Long-range wraith that hurls 2×2 oil flasks fading over 1.5s, scaling with ATK & ATK SPD.',
+      archer: 'Long-range wraith that hurls 2×2 oil flasks fading over 2.0s, scaling with ATK & ATK SPD.',
       mage: 'Mid-range censer wraith focused on multi-target coverage and heavy pitch burn.'
     }[key] || c.desc;
     const passiveHtml = key === 'warrior'
       ? `<div class="cd-feature passive"><strong>Passive · Vanguard Ram:</strong> Starts with +1 body life. Head contact slams foes for 2×–3× DMG (scales with ATK), knocks back, stuns mobs (1s) or slows bosses (1.5s), pierces Knight shields & grants ${WARRIOR_RAM_IFRAMES}s i-frames (${WARRIOR_RAM_CD.toFixed(0)}s CD).</div>`
       : (key === 'archer'
-        ? `<div class="cd-feature passive archer"><strong>Passive · Heavy Cask:</strong> Every ${ARCHER_VOLLEY_CD.toFixed(0)}s, your next throw lobs a pressurized 3×3 cask lasting 3s (or a guaranteed-crit 1×1 canister for Flashpoint) to set up massive Flashfire detonations.</div>`
+        ? `<div class="cd-feature passive archer"><strong>Passive · Heavy Cask:</strong> Every ${ARCHER_VOLLEY_CD.toFixed(0)}s, your next throw lobs a pressurized 3×3 cask lasting 3.5s (or a guaranteed-crit 1×1 canister for Flashpoint) to set up massive Flashfire detonations.</div>`
         : (key === 'mage'
           ? `<div class="cd-feature passive mage"><strong>Passive · Mana Surge:</strong> Every ${MAGE_SURGE_CD.toFixed(0)}s, your next attack fires an overcharged orb for 2× DMG (with 1-tile splash) and shaves ${MAGE_SURGE_CDR.toFixed(0)}s off your Skill CD. Upgrades inside every Fumer job.</div>`
           : ''));
@@ -4743,10 +4743,10 @@
   }
   function bossRelicDropChance(enemy) {
     let chance = enemy.bossType === 'mimicChest' || enemy.bossType === 'bloodHydra'
-      ? 0.50
-      : (enemy.isElite ? 0.40 : 0.25);
-    chance += (meta.perks.treasure || 0) * 0.05;
-    return Math.min(0.65, chance);
+      ? 0.30
+      : (enemy.isElite ? 0.22 : 0.12);
+    chance += (meta.perks.treasure || 0) * 0.03;
+    return Math.min(0.40, chance);
   }
 
   function resolveWarriorContactRam(target, pushDir = dir) {
@@ -5378,7 +5378,7 @@
         if(chronoLevel < 3) scarabRelicPool.push({ kind:'chrono', name:'Hourglass Shard', weight:22 });
         if(vampLevel < 3)   scarabRelicPool.push({ kind:'vamp',   name:'Blood Chalice', weight:22 });
         if(spikeLevel < 3)  scarabRelicPool.push({ kind:'spike',  name:'Iron Briars', weight:20 });
-        if (scarabRelicPool.length && Math.random() < 0.5) {
+        if (scarabRelicPool.length && Math.random() < 0.25) {
           const sp = weightedPick(scarabRelicPool);
           relicDrops.push({ x: enemy.x, y: enemy.y, kind: sp.kind });
           droppedRelicNames.push(sp.name);
@@ -5543,7 +5543,7 @@
       sfx.slam(); triggerShake(4.2, 0.22);
       const oilKind = currentJob === 'coatings' ? coating : null;
       if(!oilPuddles.length && vulnInRange.length) {
-        spawnOilPuddle(vulnInRange[0].x, vulnInRange[0].y, oilKind, 2, 1.5);
+        spawnOilPuddle(vulnInRange[0].x, vulnInRange[0].y, oilKind, 2, 2.0);
       }
       const detonated = oilPuddles.slice();
       oilPuddles = [];
@@ -6271,7 +6271,7 @@
     const roll = Math.random();
     if (level <= 2) {
       kind = 'slime';
-    } else if (!hasScarab && level >= 3 && Math.random() < 0.06) {
+    } else if (!hasScarab && level >= 3 && Math.random() < 0.015) {
       kind = 'gildedScarab';
       hp = Math.max(5, Math.round(hp * 1.4));
       const edgeSide = Math.floor(Math.random() * 4);
@@ -9801,7 +9801,7 @@
     }
   }
 
-  function spawnOilPuddle(tx, ty, oilType, size=2, duration=1.5) {
+  function spawnOilPuddle(tx, ty, oilType, size=2, duration=2.0) {
     const half = size >= 3 ? 1 : 0;
     const ox = Math.max(0, Math.min(N - size, tx - half));
     const oy = Math.max(0, Math.min(N - size, ty - half));
@@ -9847,7 +9847,7 @@
           triggerShake(2.4, 0.12);
         }
         const pSize = isDeadeye ? 1 : (isHeavyCask ? 3 : 2);
-        const pDur = isHeavyCask ? 3.0 : 1.5;
+        const pDur = isHeavyCask ? 3.5 : 2.0;
         const puddle = spawnOilPuddle(e.x, e.y, oilKind, pSize, pDur);
         const splashTargets = isDeadeye
           ? [e]
@@ -9963,7 +9963,7 @@
     syncBloodHydras();
     const killed=enemies.filter(e=>e.hp<=0);
     if(killed.length) handleKilledEnemies(killed);
-    else if(caskTriggered) $('status').textContent=currentJob==='deadeye' ? '🍾 Heavy Cask! Guaranteed-crit 1×1 canister (3s)!' : '🍾 Heavy Cask! Splashed a 3×3 pressurized slick (3s)!';
+    else if(caskTriggered) $('status').textContent=currentJob==='deadeye' ? '🍾 Heavy Cask! Guaranteed-crit 1×1 canister (3.5s)!' : '🍾 Heavy Cask! Splashed a 3×3 pressurized slick (3.5s)!';
     else if(surgeTriggered) $('status').textContent=`Mana Surge! ${surgeDmg} dmg${surgeShaved>0.05?` (-${surgeShaved.toFixed(1).replace(/\.0$/,'')}s Skill CD)`:''}!`;
     else $('status').textContent=`${currentJob?jobDisplayName():classes[chosen].name} strikes ${hits.length} foe${hits.length===1?'':'s'}!`;
   };
