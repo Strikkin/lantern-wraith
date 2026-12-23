@@ -1798,7 +1798,7 @@
         </div>
         <div class="pad-meta">
           <button type="button" class="meta-btn start-pill" id="start-btn">START</button>
-          <button type="button" class="meta-btn" id="game-settings-btn" aria-label="Open settings">⚙️ SETTINGS</button>
+          <button type="button" class="meta-btn" id="game-settings-btn" aria-label="Open settings"><svg class="pixel-gear-svg" viewBox="0 0 16 16" width="11" height="11" shape-rendering="crispEdges" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path fill="currentColor" d="M7 1h2v2H7zM7 13h2v2H7zM1 7h2v2H1zM13 7h2v2h-2zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2zM5 4h6v2H5zM5 10h6v2H5zM4 5h2v6H4zM10 5h2v6h-2z"/></svg>SETTINGS</button>
           <button type="button" class="meta-btn" id="mute-btn" aria-label="Toggle sound">🔊 SFX</button>
         </div>
       </div>
@@ -1817,7 +1817,7 @@
     <div class="panel modal sanctuary-modal">
       <div class="class-title-block">
         <h2>The Sanctuary</h2>
-        <button type="button" class="settings-gear-btn" id="hub-settings-btn" aria-label="Open settings" title="Settings & Updates">⚙️</button>
+        <button type="button" class="settings-gear-btn" id="hub-settings-btn" aria-label="Open settings" title="Settings & Updates"><svg class="pixel-gear-svg" viewBox="0 0 16 16" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M7 1h2v2H7zM7 13h2v2H7zM1 7h2v2H1zM13 7h2v2h-2zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2zM5 4h6v2H5zM5 10h6v2H5zM4 5h2v6H4zM10 5h2v6h-2z"/></svg></button>
       </div>
       <div class="hub-currencies">
         <span class="hub-curr-pill shards" id="hub-shards-pill">✦ Shards: 0</span>
@@ -1889,7 +1889,7 @@
       <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
       <div class="reliquary-grid" id="reliquary-grid"></div>
     </div>
-      <div class="hub-version">v0.9.4</div>
+      <div class="hub-version">v0.9.5</div>
     </div>
   </div>
 </div>
@@ -4033,15 +4033,20 @@
     const steps = classes.mage.aoeSteps;
     return (stats.aoe || 2) >= steps[steps.length - 1] ? 4 : 3;
   }
-  function spawnSmokeCloud(tx, ty, isPlume=false) {
-    const size = isPlume ? 3 : 2;
-    const half = isPlume ? 1 : 0;
-    const ox = Math.max(0, Math.min(N - size, tx - half));
-    const oy = Math.max(0, Math.min(N - size, ty - half));
+  function spawnSmokeCloud(tx, ty, isPlume=false, driftDir=null) {
+    const ttl = isPlume ? 3.2 : 3.0;
+    const vx = driftDir ? driftDir.x * 1.4 : 0;
+    const vy = driftDir ? driftDir.y * 1.4 : 0;
     smokeClouds.push({
-      x: ox, y: oy, size, isPlume,
-      ttl: 3.0, maxTtl: 3.0,
-      tickTimer: 0, moveTimer: 0
+      x: Math.max(0.5, Math.min(N - 0.5, tx)),
+      y: Math.max(0.5, Math.min(N - 0.5, ty)),
+      vx, vy,
+      size: isPlume ? 3 : 2,
+      radius: isPlume ? 1.65 : 1.15,
+      isPlume,
+      ttl, maxTtl: ttl,
+      tickTimer: 0.25,
+      seed: Math.random() * 100
     });
     if (smokeClouds.length > 14) smokeClouds.shift();
   }
@@ -8012,22 +8017,57 @@
       ctx.restore();
     }
 
-    // Ash-Drifter drifting smoke clouds
+    // Ash-Drifter billowing smoke clouds
     smokeClouds.forEach(cl => {
-      const fade = Math.max(0, Math.min(1, cl.ttl / cl.maxTtl));
-      const x = cl.x * CELL, y = cl.y * CELL, w = cl.size * CELL;
+      const life = Math.max(0, Math.min(1, cl.ttl / cl.maxTtl));
+      const age = 1 - life;
+      // Quick puff-in at spawn, smooth fade-out over the last ~1.2s
+      const alpha = Math.min(1, age * 6) * Math.min(1, life * 2.2);
+      const cx = (cl.x + 0.5) * CELL;
+      const cy = (cl.y + 0.5) * CELL;
+      const baseR = (cl.isPlume ? 24 : 16) * (0.82 + age * 0.38);
+      const seed = cl.seed || 0;
+      const lobes = cl.isPlume ? 7 : 5;
       ctx.save();
-      ctx.globalAlpha = fade * (cl.isPlume ? 0.52 : 0.40);
-      ctx.fillStyle = cl.isPlume ? '#8a75b8' : '#7d8da8';
-      ctx.fillRect(x + 2, y + 2, w - 4, w - 4);
-      ctx.globalAlpha = fade * 0.6;
-      ctx.fillStyle = cl.isPlume ? '#ffd166' : '#cfd9ea';
-      ctx.fillRect(x + 8, y + 8, w - 16, w - 16);
-      ctx.globalAlpha = fade * 0.85;
-      ctx.strokeStyle = cl.isPlume ? '#ffd166' : '#b8c8e0';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([4, 3]);
-      ctx.strokeRect(x + 2, y + 2, w - 4, w - 4);
+      // Outer dark ash silhouette
+      for (let i = 0; i < lobes; i++) {
+        const ang = (i / lobes) * Math.PI * 2 + visualTime * (0.9 + (i % 2) * 0.4) + seed;
+        const dist = baseR * (0.36 + 0.16 * Math.sin(visualTime * 2.4 + i + seed));
+        const lx = cx + Math.cos(ang) * dist;
+        const ly = cy + Math.sin(ang) * dist - age * 5;
+        const lr = baseR * (0.50 + 0.14 * Math.cos(visualTime * 3 + i * 2));
+        ctx.globalAlpha = alpha * (cl.isPlume ? 0.44 : 0.36);
+        ctx.fillStyle = cl.isPlume ? '#3f3159' : '#3a4254';
+        ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
+      }
+      // Mid-tone swirling smoke body
+      for (let i = 0; i < lobes; i++) {
+        const ang = (i / lobes) * Math.PI * 2 - visualTime * 1.15 + seed * 1.3;
+        const dist = baseR * (0.24 + 0.12 * Math.cos(visualTime * 2.8 + i));
+        const lx = cx + Math.cos(ang) * dist;
+        const ly = cy + Math.sin(ang) * dist - age * 6;
+        const lr = baseR * (0.38 + 0.10 * Math.sin(visualTime * 3.2 + i));
+        ctx.globalAlpha = alpha * (cl.isPlume ? 0.50 : 0.42);
+        ctx.fillStyle = cl.isPlume ? '#7a689e' : '#8592ab';
+        ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
+      }
+      // Pale wispy core
+      ctx.globalAlpha = alpha * 0.46;
+      ctx.fillStyle = cl.isPlume ? '#d7c8f5' : '#cfd8e8';
+      ctx.beginPath();
+      ctx.arc(cx + Math.sin(visualTime * 3 + seed) * 3, cy - age * 6, baseR * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+      // Subtle ember flecks inside Choking Plume
+      if (cl.isPlume) {
+        ctx.globalAlpha = alpha * 0.85;
+        for (let k = 0; k < 3; k++) {
+          const ea = visualTime * 2.6 + seed + k * 2.1;
+          const ex = cx + Math.cos(ea) * baseR * 0.48;
+          const ey = cy + Math.sin(ea) * baseR * 0.42 - age * 7;
+          ctx.fillStyle = k === 0 ? '#ffd166' : '#ff8438';
+          ctx.fillRect(Math.round(ex - 1), Math.round(ey - 1), 3, 3);
+        }
+      }
       ctx.restore();
     });
     // Ossuary Caller friendly Wax-Wisp Thralls
@@ -9246,30 +9286,47 @@
         let cloudHit = false;
         smokeClouds.forEach(cl => {
           cl.ttl -= frameDt;
+          if (cl.ttl <= 0) return;
           cl.tickTimer += frameDt;
-          cl.moveTimer += frameDt;
-          if (cl.moveTimer >= 0.6 && cl.ttl > 0) {
-            cl.moveTimer -= 0.6;
-            const live = enemies.filter(e => e.hp > 0 && !isUntargetable(e));
-            if (live.length) {
-              const cx = cl.x + (cl.size - 1) / 2, cy = cl.y + (cl.size - 1) / 2;
-              live.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
-              const t = live[0];
-              const dx = Math.sign(t.x - cx), dy = Math.sign(t.y - cy);
-              cl.x = Math.max(0, Math.min(N - cl.size, cl.x + dx));
-              cl.y = Math.max(0, Math.min(N - cl.size, cl.y + dy));
+          const live = enemies.filter(e => e.hp > 0 && !isUntargetable(e));
+          if (live.length) {
+            live.sort((a, b) => Math.hypot(a.x - cl.x, a.y - cl.y) - Math.hypot(b.x - cl.x, b.y - cl.y));
+            const t = live[0];
+            const dx = t.x - cl.x, dy = t.y - cl.y;
+            const d = Math.hypot(dx, dy);
+            const spd = cl.isPlume ? 3.1 : 2.7;
+            if (d > 0.15) {
+              const targetVx = (dx / d) * spd;
+              const targetVy = (dy / d) * spd;
+              const steer = Math.min(1, frameDt * 4.5);
+              cl.vx = (cl.vx || 0) + (targetVx - (cl.vx || 0)) * steer;
+              cl.vy = (cl.vy || 0) + (targetVy - (cl.vy || 0)) * steer;
+            } else {
+              cl.vx = (cl.vx || 0) * 0.85;
+              cl.vy = (cl.vy || 0) * 0.85;
             }
           }
-          if (cl.tickTimer >= 0.5 && cl.ttl > 0) {
-            cl.tickTimer -= 0.5;
-            const cDmg = Math.max(1, Math.ceil(heroDamage() * (cl.isPlume ? 0.65 : 0.5)));
-            const cx = Math.floor(cl.x + cl.size / 2), cy = Math.floor(cl.y + cl.size / 2);
+          const sway = Math.sin(visualTime * 3.5 + (cl.seed || 0)) * 0.35;
+          cl.x = Math.max(0.2, Math.min(N - 1.2, cl.x + ((cl.vx || 0) + sway) * frameDt));
+          cl.y = Math.max(0.2, Math.min(N - 1.2, cl.y + ((cl.vy || 0) - sway * 0.5) * frameDt));
+
+          if (cl.tickTimer >= 0.45) {
+            cl.tickTimer -= 0.45;
+            const cDmg = Math.max(1, Math.ceil(heroDamage() * (cl.isPlume ? 0.7 : 0.55)));
+            const rad = cl.radius || (cl.isPlume ? 1.65 : 1.15);
+            const cx = Math.round(cl.x), cy = Math.round(cl.y);
             enemies.forEach(e => {
               if (e.hp <= 0 || isUntargetable(e)) return;
-              if (e.x >= cl.x && e.x < cl.x + cl.size && e.y >= cl.y && e.y < cl.y + cl.size) {
+              const dist = Math.hypot(e.x - cl.x, e.y - cl.y);
+              if (dist <= rad) {
+                if (e.disguised) revealMimic(e);
                 e.hp -= cDmg; e.hitFlash = 0.08; cloudHit = true;
+                if (e.isBoss && e.bossType === 'mothMatriarch' && e.dimWarnTicks > 0) {
+                  e.dimWarnTicks = 0;
+                  addFloatingText(e.x, e.y, 'INTERRUPTED!', '#9be8ff', 10);
+                }
                 addFloatingText(e.x, e.y, `-${cDmg}`, cl.isPlume ? '#ffd166' : '#cfd9ea', 9);
-              } else if (cl.isPlume && !e.isBoss && Math.abs(e.x - cx) <= 2 && Math.abs(e.y - cy) <= 2) {
+              } else if (cl.isPlume && !e.isBoss && dist <= rad + 1.1) {
                 const px = e.x + Math.sign(cx - e.x), py = e.y + Math.sign(cy - e.y);
                 if (!snake.some(s => s.x === px && s.y === py) && !enemies.some(o => o !== e && o.x === px && o.y === py)) {
                   e.x = px; e.y = py;
@@ -10329,6 +10386,32 @@
         attackEffects.push({fromX:h.x,fromY:h.y,toX:e.x,toY:e.y,kind:isHeavyCask?'volley':'archer',coating:oilKind,ttl:0.26,maxTtl:0.26});
         return;
       }
+      if(chosen==='mage' && currentJob==='fire'){
+        if(idx > 0) return;
+        const isPlume = mageSurgeCooldown <= 0.05;
+        const dx = e.x - h.x, dy = e.y - h.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const driftDir = { x: dx / d, y: dy / d };
+        if(isPlume){
+          surgeTriggered = true;
+          mageSurgeCooldown = Math.max(2.5, MAGE_SURGE_CD - (masteryLevel('mage') >= 2 ? 0.5 : 0));
+          if(skillCooldown > 0.01){
+            surgeShaved = Math.min(skillCooldown, MAGE_SURGE_CDR);
+            skillCooldown = Math.max(0, skillCooldown - surgeShaved);
+            updateSkillButton();
+            addFloatingText(h.x, h.y - 0.4, `-${surgeShaved.toFixed(1).replace(/\.0$/,'')}s CD`, '#9be8ff', 10);
+          }
+          spawnSmokeCloud(h.x + driftDir.x * 0.45, h.y + driftDir.y * 0.45, true, driftDir);
+          addFloatingText(h.x, h.y - 0.6, 'CHOKING PLUME!', '#ffd166', 10);
+          playTone(320, 0.12, 'triangle', 0.05, 180);
+        } else {
+          spawnSmokeCloud(h.x + driftDir.x * 0.35, h.y + driftDir.y * 0.35, false, driftDir);
+          if((stats.aoe || 2) >= 4) {
+            spawnSmokeCloud(h.x - driftDir.y * 0.35, h.y + driftDir.x * 0.35, false, driftDir);
+          }
+        }
+        return;
+      }
       const isSurge = (chosen==='mage' && idx===0 && mageSurgeCooldown<=0.05);
       const hit=isSurge ? rollHeroHit(e, heroDamage()*2, true) : rollHeroHit(e);
       const rawHitDmg = hit.dmg;
@@ -10597,14 +10680,14 @@
       $('status').textContent=`Piercing Lethal Shot hit ${deadeyeLine.length} foe${deadeyeLine.length===1?'':'s'}!`;
     } else if(currentJob==='fire'){
       // Ash-Drifter: Backdraft — collapse all smoke clouds for 2.5x ATK (+1 tile) & 1s stun
-      if (!smokeClouds.length && near.length) spawnSmokeCloud(near[0].x, near[0].y, false);
+      if (!smokeClouds.length && snake.length) spawnSmokeCloud(snake[0].x, snake[0].y, false);
       const collapsed = smokeClouds.slice();
       smokeClouds = [];
       const burstDmg = Math.ceil(heroDamage() * 2.5);
       let hitsCount = 0;
       collapsed.forEach(cl => {
-        const cx = cl.x + (cl.size - 1) / 2, cy = cl.y + (cl.size - 1) / 2;
-        attackEffects.push({ cx, cy, r: cl.size * 0.65 + 1.0, kind: 'infernoRing', ttl: 0.45, maxTtl: 0.45 });
+        const cx = cl.x, cy = cl.y;
+        attackEffects.push({ cx, cy, r: (cl.radius || 1.2) + 1.0, kind: 'infernoRing', ttl: 0.45, maxTtl: 0.45 });
         enemies.forEach(e => {
           if (e.hp <= 0 || isUntargetable(e)) return;
           if (e.x >= cl.x - 1 && e.x <= cl.x + cl.size && e.y >= cl.y - 1 && e.y <= cl.y + cl.size) {
