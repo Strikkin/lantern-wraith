@@ -714,7 +714,7 @@
     background:#04060ce6;
     display:grid;
     place-items:center;
-    padding:16px;
+    padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
     z-index:5;
     overflow-y:auto;
   }
@@ -1506,22 +1506,19 @@
     display:grid;
     grid-template-columns:repeat(4, minmax(0, 1fr));
     gap:5px;
-    margin:0 10px -2px;
+    margin:0 0 11px;
     position:relative;
     z-index:2;
-    align-items:end;
   }
   .hub-tab {
     font-family:'Silkscreen', ui-monospace, monospace;
     font-size:9px;
-    padding:7px 4px 6px;
-    border:2px solid #2b3954;
-    border-bottom:none;
-    border-radius:7px 7px 0 0;
+    padding:7px 4px;
+    border:1.5px solid #2b3954;
+    border-radius:5px;
     background:#080c15;
     color:var(--muted);
-    transform:translateY(2px);
-    transition:border-color .14s, color .14s, background .14s, transform .14s;
+    transition:border-color .14s, color .14s, background .14s;
   }
   .hub-tab:hover:not(.active) {
     color:var(--bone);
@@ -1529,13 +1526,10 @@
     background:#0e1526;
   }
   .hub-tab.active {
-    border-color:var(--line-bright);
-    background:linear-gradient(180deg,#1b2740,#131b2d);
+    border-color:var(--soul);
+    background:linear-gradient(180deg,#1b2a47,#111b30);
     color:var(--soul);
-    padding-top:9px;
-    padding-bottom:8px;
-    transform:translateY(0);
-    box-shadow:0 -4px 12px #00000055, inset 0 2px 0 #9be8ff33;
+    box-shadow:0 0 10px #9be8ff26;
   }
   .hub-version {
     position:absolute;
@@ -1857,6 +1851,43 @@
     box-shadow:0 0 18px rgba(124, 232, 255, 0.45), 0 4px 14px rgba(0, 0, 0, 0.7);
   }
 
+
+  .spectate-bar {
+    position:absolute;
+    top:8px;
+    left:8px;
+    right:8px;
+    z-index:4;
+    display:none;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    padding:6px 10px;
+    border-radius:999px;
+    border:1.5px solid #7ce8ff;
+    background:rgba(8, 18, 30, 0.92);
+    font-family:'Silkscreen', ui-monospace, monospace;
+    font-size:9px;
+    color:#e6fbff;
+    box-shadow:0 4px 14px rgba(0,0,0,0.65);
+  }
+  .spectate-bar.open { display:flex; }
+  .spectate-bar-btns { display:flex; gap:5px; }
+  .spectate-mini-btn {
+    padding:4px 9px;
+    border-radius:999px;
+    border:1px solid #7ce8ff;
+    background:#132a3d;
+    color:#e6fbff;
+    font-family:'Silkscreen', ui-monospace, monospace;
+    font-size:8px;
+  }
+  .spectate-mini-btn.danger { border-color:#ff94a6; background:#33121c; color:#ffd0d8; }
+  .over-coop-actions {
+    display:none;
+    flex-direction:column;
+    gap:8px;
+  }
   .ember-overlay {
     position:absolute;
     inset:2px;
@@ -1918,6 +1949,13 @@
       <div class="board-wrap" id="board-wrap">
         <canvas id="board" width="600" height="600" aria-label="Lantern Wraith necropolis board"></canvas>
         <div class="revive-pill-toast" id="revive-pill-toast" role="status" aria-live="polite"></div>
+        <div class="spectate-bar" id="spectate-bar" aria-label="Spectating partner">
+          <span id="spectate-label">👁️ SPECTATING PARTNER</span>
+          <div class="spectate-bar-btns">
+            <button type="button" class="spectate-mini-btn" id="spectate-leave-btn">Leave</button>
+            <button type="button" class="spectate-mini-btn danger" id="spectate-both-btn">Both Extract</button>
+          </div>
+        </div>
         <div class="ember-overlay" id="ember-overlay" aria-label="Ember State screen">
           <div class="tag" style="color:#ff944d">❖ Ember State · Downed ❖</div>
           <h2>FLAME DIMMED</h2>
@@ -1997,12 +2035,6 @@
 
 <div class="overlay" id="class-screen">
   <div class="sanctuary-shell">
-    <div class="hub-tabs" role="tablist" aria-label="Sanctuary tabs">
-      <button type="button" class="hub-tab active" data-hub-tab="nave">🕯️ Nave</button>
-      <button type="button" class="hub-tab" data-hub-tab="brazier">✦ Brazier</button>
-      <button type="button" class="hub-tab" data-hub-tab="mastery">⚔ Mastery</button>
-      <button type="button" class="hub-tab" data-hub-tab="reliquary">🔥 Embers</button>
-    </div>
     <div class="panel modal sanctuary-modal">
       <div class="class-title-block">
         <h2>The Sanctuary</h2>
@@ -2012,6 +2044,12 @@
         <span class="hub-curr-pill shards" id="hub-shards-pill">✦ Shards: 0</span>
         <span class="hub-curr-pill embers" id="hub-embers-pill">🔥 Embers: 0</span>
         <span class="hub-curr-pill torment" id="hub-mult-pill">⚔ Rewards: 1.0×</span>
+      </div>
+      <div class="hub-tabs" role="tablist" aria-label="Sanctuary tabs">
+        <button type="button" class="hub-tab active" data-hub-tab="nave">🕯️ Nave</button>
+        <button type="button" class="hub-tab" data-hub-tab="brazier">✦ Brazier</button>
+        <button type="button" class="hub-tab" data-hub-tab="mastery">⚔ Mastery</button>
+        <button type="button" class="hub-tab" data-hub-tab="reliquary">🔥 Embers</button>
       </div>
 
     <div class="hub-pane active" id="hub-pane-nave">
@@ -2079,7 +2117,7 @@
       <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
       <div class="reliquary-grid" id="reliquary-grid"></div>
     </div>
-      <div class="hub-version">v0.9.16</div>
+      <div class="hub-version">v0.9.17</div>
     </div>
   </div>
 </div>
@@ -2201,9 +2239,14 @@
     <p id="over-copy">Your lantern went cold in the nave.</p>
     <div class="over-summary" id="over-summary"></div>
     <p id="over-meta" style="color:#d9a8ff;font-size:12px;margin-top:-4px"></p>
-    <div class="over-actions">
+    <div class="over-actions" id="over-solo-actions">
       <button type="button" class="btn" id="again-btn">Rekindle Vigil</button>
       <button type="button" class="btn secondary" id="switch-class-btn">Return to Sanctuary</button>
+    </div>
+    <div class="over-coop-actions" id="over-coop-actions">
+      <button type="button" class="btn pill" id="over-coop-spectate-btn">👁️ Spectate Partner (+50% Bonus)</button>
+      <button type="button" class="btn secondary pill" id="over-coop-leave-btn">👻 Leave Lobby (Keep Rewards)</button>
+      <button type="button" class="btn danger-pill" id="over-coop-both-btn">🕯️ Both Leave Lobby (Extract)</button>
     </div>
   </div>
 </div>
@@ -5249,7 +5292,8 @@
     if (chosen === 'archer' && masteryLevel('archer') >= 4) stats.atkspd = Math.min(MAX_ATK_SPD, (stats.atkspd || 8) + 1);
     if (chosen === 'mage' && masteryLevel('mage') >= 5) stats.aoe = (stats.aoe || 2) + 1;
     reviveUsed = false; earlyReviveUsed = false; campfireTile = null;
-    if (typeof coop !== 'undefined') { coop.beaconTile = null; coop.emberState = false; }
+    if (typeof coop !== 'undefined') { coop.beaconTile = null; coop.emberState = false; coop.dead = false; coop.spectating = false; coop.deathRewards = null; if (coop.partner) coop.partner.dead = false; }
+    if ($('spectate-bar')) $('spectate-bar').classList.remove('open');
     if ($('ember-overlay')) $('ember-overlay').classList.remove('open'); campfireOpen = false; campfireDiscountActive = false;
     victoryOpen = false; victoryBossSpawned = false; victoryClaimed = false; endlessMode = false; endlessTier = 0; runEmbersEarned = 0;
     enemies=[]; crates=[]; coinDrops=[]; relicDrops=[]; floatingTexts=[]; attackEffects=[]; attackCharge=0; enemyClock=0; enemyMoveCharge=0; defeated=0; bossesSlain=0; runLostLantern=false; achBanner=null; achQueue=[]; runStartTime=performance.now(); firstBossWarned=false;
@@ -5978,6 +6022,11 @@
     const realDeadBosses = deadBosses.filter(b => !b.isHydraClone).length;
     bossesSlain += realDeadBosses;
     if (realDeadBosses > 0) {
+      if (typeof coop !== 'undefined' && coop.active && coop.connected) {
+        deadBosses.filter(b => !b.isHydraClone && !b._fromCoopKill).forEach(b => {
+          sendCoop({ type: 'bossKill', bossType: b.bossType });
+        });
+      }
       if (typeof coop !== 'undefined' && coop.active && coop.connected && coop.partner && coop.partner.emberState) {
         sendCoop({ type: 'revive', reason: 'boss' });
         coop.partner.emberState = false;
@@ -6864,7 +6913,8 @@
           firstBossWarned = true;
           $('status').textContent = '⚠ A dark presence stirs — your first boss approaches!';
         }
-        if(enemyClock >= bossSpawnAt) {
+        const coopGuestWait = (typeof coop !== 'undefined' && coop.active && coop.connected && !coop.isHost);
+        if(!coopGuestWait && enemyClock >= bossSpawnAt) {
         const twinFloor = (meta.torments && meta.torments.twin) ? 2 : 4;
         const maxBosses = tier >= twinFloor ? 2 : 1;
         const activeBosses = enemies.filter(e => e.isBoss && !e.isHydraClone).length;
@@ -7026,7 +7076,7 @@
     });
     markBestiarySeen(enraged ? `enraged_${kind}` : kind);
   }
-  function spawnBoss(type=null, forcedHp=null) {
+  function spawnBoss(type=null, forcedHp=null, fromCoop=false) {
     const tier = currentEnemyTier();
     const spawnLvl = level;
     const types=['slimeKing','skeletonKing','dragonKing','mimicChest','phantomReaper','rhinoBeetle','snuffer','waxWeaver','mothMatriarch'];
@@ -7123,6 +7173,18 @@
     if(bossType === 'skeletonKing') {
       const initGuards = skeletonInitialGuards(spawnLvl);
       for(let i=0;i<initGuards;i++) spawnMinionNear(boss, 'skeleton', boss.id);
+    }
+    boss.coopLastHp = boss.hp;
+    if (!fromCoop && typeof coop !== 'undefined' && coop.active && coop.connected && coop.isHost) {
+      sendCoop({
+        type: 'bossSpawn',
+        bossType: boss.bossType,
+        hp: boss.hp,
+        maxHp: boss.maxHp,
+        tier: boss.tier,
+        isElite: !!boss.isElite,
+        isVictoryBoss: !!boss.isVictoryBoss
+      });
     }
     updateHud();
     return boss;
@@ -10032,16 +10094,16 @@
   });
 
   function endGame(reason='You were defeated!', isVictory=false){
-    if (typeof coop !== 'undefined' && coop.active && coop.connected && !isVictory && !coop.forceEnd) {
-      if (coop.partner && !coop.partner.emberState && !coop.partner.dead) {
-        enterEmberState(reason);
-        return;
-      } else {
-        sendCoop({ type: 'bothDead', reason });
-      }
+    const inCoopNow = typeof coop !== 'undefined' && coop.active && coop.connected;
+    if (typeof coop !== 'undefined') {
+      coop.emberState = false;
+      coop.forceEnd = false;
+      coop.beaconTile = null;
+      coop.spectating = false;
+      if (inCoopNow) coop.dead = true;
     }
-    if (typeof coop !== 'undefined') { coop.emberState = false; coop.forceEnd = false; coop.beaconTile = null; }
     if ($('ember-overlay')) $('ember-overlay').classList.remove('open');
+    if ($('spectate-bar')) $('spectate-bar').classList.remove('open');
     paused=false; pausePage=0; awaitingDirection=false; shopOpen=false; cursedShopOpen=false; gameOver=true; eliteBanner=null;
     stop(); updatePauseOverlay();
     $('shop-screen').style.display='none';
@@ -10056,6 +10118,29 @@
     if (!meta.mastery) meta.mastery = { warrior:0, archer:0, mage:0 };
     meta.mastery[chosen] = (meta.mastery[chosen] || 0) + earnedMastery;
     saveMeta();
+    if (inCoopNow) {
+      coop.deathRewards = { shards: earnedShards, embers: runEmbersEarned, mastery: earnedMastery, skinXp: endSkinXp };
+      if (coop.partner && coop.partner.dead) {
+        sendCoop({ type: 'partnerFinished', shards: earnedShards, embers: runEmbersEarned, mastery: earnedMastery, level });
+      } else {
+        sendCoop({ type: 'playerDied', level, shards: earnedShards, embers: runEmbersEarned, mastery: earnedMastery });
+      }
+    }
+    const soloActs = $('over-solo-actions'), coopActs = $('over-coop-actions');
+    if (soloActs && coopActs) {
+      if (inCoopNow) {
+        soloActs.style.display = 'none';
+        coopActs.style.display = 'flex';
+        const partnerAlive = !!(coop.partner && !coop.partner.dead);
+        const specBtn = $('over-coop-spectate-btn');
+        const bothBtn = $('over-coop-both-btn');
+        if (specBtn) specBtn.style.display = partnerAlive ? 'block' : 'none';
+        if (bothBtn) bothBtn.style.display = partnerAlive ? 'block' : 'none';
+      } else {
+        soloActs.style.display = 'flex';
+        coopActs.style.display = 'none';
+      }
+    }
     const metaMsg = `✦ +${earnedShards} Shards (${mult.toFixed(2)}×) · 🔥 +${runEmbersEarned} Embers · ⚔ +${earnedMastery} Mastery · 🎭 +${endSkinXp} Skin XP`;
     renderMetaUI();
     updateSkillButton(true); updateStartButton(); updateHud();
@@ -11200,6 +11285,9 @@
     topic: '',
     partner: null,
     emberState: false,
+    dead: false,
+    spectating: false,
+    deathRewards: null,
     beaconTile: null,
     forceEnd: false,
     resonanceTime: 0,
@@ -11254,7 +11342,8 @@
     if ($('coop-setup-view')) $('coop-setup-view').style.display = 'block';
     if ($('coop-lobby-view')) $('coop-lobby-view').style.display = 'none';
     if ($('ember-overlay')) $('ember-overlay').classList.remove('open');
-    coop.beaconTile = null;
+    if ($('spectate-bar')) $('spectate-bar').classList.remove('open');
+    coop.beaconTile = null; coop.dead = false; coop.spectating = false;
   }
   function connectCoopChannel(roomCode, isHost, brokerIdx=0) {
     if (typeof mqtt === 'undefined') {
@@ -11430,8 +11519,32 @@
       coop.partner.skinId = msg.skinId || 'default';
       coop.partner.tag = msg.tag || '';
       coop.partner.emberState = !!msg.emberState;
+    } else if (msg.type === 'bossSpawn') {
+      if (!gameStarted || gameOver || coop.dead) return;
+      const spawned = spawnBoss(msg.bossType, msg.hp, true);
+      if (spawned) {
+        spawned.maxHp = msg.maxHp || spawned.maxHp;
+        spawned.hp = Math.min(spawned.maxHp, msg.hp || spawned.hp);
+        spawned.coopLastHp = spawned.hp;
+        spawned.isVictoryBoss = !!msg.isVictoryBoss;
+        if (!spawned.isElite && spawned.bossType !== 'mimicChest') {
+          $('status').textContent = `👻 TWIN BOSS: ${bossName(spawned.bossType)} appeared with shared HP!`;
+        }
+        updateHud();
+      }
+    } else if (msg.type === 'bossKill') {
+      if (!gameStarted || gameOver || coop.dead) return;
+      const target = enemies.find(e => e.isBoss && e.bossType === msg.bossType && e.hp > 0);
+      if (target) {
+        target.hp = 0;
+        target._fromCoopKill = true;
+        target.coopLastHp = 0;
+        syncBloodHydras();
+        const killed = enemies.filter(e => e.hp <= 0);
+        if (killed.length) handleKilledEnemies(killed, '👻 Partner vanquished the shared Warden!');
+      }
     } else if (msg.type === 'bossDmg') {
-      if (!gameStarted || gameOver || coop.emberState) return;
+      if (!gameStarted || gameOver || coop.dead) return;
       const dmg = Math.max(1, Math.floor(Number(msg.dmg) || 0));
       const target = enemies.find(e => e.isBoss && e.bossType === msg.bossType && e.hp > 0 && !isUntargetable(e))
         || enemies.find(e => e.isBoss && e.hp > 0 && !isUntargetable(e));
@@ -11443,6 +11556,46 @@
         syncBloodHydras();
         const killed = enemies.filter(e => e.hp <= 0);
         if (killed.length) handleKilledEnemies(killed, '👻 Partner helped vanquish the Warden!');
+      }
+    } else if (msg.type === 'playerDied') {
+      if (!coop.partner) coop.partner = {};
+      coop.partner.dead = true;
+      showRevivePill('👻 Partner fell — they can Spectate or Leave!', 'warn');
+      $('status').textContent = '👻 Your partner fell! They can Spectate you or Leave.';
+      updateHud();
+    } else if (msg.type === 'bothExtract') {
+      if (gameStarted && !gameOver) {
+        coop.forceEnd = true;
+        endGame('Extracted together from Twin Veils!', true);
+      }
+      cleanupCoop();
+      $('over-screen').style.display = 'none';
+      $('class-screen').style.display = 'grid';
+      renderMetaUI();
+      $('status').textContent = '🕯️ Both Wraiths extracted with their rewards!';
+    } else if (msg.type === 'partnerFinished') {
+      if (coop.spectating) {
+        coop.spectating = false;
+        if ($('spectate-bar')) $('spectate-bar').classList.remove('open');
+        const bonusShards = Math.floor((Number(msg.shards) || 0) / 2);
+        const bonusEmbers = Math.floor((Number(msg.embers) || 0) / 2);
+        const bonusMastery = Math.floor((Number(msg.mastery) || 0) / 2);
+        meta.shards += bonusShards;
+        meta.embers += bonusEmbers;
+        if (!meta.mastery) meta.mastery = { warrior:0, archer:0, mage:0 };
+        meta.mastery[chosen] = (meta.mastery[chosen] || 0) + bonusMastery;
+        saveMeta();
+        renderMetaUI();
+        const dr = coop.deathRewards || { shards:0, embers:0, mastery:0, skinXp:0 };
+        $('over-title').textContent = 'Twin Vigil Complete';
+        $('over-copy').textContent = `Your partner finished at LV ${msg.level || 1}! You kept your rewards plus 50% of your spectated rewards.`;
+        $('over-meta').textContent = `Death: +${dr.shards}✦ +${dr.embers}🔥 · Spectate Bonus (+50%): +${bonusShards}✦ +${bonusEmbers}🔥 +${bonusMastery} Mastery`;
+        const specBtn = $('over-coop-spectate-btn');
+        const bothBtn = $('over-coop-both-btn');
+        if (specBtn) specBtn.style.display = 'none';
+        if (bothBtn) bothBtn.style.display = 'none';
+        $('over-screen').style.display = 'grid';
+        sfx.relic();
       }
     } else if (msg.type === 'resonance') {
       coop.resonanceTime = Math.max(coop.resonanceTime, 4.0);
@@ -11671,6 +11824,41 @@
     coop.active = true;
     coop.emberState = false;
     start();
+  });
+  $('over-coop-spectate-btn').addEventListener('click', () => {
+    if (!coop.active || !coop.connected) return;
+    coop.spectating = true;
+    $('over-screen').style.display = 'none';
+    if ($('spectate-bar')) $('spectate-bar').classList.add('open');
+    $('status').textContent = '👁️ Spectating your partner — you will earn +50% of their rewards when they finish!';
+  });
+  $('over-coop-leave-btn').addEventListener('click', () => {
+    cleanupCoop();
+    $('over-screen').style.display = 'none';
+    $('class-screen').style.display = 'grid';
+    renderMetaUI();
+    $('status').textContent = '👻 Left Twin Veils with your rewards!';
+  });
+  $('over-coop-both-btn').addEventListener('click', () => {
+    if (coop.active && coop.connected) sendCoop({ type: 'bothExtract' });
+    cleanupCoop();
+    $('over-screen').style.display = 'none';
+    $('class-screen').style.display = 'grid';
+    renderMetaUI();
+    $('status').textContent = '🕯️ Both Wraiths extracted with their rewards!';
+  });
+  $('spectate-leave-btn').addEventListener('click', () => {
+    cleanupCoop();
+    $('class-screen').style.display = 'grid';
+    renderMetaUI();
+    $('status').textContent = '👻 Left spectating with your rewards!';
+  });
+  $('spectate-both-btn').addEventListener('click', () => {
+    if (coop.active && coop.connected) sendCoop({ type: 'bothExtract' });
+    cleanupCoop();
+    $('class-screen').style.display = 'grid';
+    renderMetaUI();
+    $('status').textContent = '🕯️ Both Wraiths extracted with their rewards!';
   });
   $('ember-leave-btn').addEventListener('click', () => {
     if (!coop.emberState || gameOver) return;
