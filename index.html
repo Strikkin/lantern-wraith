@@ -1568,11 +1568,65 @@
     display:grid;
     grid-template-columns:repeat(3, minmax(0, 1fr));
     gap:6px;
-    max-height:46vh;
+    max-height:34vh;
     overflow-y:auto;
     padding-right:2px;
     margin-bottom:10px;
   }
+  .pyre-box {
+    margin:0 0 10px;
+    padding:9px 10px;
+    background:linear-gradient(180deg,#1a0d12,#0e080e);
+    border:1px solid #8a3a28;
+    border-radius:5px;
+    text-align:left;
+  }
+  .pyre-head {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:6px;
+    font-family:'Silkscreen', ui-monospace, monospace;
+    font-size:9px;
+    color:#ffb86c;
+    margin-bottom:6px;
+  }
+  .pyre-locked {
+    font-size:10.5px;
+    color:var(--muted);
+    text-align:center;
+    padding:6px 4px;
+  }
+  .pyre-grid {
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:6px;
+  }
+  .pyre-btn {
+    border:1px solid #7d3a24;
+    border-radius:4px;
+    background:#170d10;
+    color:var(--ink);
+    padding:6px 7px;
+    text-align:center;
+    font-size:9.5px;
+  }
+  .pyre-btn:hover:not(:disabled) { border-color:#ffd166; background:#261414; }
+  .pyre-btn:disabled { opacity:0.45; cursor:not-allowed; }
+  .pyre-btn b { display:block; font-family:'Silkscreen', ui-monospace, monospace; font-size:9px; color:#ffe2a8; margin-bottom:2px; }
+  .pyre-btn small { display:block; color:var(--muted); font-size:9px; margin-bottom:4px; }
+  .pyre-cost {
+    display:inline-block;
+    padding:1px 6px;
+    border-radius:2px;
+    background:#090508;
+    border:1px solid #8a4a24;
+    color:#ffd199;
+    font-family:'Silkscreen', ui-monospace, monospace;
+    font-size:8.5px;
+  }
+  .pyre-cost.shard { border-color:#5b3b8a; color:#e0b8ff; }
+  .relic-pill.endless { border-color:#ffd166; color:#fff2b2; background:#29172e; box-shadow:0 0 8px #ffd16655; }
   .mastery-list, .reliquary-grid {
     display:grid;
     grid-template-columns:1fr;
@@ -1712,7 +1766,7 @@
       <button type="button" class="settings-gear-btn" id="hub-settings-btn" aria-label="Open settings" title="Settings & Updates">⚙️</button>
       <div class="tag">❖ The Sanctuary · Eternal Roguelite ❖</div>
       <h1>LANTERN <span>WRAITH</span></h1>
-      <div class="tag">Lantern Wraith · v0.9.2</div>
+      <div class="tag">Lantern Wraith · v0.9.3</div>
     </div>
     <div class="hub-currencies">
       <span class="hub-curr-pill shards" id="hub-shards-pill">✦ Shards: 0</span>
@@ -1752,6 +1806,9 @@
           <button type="button" class="torment-btn" data-torment="twin"><b>👑 Twin Wardens (+35%)</b>Double Bosses at Foe LV 2+</button>
           <button type="button" class="torment-btn" data-torment="ironclad"><b>🛡️ Ironclad Foes (+30%)</b>All foes & bosses +35% HP</button>
           <button type="button" class="torment-btn" data-torment="thinwick"><b>🕯️ Thin Wick (+40%)</b>-1 Starting Lantern (min 1)</button>
+          <button type="button" class="torment-btn" data-torment="blighted"><b>💀 Blighted Market (+30%)</b>Crown Market prices +50%</button>
+          <button type="button" class="torment-btn" data-torment="wrath"><b>⏳ Sovereign's Wrath (+35%)</b>Bosses spawn 30% sooner</button>
+          <button type="button" class="torment-btn" data-torment="crucible" style="grid-column:1/-1"><b>👁️ Dread Crucible (+40%)</b>3× Elite Boss odds (15%) & Witching Surge starts at LV 6</button>
         </div>
       </div>
       <div class="class-actions">
@@ -1767,6 +1824,7 @@
     <div class="hub-pane" id="hub-pane-brazier">
       <p style="margin:0 0 8px;font-size:11.5px">Permanent Soul Shard upgrades for deep runs and Endless mode. Never wiped on death.</p>
       <div class="brazier-grid" id="brazier-grid"></div>
+      <div class="pyre-box" id="eternal-pyre-box"></div>
       <div class="meta-io-row">
         <button type="button" class="meta-io-btn" id="meta-export-btn">Export Save</button>
         <button type="button" class="meta-io-btn" id="meta-import-btn">Import Save</button>
@@ -3083,8 +3141,23 @@
     restless: { mult: 0.25 },
     twin:     { mult: 0.35 },
     ironclad: { mult: 0.30 },
-    thinwick: { mult: 0.40 }
+    thinwick: { mult: 0.40 },
+    blighted: { mult: 0.30 },
+    wrath:    { mult: 0.35 },
+    crucible: { mult: 0.40 }
   };
+  const ETERNAL_PYRE_DEFS = {
+    might: { name:'Eternal Might', icon:'⚔️', curr:'shards', baseCost:30, step:15, desc:'+3% Base ATK / rank' },
+    edge:  { name:'Eternal Edge',  icon:'🎯', curr:'shards', baseCost:25, step:12, desc:'+5% Crit DMG / rank' },
+    tithe: { name:'Eternal Tithe', icon:'👑', curr:'shards', baseCost:25, step:12, desc:'+5% Crown Drops / rank' },
+    flame: { name:'Eternal Flame', icon:'🔥', curr:'embers', baseCost:6,  step:4,  desc:'+5% Boss DMG & +4% XP / rank' }
+  };
+  const ETERNAL_PYRE_KEYS = Object.keys(ETERNAL_PYRE_DEFS);
+  function pyreCost(key) {
+    const def = ETERNAL_PYRE_DEFS[key];
+    const lvl = (meta.pyre && meta.pyre[key]) || 0;
+    return def.baseCost + lvl * def.step;
+  }
   const RELIQUARY_DEFS = [
     { id:'magnet', name:'Lodestone Bell',  icon:'🔔', cost:3, desc:'Start with Lv1 Bell (pulls coins & motes).' },
     { id:'chrono', name:'Hourglass Shard', icon:'⌛', cost:3, desc:'Start with Lv1 Hourglass (kills shave CD).' },
@@ -3145,7 +3218,9 @@
       unlockedStartRelics: {},
       equippedStartRelic: null,
       emberUpgrades: { bossBane:0, emberEdge:0, bossHoard:0, emberQuick:0 },
-      torments: { restless:false, twin:false, ironclad:false, thinwick:false }
+      cleared50: false,
+      pyre: { might:0, edge:0, tithe:0, flame:0 },
+      torments: { restless:false, twin:false, ironclad:false, thinwick:false, blighted:false, wrath:false, crucible:false }
     };
   }
   function loadMeta() {
@@ -3167,6 +3242,10 @@
       if (typeof raw.equippedStartRelic === 'string') base.equippedStartRelic = raw.equippedStartRelic;
       if (raw.emberUpgrades && typeof raw.emberUpgrades === 'object') {
         EMBER_UPGRADE_KEYS.forEach(k => base.emberUpgrades[k] = Math.min(EMBER_UPGRADE_DEFS[k].max, Math.max(0, Number(raw.emberUpgrades[k]) || 0)));
+      }
+      base.cleared50 = !!raw.cleared50 || Number(localStorage.getItem('plusQuestBestLevel') || 0) > 50;
+      if (raw.pyre && typeof raw.pyre === 'object') {
+        ETERNAL_PYRE_KEYS.forEach(k => base.pyre[k] = Math.max(0, Math.floor(Number(raw.pyre[k]) || 0)));
       }
       if (raw.torments && typeof raw.torments === 'object') {
         Object.keys(TORMENT_DEFS).forEach(k => base.torments[k] = !!raw.torments[k]);
@@ -3485,6 +3564,50 @@
       });
     }
 
+    const pyreBox = $('eternal-pyre-box');
+    if (pyreBox) {
+      if (!meta.cleared50) {
+        pyreBox.innerHTML = `<div class="pyre-head"><span>🔥 ETERNAL PYRE · INFINITE RANKS</span><span>🔒 LOCKED</span></div>
+          <div class="pyre-locked">Vanquish the <b>Level 50 Sovereign</b> to kindle uncapped Soul Shard &amp; Warden Ember ranks.</div>`;
+      } else {
+        const totalRanks = ETERNAL_PYRE_KEYS.reduce((s, k) => s + ((meta.pyre && meta.pyre[k]) || 0), 0);
+        pyreBox.innerHTML = `<div class="pyre-head"><span>🔥 ETERNAL PYRE · UNCAPPED</span><span>Total Ranks: ${totalRanks}</span></div>
+          <div class="pyre-grid">${ETERNAL_PYRE_KEYS.map(key => {
+            const def = ETERNAL_PYRE_DEFS[key];
+            const rank = (meta.pyre && meta.pyre[key]) || 0;
+            const cost = pyreCost(key);
+            const isEmber = def.curr === 'embers';
+            const canAfford = isEmber ? meta.embers >= cost : meta.shards >= cost;
+            return `<button type="button" class="pyre-btn" data-pyre="${key}" ${canAfford ? '' : 'disabled'}>
+              <b>${def.icon} ${def.name} · R${rank}</b>
+              <small>${def.desc}</small>
+              <span class="pyre-cost${isEmber ? '' : ' shard'}">${cost} ${isEmber ? '🔥' : '✦'}</span>
+            </button>`;
+          }).join('')}</div>`;
+        pyreBox.querySelectorAll('[data-pyre]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.pyre;
+            const def = ETERNAL_PYRE_DEFS[key];
+            if (!def) return;
+            const cost = pyreCost(key);
+            if (!meta.pyre) meta.pyre = { might:0, edge:0, tithe:0, flame:0 };
+            if (def.curr === 'embers') {
+              if (meta.embers < cost) return;
+              meta.embers -= cost;
+            } else {
+              if (meta.shards < cost) return;
+              meta.shards -= cost;
+            }
+            meta.pyre[key] = (meta.pyre[key] || 0) + 1;
+            saveMeta();
+            sfx.relic();
+            renderMetaUI();
+            renderClassDetails();
+          });
+        });
+      }
+    }
+
     const mList = $('mastery-list');
     if (mList) {
       mList.innerHTML = ['warrior','archer','mage'].map(k => {
@@ -3643,6 +3766,10 @@
         if (typeof parsed.meta.equippedStartRelic === 'string') merged.equippedStartRelic = parsed.meta.equippedStartRelic;
         if (parsed.meta.emberUpgrades && typeof parsed.meta.emberUpgrades === 'object') {
           EMBER_UPGRADE_KEYS.forEach(k => merged.emberUpgrades[k] = Math.min(EMBER_UPGRADE_DEFS[k].max, Math.max(0, Number(parsed.meta.emberUpgrades[k]) || 0)));
+        }
+        merged.cleared50 = !!parsed.meta.cleared50 || (typeof parsed.best === 'number' && parsed.best > 50);
+        if (parsed.meta.pyre && typeof parsed.meta.pyre === 'object') {
+          ETERNAL_PYRE_KEYS.forEach(k => merged.pyre[k] = Math.max(0, Math.floor(Number(parsed.meta.pyre[k]) || 0)));
         }
         if (parsed.meta.torments) Object.keys(TORMENT_DEFS).forEach(k => merged.torments[k] = !!parsed.meta.torments[k]);
         meta = merged;
@@ -3970,7 +4097,9 @@
     if (skinParticles.length > 42) skinParticles.shift();
   }
   let waxSlowTime=0, dimmedTime=0;
-  let reviveUsed=false, campfireTile=null, campfireOpen=false, campfireDiscountActive=false, victoryOpen=false, victoryBossSpawned=false, victoryClaimed=false, endlessMode=false, runEmbersEarned=0;
+  let reviveUsed=false, campfireTile=null, campfireOpen=false, campfireDiscountActive=false, victoryOpen=false, victoryBossSpawned=false, victoryClaimed=false, endlessMode=false, endlessTier=0, runEmbersEarned=0;
+  function endlessRewardMult() { return endlessMode ? (1 + endlessTier * 0.25) : 1; }
+  function endlessHpMult() { return endlessMode ? (1 + endlessTier * 0.22) : 1; }
   let cursedBoughtThisVisit = false;
 
   let lastFrameTime = performance.now();
@@ -4174,11 +4303,13 @@
   function rollHeroHit(target, baseDmg = heroDamage()) {
     let dmg = baseDmg;
     const effCrit = Math.min(100, (stats.crit || 1) + (hasBerserkerEye ? 30 : 0));
-    if (target && target.isBoss && meta.emberUpgrades && meta.emberUpgrades.bossBane > 0) {
-      dmg = Math.ceil(dmg * (1 + meta.emberUpgrades.bossBane * 0.15));
+    const bossBonus = ((meta.emberUpgrades && meta.emberUpgrades.bossBane) || 0) * 0.15 + ((meta.pyre && meta.pyre.flame) || 0) * 0.05;
+    if (target && target.isBoss && bossBonus > 0) {
+      dmg = Math.ceil(dmg * (1 + bossBonus));
     }
     const isCrit = Math.random() * 100 < effCrit;
-    if (isCrit) dmg = Math.ceil(dmg * (((hasBerserkerEye || currentJob === 'deadeye') ? 2.0 : 1.5) + (stats.overcrit || 0) * 0.15));
+    const pyreCritBonus = ((meta.pyre && meta.pyre.edge) || 0) * 0.05;
+    if (isCrit) dmg = Math.ceil(dmg * (((hasBerserkerEye || currentJob === 'deadeye') ? 2.0 : 1.5) + (stats.overcrit || 0) * 0.15 + pyreCritBonus));
     let frontBlocked = false;
     if (target && !target.isBoss && target.kind === 'knight' && snake.length) {
       const h = snake[0];
@@ -4257,7 +4388,7 @@
     const midRamp = level > 9 ? (level - 9) * 1.35 : 0;
     const base = 4 + (level - 1) * 1.05 - earlyCushion + midRamp;
     const tMult = (meta.torments && meta.torments.ironclad) ? 1.35 : 1;
-    return Math.max(3, Math.round(base * overdriveHpMult() * tMult));
+    return Math.max(3, Math.round(base * overdriveHpMult() * tMult * endlessHpMult()));
   }
   function minionHp(kind, tier = currentEnemyTier()) {
     if (kind === 'bugling') {
@@ -4315,7 +4446,7 @@
     const base = 28 + Math.floor(Math.random() * 13) + (level - 1) * 4 + midBoss;
     const earlyScale = level < 10 ? Math.min(1.0, 0.72 + Math.max(0, level - 5) * 0.056) : 1.0;
     const tMult = (meta.torments && meta.torments.ironclad) ? 1.35 : 1;
-    return Math.round(base * earlyScale * overdriveHpMult() * tMult);
+    return Math.round(base * earlyScale * overdriveHpMult() * tMult * endlessHpMult());
   }
   function maxRegularEnemies(tier = currentEnemyTier()) {
     if (level <= 2) return 4;
@@ -4335,7 +4466,7 @@
   function heroDamage() {
     const c = classes[chosen];
     let base = (stats.atk !== null && stats.atk !== undefined ? stats.atk : c.baseDamage);
-    const mightMult = 1 + (meta.perks.might || 0) * 0.10;
+    const mightMult = 1 + (meta.perks.might || 0) * 0.10 + ((meta.pyre && meta.pyre.might) || 0) * 0.03;
     base *= mightMult;
     if (hasGlassFang) base *= 1.5;
     if (atkBoostTime > 0) base *= 1.25;
@@ -4416,6 +4547,7 @@
   function shopDiscountMult() {
     let mult = Math.max(0.5, 1 - (meta.perks.merchant || 0) * 0.08);
     if (campfireDiscountActive) mult *= (meta.perks.campfire >= 1 ? 0.50 : 0.65);
+    if (meta.torments && meta.torments.blighted) mult *= 1.5;
     return Math.max(0.3, mult);
   }
   function consumableTierMult() {
@@ -4475,7 +4607,8 @@
     const swiftBonus = (meta.perks.swift || 0) * 1.5;
     const emberAtk = (meta.emberUpgrades && meta.emberUpgrades.emberEdge) || 0;
     const mightLvl = meta.perks.might || 0;
-    const startAtk = Math.ceil((c.stats.atk + emberAtk) * (1 + mightLvl * 0.10));
+    const pyreMightLvl = (meta.pyre && meta.pyre.might) || 0;
+    const startAtk = Math.ceil((c.stats.atk + emberAtk) * (1 + mightLvl * 0.10 + pyreMightLvl * 0.03));
     const emberQuick = (meta.emberUpgrades && meta.emberUpgrades.emberQuick) || 0;
     const masteryQuick = (key === 'archer' && mLvl >= 4) ? 1 : 0;
     const startAtkSpd = Math.min(MAX_ATK_SPD, c.stats.atkspd + emberQuick + masteryQuick);
@@ -4800,7 +4933,7 @@
     if (chosen === 'archer' && masteryLevel('archer') >= 4) stats.atkspd = Math.min(MAX_ATK_SPD, (stats.atkspd || 8) + 1);
     if (chosen === 'mage' && masteryLevel('mage') >= 5) stats.aoe = (stats.aoe || 2) + 1;
     reviveUsed = false; campfireTile = null; campfireOpen = false; campfireDiscountActive = false;
-    victoryOpen = false; victoryBossSpawned = false; victoryClaimed = false; endlessMode = false; runEmbersEarned = 0;
+    victoryOpen = false; victoryBossSpawned = false; victoryClaimed = false; endlessMode = false; endlessTier = 0; runEmbersEarned = 0;
     enemies=[]; crates=[]; coinDrops=[]; relicDrops=[]; floatingTexts=[]; attackEffects=[]; attackCharge=0; enemyClock=0; enemyMoveCharge=0; defeated=0; bossesSlain=0; runLostLantern=false; achBanner=null; achQueue=[]; runStartTime=performance.now(); firstBossWarned=false;
     magnetLevel=0; chronoLevel=0; vampLevel=0; spikeLevel=0; vampKillCounter=0; chronoRefundedThisCast=0; aegisCharges=0;
     if (meta.relicSlotUnlocked && meta.equippedStartRelic && meta.unlockedStartRelics && meta.unlockedStartRelics[meta.equippedStartRelic]) {
@@ -5494,7 +5627,7 @@
       saveAchData();
       addEquippedSkinXp(realDeadBosses * 5, true);
       const eliteKills = deadBosses.filter(b => b.isElite && !b.isHydraClone).length;
-      const emberGain = Math.max(1, Math.round((realDeadBosses + eliteKills) * tormentRewardMult()));
+      const emberGain = Math.max(1, Math.round((realDeadBosses + eliteKills) * tormentRewardMult() * endlessRewardMult()));
       runEmbersEarned += emberGain;
       meta.embers += emberGain;
       saveMeta();
@@ -5603,6 +5736,7 @@
       if(enemy.enraged && dropCount > 0) dropCount += 1;
       if(enemy.isBoss && dropCount > 0 && meta.emberUpgrades && meta.emberUpgrades.bossHoard > 0) dropCount = Math.round(dropCount * (1 + meta.emberUpgrades.bossHoard * 0.20));
       if(isContractBoss && dropCount > 0) dropCount = Math.round(dropCount * 1.25);
+      if(dropCount > 0 && meta.pyre && meta.pyre.tithe > 0) dropCount = Math.round(dropCount * (1 + meta.pyre.tithe * 0.05));
       if(hasMidasCurse && dropCount > 0) dropCount = Math.round(dropCount * 1.5);
       if(isLuckyBoss) dropCount = 0;
       totalDroppedCoins+=dropCount;
@@ -6428,8 +6562,14 @@
     updateHud();
   }
 
-  function firstBossDelay(){ return 140 + Math.floor(Math.random() * 41); }
-  function randomBossDelay(){ return 110 + Math.floor(Math.random() * 61); }
+  function firstBossDelay(){
+    const base = 140 + Math.floor(Math.random() * 41);
+    return (meta.torments && meta.torments.wrath) ? Math.round(base * 0.7) : base;
+  }
+  function randomBossDelay(){
+    const base = 110 + Math.floor(Math.random() * 61);
+    return (meta.torments && meta.torments.wrath) ? Math.round(base * 0.7) : base;
+  }
   function bossName(type) {
     return ({
       slimeKing:'Bile Abbot',
@@ -6518,7 +6658,8 @@
     const spawnLvl = level;
     const types=['slimeKing','skeletonKing','dragonKing','mimicChest','phantomReaper','rhinoBeetle','snuffer','waxWeaver','mothMatriarch'];
     const eliteTypes=['eliteFrog','voidWyrm','obsidianGolem','bloodHydra','glassSeraph'];
-    const isEliteRoll = !type && level >= 10 && Math.random() < 0.05;
+    const eliteOdds = (meta.torments && meta.torments.crucible) ? 0.15 : 0.05;
+    const isEliteRoll = !type && level >= (meta.torments && meta.torments.crucible ? 6 : 10) && Math.random() < eliteOdds;
     const bossType = type || (isEliteRoll ? eliteTypes[Math.floor(Math.random()*eliteTypes.length)] : types[Math.floor(Math.random()*types.length)]);
     const isElite = eliteTypes.includes(bossType);
     let clearedCount = 0;
@@ -6718,7 +6859,7 @@
     $('status').textContent='CINDER WYRM BREATH INCOMING! Leave the ember lane!';
   }
   function gainXP(amount) {
-    const scholarMult = 1 + (meta.perks.scholar || 0) * 0.15;
+    const scholarMult = 1 + (meta.perks.scholar || 0) * 0.15 + ((meta.pyre && meta.pyre.flame) || 0) * 0.04;
     const odXpMult = 1 + overdriveStage * 0.05;
     const mult = (xpBoostTime > 0 ? 2 : 1) * (xpElixirTime > 0 ? 1.5 : 1) * scholarMult * odXpMult;
     xp += Math.round(amount * mult);
@@ -6753,12 +6894,30 @@
       const bossMsg = `⚠ LV ${BOSS_UNLOCK_LEVEL} REACHED! Bosses can now enter the dungeon soon.`;
       pendingTierNotice = pendingTierNotice ? `${pendingTierNotice} ${bossMsg}` : bossMsg;
     }
-    if (prevLevel <= 10 && level > 10 && overdriveStage === 0) {
+    const odUnlockLvl = (meta.torments && meta.torments.crucible) ? 6 : 11;
+    if (prevLevel < odUnlockLvl && level >= odUnlockLvl && overdriveStage === 0) {
       overdriveStage = 1;
       overdriveProgress = 0;
       sfx.boss(); triggerShake(5, 0.3);
-      const odMsg = '⚡ WITCHING SURGE (LV 11)! Escalates every 90s (scaling to 10s at LV 50)!';
+      const odMsg = `⚡ WITCHING SURGE (LV ${odUnlockLvl})! Escalates faster as you climb!`;
       pendingTierNotice = pendingTierNotice ? `${pendingTierNotice} ${odMsg}` : odMsg;
+    }
+    if (endlessMode && level >= 60) {
+      const targetTier = Math.floor((level - 50) / 10) + 1;
+      if (targetTier > endlessTier) {
+        endlessTier = targetTier;
+        const mult = tormentRewardMult() * endlessRewardMult();
+        const mileShards = Math.round(25 * endlessTier * tormentRewardMult());
+        const mileEmbers = Math.max(1, Math.round(2 * endlessTier * tormentRewardMult()));
+        meta.shards += mileShards;
+        meta.embers += mileEmbers;
+        runEmbersEarned += mileEmbers;
+        saveMeta();
+        const elites = ['eliteFrog','voidWyrm','obsidianGolem','bloodHydra','glassSeraph'];
+        spawnBoss(elites[Math.floor(Math.random() * elites.length)]);
+        const endMsg = `∞ ENDLESS TIER ${endlessTier} (LV ${level})! +${mileShards}✦ +${mileEmbers}🔥 · Rewards ${mult.toFixed(2)}×!`;
+        pendingTierNotice = pendingTierNotice ? `${pendingTierNotice} ${endMsg}` : endMsg;
+      }
     }
     checkAchievements();
     if(gainedLevels>0) {
@@ -7565,6 +7724,9 @@
     if(dimmedTime > 0) badges.push(`<span class="relic-pill cursed">🦋 Dimmed -2 RNG ${Math.ceil(dimmedTime)}s</span>`);
     if(hunterContractActive) badges.push(`<span class="relic-pill contract">📜 Contract (+25%g)</span>`);
     if(luckyCharmActive) badges.push(`<span class="relic-pill lucky">🍀 Relic Charm</span>`);
+    if(endlessMode) {
+      badges.push(`<span class="relic-pill endless">∞ ENDLESS T${endlessTier} (${endlessRewardMult().toFixed(2)}×)</span>`);
+    }
     if(overdriveStage > 0) {
       const nextIn = Math.max(1, Math.ceil((1 - overdriveProgress) * overdriveInterval(level)));
       badges.push(`<span class="relic-pill overdrive">⚡ SURGE x${overdriveStage} (${nextIn}s)</span>`);
@@ -9239,7 +9401,7 @@
         Math.ceil(skirmisherMomentumTime) !== prevMomentumSec ||
         Math.ceil(waxSlowTime) !== prevWaxSec ||
         Math.ceil(dimmedTime) !== prevDimSec;
-      if (level > 10) {
+      if (level >= ((meta.torments && meta.torments.crucible) ? 6 : 11)) {
         if (overdriveStage === 0) {
           overdriveStage = 1;
           overdriveProgress = 0;
@@ -9367,11 +9529,13 @@
     const mult = tormentRewardMult();
     const bonusShards = Math.round(60 * mult);
     const bonusEmbers = Math.round(5 * mult);
+    const firstClear = !meta.cleared50;
+    meta.cleared50 = true;
     meta.shards += bonusShards;
     meta.embers += bonusEmbers;
     runEmbersEarned += bonusEmbers;
     saveMeta();
-    $('victory-bonus').textContent = `✦ Victory Bonus: +${bonusShards} Soul Shards · +${bonusEmbers} 🔥 Warden Embers (${mult.toFixed(2)}×)`;
+    $('victory-bonus').textContent = `✦ Victory Bonus: +${bonusShards} Soul Shards · +${bonusEmbers} 🔥 Warden Embers (${mult.toFixed(2)}×)${firstClear ? ' · 🔥 ETERNAL PYRE UNLOCKED!' : ''}`;
     $('victory-screen').style.display = 'grid';
     sfx.levelup();
     updatePauseOverlay(); updateSkillButton(true); updateStartButton();
@@ -9382,10 +9546,10 @@
     endGame('Extracted triumphantly after defeating the Level 50 Sovereign!', true);
   });
   $('victory-endless-btn').addEventListener('click', () => {
-    victoryOpen = false; endlessMode = true;
+    victoryOpen = false; endlessMode = true; endlessTier = 1;
     $('victory-screen').style.display = 'none';
     awaitingDirection = true; dirQueue = []; syncPrevPositions(); tickAccumulator = 0;
-    $('status').textContent = '★ ENDLESS MODE ENGAGED! Press a direction to descend deeper!';
+    $('status').textContent = '∞ ENDLESS TIER 1 ENGAGED (1.25× rewards)! Press a direction to descend deeper!';
     updateSkillButton(true); updateStartButton(); updateHud();
   });
 
@@ -9395,7 +9559,7 @@
     $('shop-screen').style.display='none';
     $('cursed-shop-screen').style.display='none';
     sfx.hit(); triggerShake(5, 0.3);
-    const mult = tormentRewardMult();
+    const mult = Number((tormentRewardMult() * endlessRewardMult()).toFixed(2));
     const earnedShards = Math.max(1, Math.round((level + overdriveStage * 2 + bossesSlain * 2) * mult));
     const earnedMastery = Math.max(2, level + bossesSlain * 3);
     const endSkinXp = Math.max(2, Math.floor(level / 2));
