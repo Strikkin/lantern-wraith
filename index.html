@@ -1890,7 +1890,7 @@
       <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
       <div class="reliquary-grid" id="reliquary-grid"></div>
     </div>
-      <div class="hub-version">v0.9.6</div>
+      <div class="hub-version">v0.9.7</div>
     </div>
   </div>
 </div>
@@ -5048,7 +5048,7 @@
     resetState();
     startLoop();
   }
-  function stop() { running=false; updateStartButton(); }
+  function stop() { running=false; if (typeof endSwipe === 'function') endSwipe(); updateStartButton(); }
   function spawnFood() {
     let tries=0;
     do {
@@ -9197,6 +9197,8 @@
   }
 
   function frame(now) {
+    requestAnimationFrame(frame);
+    try {
     const frameDt = Math.min(0.1, Math.max(0, (now - lastFrameTime) / 1000));
     lastFrameTime = now;
     visualTime += frameDt;
@@ -9542,7 +9544,9 @@
 
     const alpha = running ? Math.min(1, tickAccumulator / tickDelay()) : 1;
     draw(alpha);
-    requestAnimationFrame(frame);
+    } catch (err) {
+      if (window.__lwShowBootError) window.__lwShowBootError(err && err.message ? err.message : String(err));
+    }
   }
 
 
@@ -9904,7 +9908,15 @@
 
   swipeSurface.addEventListener('touchstart', e => {
     if (e.target.closest('button') || e.target.closest('.pause-page.stats-view')) return;
-    if (swipeTouchId !== null) return;
+    // Recover if a previous touch ended on a modal or outside the board
+    if (swipeTouchId !== null) {
+      let stillActive = false;
+      for (const activeT of e.touches) {
+        if (activeT.identifier === swipeTouchId) { stillActive = true; break; }
+      }
+      if (!stillActive) endSwipe();
+      else return;
+    }
     const t = e.changedTouches[0];
     if (!t) return;
     swipeTouchId = t.identifier;
@@ -9923,12 +9935,15 @@
   }, { passive: false });
 
   ['touchend', 'touchcancel'].forEach(evt =>
-    swipeSurface.addEventListener(evt, e => {
+    window.addEventListener(evt, e => {
+      if (swipeTouchId === null) return;
       for (const t of e.changedTouches) {
         if (t.identifier === swipeTouchId) { endSwipe(); break; }
       }
+      if (e.touches && e.touches.length === 0) endSwipe();
     }, { passive: true })
   );
+  window.addEventListener('blur', endSwipe);
 
   // Mouse drag fallback on desktop (ignores touch pointers already handled above)
   swipeSurface.addEventListener('pointerdown', e => {
