@@ -2079,7 +2079,7 @@
       <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
       <div class="reliquary-grid" id="reliquary-grid"></div>
     </div>
-      <div class="hub-version">v0.9.14</div>
+      <div class="hub-version">v0.9.15</div>
     </div>
   </div>
 </div>
@@ -2112,7 +2112,7 @@
     <div id="coop-setup-view">
       <button type="button" class="btn pill full" id="coop-host-btn" style="margin-bottom:10px">🕯️ Host Twin Vigil</button>
       <div class="coop-join-row">
-        <input type="text" class="coop-input" id="coop-code-input" maxlength="8" placeholder="CODE" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+        <input type="text" class="coop-input" id="coop-code-input" maxlength="4" placeholder="CODE" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
         <button type="button" class="btn secondary pill" id="coop-join-btn" style="flex:0 0 auto;min-width:96px">Join</button>
       </div>
     </div>
@@ -10148,6 +10148,8 @@
   }
 
   document.addEventListener('keydown',e=>{
+    const activeTag = document.activeElement && document.activeElement.tagName;
+    if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
     const k=e.key.toLowerCase(), map={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
     if(resetConfirmOpen) {
       if(k==='escape'){e.preventDefault(); closeResetConfirm();}
@@ -11649,9 +11651,12 @@
     $('class-screen').style.display = 'grid';
   });
   $('coop-host-btn').addEventListener('click', hostCoop);
-  $('coop-code-input').addEventListener('input', e => {
+  $('coop-code-input').addEventListener('blur', e => {
     const clean = (e.target.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
     if (e.target.value !== clean) e.target.value = clean;
+  });
+  $('coop-code-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); joinCoop(); }
   });
   $('coop-join-btn').addEventListener('click', joinCoop);
   $('coop-start-btn').addEventListener('click', () => {
