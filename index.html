@@ -2079,7 +2079,7 @@
       <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
       <div class="reliquary-grid" id="reliquary-grid"></div>
     </div>
-      <div class="hub-version">v0.9.15</div>
+      <div class="hub-version">v0.9.16</div>
     </div>
   </div>
 </div>
@@ -4840,9 +4840,10 @@
 
   function lerpWrapped(prevCoord, currCoord, alpha) {
     let delta = currCoord - prevCoord;
-    if (delta > 1) delta = -1;
-    else if (delta < -1) delta = 1;
-    return prevCoord + delta * alpha;
+    if (delta > N / 2) delta -= N;
+    else if (delta < -N / 2) delta += N;
+    const val = prevCoord + delta * alpha;
+    return ((val % N) + N) % N;
   }
 
   function drawWrapped(ix, iy, drawFn) {
@@ -11401,16 +11402,20 @@
         curSnake[0].y !== nextSnake[0].y
       );
       if (moved) {
-        // Snapshot current visually interpolated position as the new start point to prevent snapping
         const prevDur = coop.partner.interpDur || 0.24;
         const curA = Math.max(0, Math.min(1, (coop.partner.interpT || 0) / prevDur));
         const oldPrev = Array.isArray(coop.partner.prevSnake) ? coop.partner.prevSnake : curSnake;
+        const curHead = curSnake[0] || nextSnake[0];
+        let hdx = Math.abs(nextSnake[0].x - curHead.x); if (hdx > N / 2) hdx = N - hdx;
+        let hdy = Math.abs(nextSnake[0].y - curHead.y); if (hdy > N / 2) hdy = N - hdy;
+        const bigJump = !curSnake.length || (hdx + hdy > 4);
         coop.partner.prevSnake = nextSnake.map((seg, i) => {
+          if (bigJump) return { x: seg.x, y: seg.y };
           const c = curSnake[i] || curSnake[curSnake.length - 1] || seg;
           const p = oldPrev[i] || c;
           return { x: lerpWrapped(p.x, c.x, curA), y: lerpWrapped(p.y, c.y, curA) };
         });
-        coop.partner.interpT = 0;
+        coop.partner.interpT = bigJump ? 1 : 0;
         coop.partner.interpDur = Math.max(0.08, Math.min(0.45, (Number(msg.tickMs) || 240) / 1000));
       } else if (!curSnake.length && nextSnake.length) {
         coop.partner.prevSnake = nextSnake.map(s => ({ x: s.x, y: s.y }));
