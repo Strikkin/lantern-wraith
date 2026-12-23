@@ -1129,19 +1129,20 @@
   }
   #class-screen .class-card .emoji { font-size:26px; margin-bottom:2px; }
   .class-portrait {
-    width:48px;
-    height:48px;
+    width:56px;
+    height:56px;
     display:block;
-    margin-bottom:3px;
-    border:1px solid #2b3a56;
-    border-radius:5px;
-    background:#060912;
+    margin-bottom:4px;
+    border:2px solid #2b3a56;
+    border-radius:6px;
+    background:#070a13;
+    box-shadow:inset 0 0 8px #000c;
     image-rendering:pixelated;
     image-rendering:crisp-edges;
   }
   #class-screen .class-card.selected .class-portrait {
     border-color:var(--soul);
-    box-shadow:0 0 10px #9be8ff33;
+    box-shadow:inset 0 0 8px #000c, 0 0 12px #9be8ff44;
   }
   #class-screen .class-card b { font-size:11.5px; letter-spacing:0.6px; }
   .class-detail-box {
@@ -1711,7 +1712,7 @@
       <button type="button" class="settings-gear-btn" id="hub-settings-btn" aria-label="Open settings" title="Settings & Updates">⚙️</button>
       <div class="tag">❖ The Sanctuary · Eternal Roguelite ❖</div>
       <h1>LANTERN <span>WRAITH</span></h1>
-      <div class="tag">Lantern Wraith · v0.9.1</div>
+      <div class="tag">Lantern Wraith · v0.9.2</div>
     </div>
     <div class="hub-currencies">
       <span class="hub-curr-pill shards" id="hub-shards-pill">✦ Shards: 0</span>
@@ -1728,15 +1729,15 @@
     <div class="hub-pane active" id="hub-pane-nave">
       <div class="classes" style="margin:6px 0 10px">
         <button type="button" class="class-card selected" data-class="warrior">
-          <canvas class="class-portrait" width="48" height="48" data-class-cv="warrior" aria-label="Pyrebound charging portrait"></canvas>
+          <canvas class="class-portrait" width="72" height="72" data-class-cv="warrior" aria-label="Pyrebound charging portrait"></canvas>
           <b>Pyrebound</b>
         </button>
         <button type="button" class="class-card" data-class="archer">
-          <canvas class="class-portrait" width="48" height="48" data-class-cv="archer" aria-label="Oilmancer holding oil vial portrait"></canvas>
+          <canvas class="class-portrait" width="72" height="72" data-class-cv="archer" aria-label="Oilmancer holding oil vial portrait"></canvas>
           <b>Oilmancer</b>
         </button>
         <button type="button" class="class-card" data-class="mage">
-          <canvas class="class-portrait" width="48" height="48" data-class-cv="mage" aria-label="Fumer wearing gas mask portrait"></canvas>
+          <canvas class="class-portrait" width="72" height="72" data-class-cv="mage" aria-label="Fumer wearing gas mask portrait"></canvas>
           <b>Fumer</b>
         </button>
       </div>
@@ -4522,82 +4523,123 @@
     `;
   }
   const CLASS_PORTRAITS = {
-    // Pyrebound: Lantern Wraith leaning forward in a fiery charge with ember speed lines
+    // Pyrebound: Chibi Lantern Wraith charging forward with trailing flames & ember sparks
     warrior: {
+      bgTop:'#1d100c', bgBot:'#06080f',
+      glow:'rgba(255, 132, 56, 0.36)', glowX:40, glowY:38,
+      accent:'#ff944d',
+      motes:[[10,12,'#ffd166'],[58,14,'#ff8438'],[62,48,'#ffd166'],[14,56,'#ff6a2b']],
       grid: [
-        '................',
-        '.......OOOO.....',
-        '.....OODHHDO....',
-        '....ODMMHHHMDO..',
-        '.FF.ODMMHHHHMDO.',
-        'FYYOODMKOOOOKMDO',
-        '..OOMMKKKKKKKKMO',
-        'FF.OMMKKKEKKKEMO',
-        'YY..OMMKKKEKKEMO',
-        '..F.ODMMKOOOKMDO',
-        '.FY..ODHMCWCMHDO',
-        '.....ODMMMMMMMDO',
-        '....ODMMMDMMMMDO',
-        '.....OOD..O.DOO.',
-        '.......O....O...',
-        '................'
+        '........................',
+        '........................',
+        '.......OOOO.............',
+        '.....OODHHDOO...........',
+        '...FO.ODMMHHDOO.........',
+        '..FYYOODMMMHHHMOO.......',
+        '.F..OODMMMHHHHMMDO......',
+        '..FFODMMKOOOOOKMMDO..Y..',
+        '.FYYODMKOOOOOOOKMMDO....',
+        '...OOMMKKKKEKKKKEKMO.FF.',
+        '..FFOMMKKKKEKKKKEKMO.YY.',
+        '..Y.OMMKKKKEKKKKEKMO..F.',
+        '....ODMMKPKKKKKPKMDO....',
+        '.FF..ODMMKOOOOOKMMDO....',
+        'FYY...ODHHMCWCMHHDO.....',
+        '..F..OODMMMMMMMMMMDO....',
+        '.YY.ODMMMMMMMMMMMMDO....',
+        '....ODMMMDMMMMMDMMDO....',
+        '.....OODD.OODDO.DOO.....',
+        '.......OO...OO...OO.....',
+        '........................',
+        '........................',
+        '........................',
+        '........................'
       ],
+      glowChars:'EFY',
       pal: {
         O:'#06080f', K:'#0b0e18', W:'#ffffff',
         D:'#6e3a28', M:'#c26844', H:'#f5b584', C:'#f0a56c',
-        E:'#fff2b2', F:'#ff6a2b', Y:'#ffd166'
+        E:'#fff2b2', P:'#ff94b2', F:'#ff6a2b', Y:'#ffd166'
       }
     },
-    // Oilmancer: Lantern Wraith holding up a glowing glass potion vial of oil
+    // Oilmancer: Chibi Lantern Wraith reaching out to hold a glowing corked potion vial of oil
     archer: {
+      bgTop:'#0a1d19', bgBot:'#06080f',
+      glow:'rgba(123, 230, 196, 0.34)', glowX:42, glowY:38,
+      accent:'#7be6c4',
+      motes:[[12,14,'#8ce8cc'],[54,10,'#7ef59b'],[62,22,'#e6fbff'],[10,54,'#3d9982']],
       grid: [
-        '................',
-        '....OOO.........',
-        '...ODHDO....OO..',
-        '..ODMMMDO..OBBO.',
-        '.ODMMHHMDO..OO..',
-        '.ODMKOOOKDO.OGGO',
-        'OMKKKKKKKMOOWLLG',
-        'OMKKEKKEMOOOWLLG',
-        'OMKKEKKEMOOOGLLG',
-        '.ODMKOOOKMDOOGGO',
-        '.ODHMCWCMHDO.OO.',
-        '.ODMMMMMMMDO....',
-        '.ODMMMDMMMDO....',
-        '..OOD.O.DOO.....',
-        '....O...O.......',
-        '................'
+        '........................',
+        '........................',
+        '.......OOOO.............',
+        '......ODHHDO............',
+        '....OODMMMMDO...........',
+        '...ODMMHHHMMDO....OO....',
+        '..ODMMHHHHHMMDO..OTBO...',
+        '.ODMMKOOOOOKMMDO..OO....',
+        '.OMMKKKKKKKKKKMO..OUGO..',
+        '.OMMKKKEKKKEKKMO.OUWGO..',
+        '.OMMKKKEKKKEKKMO.OUGGO..',
+        '.OMMKKPKKKKPKKMO.OGLLGO.',
+        '.ODMMKOOOOOKMMDOOGWLLGO.',
+        '..ODHHMCWCMHHDOOOGLLLLGO',
+        '..ODMMMMMMMMMMDHOGQLLQGO',
+        '..ODMMMMMMMMMMDO.OGQQGO.',
+        '..ODMMMDMMMMMMDO..OOOO..',
+        '...OODD.O.OODDO.........',
+        '.....OO....OO...........',
+        '........................',
+        '........................',
+        '........................',
+        '........................',
+        '........................'
       ],
+      glowChars:'ELW',
       pal: {
         O:'#06080f', K:'#0b0e18', W:'#ffffff',
         D:'#1c4d42', M:'#3d9982', H:'#8ce8cc', C:'#7be6c4',
-        E:'#fff2b2', B:'#c89b6e', G:'#2fb364', L:'#7ef59b'
+        E:'#fff2b2', P:'#ff94b2', B:'#c89b6e', T:'#8f6238',
+        U:'#b8eaff', G:'#247a62', L:'#6ef5c2', Q:'#113b32'
       }
     },
-    // Fumer: Lantern Wraith wearing a twin-filter gas mask with glowing goggles & incense wisp
+    // Fumer: Chibi Lantern Wraith wearing a gothic twin-filter gas mask with glowing goggles & incense smoke
     mage: {
+      bgTop:'#18102b', bgBot:'#06080f',
+      glow:'rgba(181, 156, 255, 0.36)', glowX:36, glowY:36,
+      accent:'#b59cff',
+      motes:[[12,16,'#d0a8ff'],[58,16,'#9be8ff'],[10,48,'#b59cff'],[60,52,'#62f5d8']],
       grid: [
-        '...........AA...',
-        '......OOO.A.....',
-        '.....ODHDO......',
-        '...OODMMMDO.....',
-        '..ODMMHHHMDO....',
-        '.ODMKOOOOOKMDO..',
-        '.OMKISSSSSIKMO..',
-        '.OMKSWSSSWKSMSO.',
-        '.OMKSEKSSEKSMGO.',
-        '.OGMSISSSISMGSO.',
-        '..OGOSIIISOGOO..',
-        '..ODMMISIMMMDO..',
-        '..ODMMMDMMMMDO..',
-        '...OOD.O.DOO....',
-        '.....O...O......',
-        '................'
+        '.................AA.....',
+        '...............AA..A....',
+        '.........OOOO..A........',
+        '........ODHHDO..........',
+        '......OODMMMMDO.........',
+        '.....ODMMHHHMMDO........',
+        '....ODMMHHHHHMMDO.......',
+        '...ODMMKOOOOOKMMDO......',
+        '...OMMKISSSSSIKMMO......',
+        '...OMKISWSSSWKSIKO......',
+        '...OMKISEESSEESIKO......',
+        '...OMKISEESSEESIKO......',
+        '..OOGMSISSSSSISMGOO.....',
+        '..OGRGSIISSSIISGRGO.....',
+        '...OOOSIIWWWIISOOO......',
+        '....ODMMISSISMMDO.......',
+        '....ODMMMMMMMMMMDO......',
+        '....ODMMMDMMMMDMDO......',
+        '.....OODD.O.ODDOO.......',
+        '.......OO...OO..........',
+        '........................',
+        '........................',
+        '........................',
+        '........................'
       ],
+      glowChars:'EA',
       pal: {
         O:'#06080f', K:'#0b0e18', W:'#ffffff',
         D:'#372963', M:'#6c54b8', H:'#b8a3ff', C:'#b59cff',
-        S:'#6e7d99', I:'#2c374f', E:'#62f5d8', G:'#9be8ff', A:'#d0a8ff'
+        S:'#687899', I:'#242e45', E:'#62f5d8', G:'#9eb0cc',
+        R:'#b59cff', A:'#d4bdff'
       }
     }
   };
@@ -4607,18 +4649,61 @@
       if (!cv) return;
       const pctx = cv.getContext('2d');
       pctx.imageSmoothingEnabled = false;
-      pctx.clearRect(0, 0, cv.width, cv.height);
-      const { grid, pal } = CLASS_PORTRAITS[key];
+      const p = CLASS_PORTRAITS[key];
+      const w = cv.width, h = cv.height;
+
+      // Dark necropolis backdrop + soft lantern aura matching the game board
+      const bgGrad = pctx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, p.bgTop);
+      bgGrad.addColorStop(1, p.bgBot);
+      pctx.fillStyle = bgGrad;
+      pctx.fillRect(0, 0, w, h);
+
+      const aura = pctx.createRadialGradient(p.glowX, p.glowY, 4, p.glowX, p.glowY, 34);
+      aura.addColorStop(0, p.glow);
+      aura.addColorStop(1, 'rgba(6, 8, 15, 0)');
+      pctx.fillStyle = aura;
+      pctx.fillRect(0, 0, w, h);
+
+      // Subtle atmospheric pixel motes
+      (p.motes || []).forEach(([mx, my, mc]) => {
+        pctx.fillStyle = mc;
+        pctx.globalAlpha = 0.55;
+        pctx.fillRect(mx, my, 2, 2);
+      });
+      pctx.globalAlpha = 1;
+
       const sc = 3;
-      for (let r = 0; r < grid.length; r++) {
-        for (let col = 0; col < grid[r].length; col++) {
-          const ch = grid[r][col];
+      // Base pixel sprite
+      pctx.save();
+      pctx.shadowColor = p.accent;
+      pctx.shadowBlur = 6;
+      for (let r = 0; r < p.grid.length; r++) {
+        for (let col = 0; col < p.grid[r].length; col++) {
+          const ch = p.grid[r][col];
           if (ch === '.') continue;
-          const fill = pal[ch];
+          const fill = p.pal[ch];
           if (!fill) continue;
           pctx.fillStyle = fill;
           pctx.fillRect(col * sc, r * sc, sc, sc);
         }
+      }
+      pctx.restore();
+
+      // Subtle emissive highlight pass for eyes, flames, oil sheen, and goggles
+      if (p.glowChars) {
+        pctx.save();
+        pctx.shadowColor = p.accent;
+        pctx.shadowBlur = 5;
+        for (let r = 0; r < p.grid.length; r++) {
+          for (let col = 0; col < p.grid[r].length; col++) {
+            const ch = p.grid[r][col];
+            if (!p.glowChars.includes(ch)) continue;
+            pctx.fillStyle = p.pal[ch];
+            pctx.fillRect(col * sc, r * sc, sc, sc);
+          }
+        }
+        pctx.restore();
       }
     });
   }
