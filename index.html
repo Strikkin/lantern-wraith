@@ -1696,7 +1696,7 @@
       <button type="button" class="settings-gear-btn" id="hub-settings-btn" aria-label="Open settings" title="Settings & Updates">⚙️</button>
       <div class="tag">❖ The Sanctuary · Eternal Roguelite ❖</div>
       <h1>LANTERN <span>WRAITH</span></h1>
-      <div class="tag">Lantern Wraith · v0.8.9</div>
+      <div class="tag">Lantern Wraith · v0.9.0</div>
     </div>
     <div class="hub-currencies">
       <span class="hub-curr-pill shards" id="hub-shards-pill">✦ Shards: 0</span>
@@ -1825,8 +1825,8 @@
     <div class="settings-feedback" id="settings-feedback"></div>
     <div class="settings-list">
       <button type="button" class="btn pill full" id="settings-update-btn">🔄 Check for Updates</button>
-      <button type="button" class="btn pill danger-outline full" id="settings-clear-best-btn">🗑️ Clear Best & Bestiary</button>
-      <button type="button" class="btn pill danger-pill full" id="settings-reset-btn">↺ Reset Sanctuary Progress</button>
+      <button type="button" class="btn secondary pill full" id="settings-abandon-btn" style="display:none">🕯️ Abandon Run & Return to Sanctuary</button>
+      <button type="button" class="btn pill danger-pill full" id="settings-reset-btn">⚠️ Full Reset (Wipe All Data)</button>
     </div>
     <button type="button" class="btn secondary pill full" id="settings-close-btn">← Back</button>
   </div>
@@ -1835,8 +1835,8 @@
 <div class="overlay" id="reset-confirm-screen" style="display:none;z-index:8">
   <div class="panel modal reset-modal">
     <div class="tag" style="color:#ff7a8c">❖ Warning · Reset Progress ❖</div>
-    <h2>Reset All Progress?</h2>
-    <p>This will reset your Sanctuary upgrades, Soul Shards, Warden Embers, Aspect Mastery, and Reliquary unlocks. Are you sure?<span class="reset-modal-note">Your Best level and Bestiary will stay saved.</span></p>
+    <h2>Wipe Everything & Start Fresh?</h2>
+    <p>This will permanently delete <b>ALL</b> saved data — Sanctuary upgrades, Soul Shards, Warden Embers, Aspect Mastery, Reliquary unlocks, Best level, Bestiary, Achievements, and Wraith Skins/XP.<span class="reset-modal-note">You will start completely fresh. This cannot be undone.</span></p>
     <div class="reset-actions">
       <button type="button" class="btn secondary pill" id="reset-cancel-btn">Back</button>
       <button type="button" class="btn danger-pill" id="reset-confirm-btn">Confirm</button>
@@ -9522,13 +9522,26 @@
     resetWasRunning = false;
     $('reset-confirm-screen').style.display = 'none';
     meta = defaultMeta();
+    localStorage.removeItem(LEGACY_META_KEY);
     saveMeta();
-    paused=false; pausePage=0; awaitingDirection=false; shopOpen=false; cursedShopOpen=false; pendingSkillPoints=0;
-    currentJob=null; jobPrompted=false; gameStarted=false; gameOver=false; eliteBanner=null;
+    best = 0;
+    localStorage.removeItem('plusQuestBestLevel');
+    bestiary = {};
+    localStorage.removeItem(BESTIARY_KEY);
+    achData = defaultAchData();
+    localStorage.removeItem(ACH_KEY);
+    updateBestDisplay();
+    updateBestiaryCount();
+    updateSkinSummaryUI();
+    paused=false; pausePage=0; awaitingDirection=false; shopOpen=false; cursedShopOpen=false; campfireOpen=false; victoryOpen=false; pendingSkillPoints=0;
+    currentJob=null; jobPrompted=false; gameStarted=false; gameOver=false; eliteBanner=null; achBanner=null; achQueue=[];
     $('shop-screen').style.display='none';
     $('cursed-shop-screen').style.display='none';
     $('levelup-screen').style.display='none';
     $('over-screen').style.display='none';
+    $('campfire-screen').style.display='none';
+    $('victory-screen').style.display='none';
+    $('skin-screen').style.display='none';
     if($('job-screen')) $('job-screen').style.display='none';
     snake=[]; prevSnake=[]; enemies=[]; crates=[]; coinDrops=[]; relicDrops=[]; floatingTexts=[]; attackEffects=[]; fireTiles=[]; voidTiles=[]; golemPillars=[]; waxTiles=[]; prismTiles=[]; oilPuddles=[]; skinParticles=[]; smokeClouds=[]; friendlyThralls=[]; necroKillCounter=0; necroBossTimer=0; biomeHazards={puddles:[],grates:[],rifts:[],gustTimer:0,gustDir:{x:1,y:0},gustFx:0,gratePhase:0,grateTimer:0,riftCooldown:0}; waxSlowTime=0; dimmedTime=0;
     level=1; xp=0; eaten=0; coins=0; defeated=0; bossesSlain=0; overdriveStage=0; overdriveProgress=0;
@@ -9541,12 +9554,40 @@
     $('status').textContent='All progress reset — fresh 3-life campaign ready!';
     stop(); updatePauseOverlay(); updateSkillButton(true); updateStartButton(); updateHud();
   }
+  function abandonRunToSanctuary() {
+    settingsOpen = false;
+    settingsWasRunning = false;
+    $('settings-screen').style.display = 'none';
+    stop();
+    paused = false; pausePage = 0; awaitingDirection = false;
+    shopOpen = false; cursedShopOpen = false; campfireOpen = false; victoryOpen = false;
+    pendingSkillPoints = 0; currentJob = null; jobPrompted = false;
+    gameStarted = false; gameOver = false; eliteBanner = null;
+    $('shop-screen').style.display = 'none';
+    $('cursed-shop-screen').style.display = 'none';
+    $('levelup-screen').style.display = 'none';
+    $('over-screen').style.display = 'none';
+    $('campfire-screen').style.display = 'none';
+    $('victory-screen').style.display = 'none';
+    if ($('job-screen')) $('job-screen').style.display = 'none';
+    updatePauseOverlay();
+    renderMetaUI();
+    renderClassDetails();
+    updateSkinSummaryUI();
+    $('class-screen').style.display = 'grid';
+    $('status').textContent = 'Run cancelled. Returned to the Sanctuary.';
+    updateSkillButton(true);
+    updateStartButton();
+    updateHud();
+  }
   function openSettings() {
     if (settingsOpen || resetConfirmOpen) return;
     settingsWasRunning = running;
     if (running) stop();
     settingsOpen = true;
     $('settings-feedback').textContent = '';
+    const abandonBtn = $('settings-abandon-btn');
+    if (abandonBtn) abandonBtn.style.display = (gameStarted && !gameOver) ? 'block' : 'none';
     $('settings-screen').style.display = 'grid';
     updateSkillButton(true);
   }
@@ -9563,7 +9604,7 @@
   $('game-settings-btn').addEventListener('click', openSettings);
   $('hub-settings-btn').addEventListener('click', openSettings);
   $('settings-close-btn').addEventListener('click', closeSettings);
-  $('settings-clear-best-btn').addEventListener('click', clearBestAndBestiary);
+  $('settings-abandon-btn').addEventListener('click', abandonRunToSanctuary);
   $('settings-reset-btn').addEventListener('click', () => {
     const wasRun = settingsWasRunning;
     settingsOpen = false;
