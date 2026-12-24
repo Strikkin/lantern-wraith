@@ -2407,7 +2407,7 @@
    <p style="margin:0 0 8px;font-size:11.5px">Play each Aspect to earn permanent Mastery XP (Ranks 1–5) and unlock class-specific perks.</p>
    <div class="mastery-list" id="mastery-list"></div>
   </div>
-   <div class="hub-version">v0.9.55</div>
+   <div class="hub-version">v0.9.57</div>
   </div>
  </div>
 </div>
@@ -2953,21 +2953,21 @@
  const SPRITES = {
   // 15x15 Cute Chibi Lantern Wraith (rounded floppy hood, tall glowing eyes & blush)
   snakeHead: [
-   '.......OOO.....',
-   '......ODHDO....',
-   '....OODMMDO....',
+   '......OOO......',
+   '.....ODHDO.....',
+   '....ODMMHDO....',
    '...ODMMHMMDO...',
-   '..ODMMHHHMMDO..',
-   '.ODMKOOOOOKMDO.',
-   '.OMKKKKKKKKKMO.',
-   '.OMKKKKKKKKKMO.',
-   '.OMKKKKKKKKKMO.',
-   '.ODMMKOOOKMMDO.',
-   '..ODHMCWCMHDO..',
-   '..ODMMMMMMMDO..',
-   '..ODMMMDMMMDO..',
-   '...OOD.O.DOO...',
-   '.....O...O.....'
+   '..ODMKOOOKMDO..',
+   '..OMKKKKKKKMO..',
+   '.ODKKKKKKKKKDO.',
+   '.ODKKKKKKKKKDO.',
+   '..ODMKOOOKMDO..',
+   '.OODHMCWCMHDOO.',
+   'ODMMMDMMMDMMMDO',
+   '.ODMMMD.DMMMDO.',
+   '..ODMD...DMDO..',
+   '..O.O.....O.O..',
+   '...............'
   ],
   // 15x15 Chubby Soul-Lantern with a tiny living flame-sprite inside (2-frame)
   snakeBody: [
@@ -3067,12 +3067,12 @@
    '..OWWKKWKKWWO..',
    '..OWBWWWWWBWO..',
    '...OWWWKWWWO...',
-   '...OODWWWDOO...',
-   '..ODMMWWWMMDO..',
-   '..ODMMMMMMMDO..',
-   '..OD.ODMD.ODO..',
-   '...O..OMO..O...',
-   '......OOO......',
+   '..OODMWWWMDOO..',
+   '.ODMMMWWWMMMDO.',
+   'ODMMMMDMDMMMMDO',
+   '.ODMMMD.DMMMDO.',
+   '..ODMD...DMDO..',
+   '..O.O.....O.O..',
    '...............'
   ],
   // Bile Abbot (mitred towering tallow colossus)
@@ -3104,11 +3104,11 @@
    '.OWWWWWWWWWWWO.',
    '..OWWWKKKWWWO..',
    '.OOCCWWWWWCCOO.',
-   'OCCWWWWWWWWWCCO',
-   'OC.CCWWWWWCC.CO',
-   '...CCWWWWWC....',
-   '...OO.OOO.OO...',
-   '...............',
+   'OCCMWWWWWWWMMCO',
+   'OCMMMWWWWWWMMCO',
+   '.OCMMMD.DMMMCO.',
+   '..OCMD...DMCO..',
+   '..O.O.....O.O..',
    '...............'
   ],
   // Cinder Wyrm (horned furnace-dragon skull & ember wings)
@@ -3165,12 +3165,12 @@
    '..OGGYGGGYGGO..',
    '..OGGYGGGYGGO..',
    '..OGPGGPGGPGO..',
-   '..OOCCCCCCCOO..',
-   '.OCCBBBBBBBCCO.',
-   '.OC.OBBBBBO.CO.',
-   '..O.OBBBBBO.O..',
-   '....OOB.BOO....',
-   '.....O...O.....',
+   '.OOCCCCCCCCCOO.',
+   'OCCBBBBBBBBBCCO',
+   'OCBBBBMBMBBBBCO',
+   '.OCBBBM.MBBBCO.',
+   '..OCBM...MBCO..',
+   '..O.O.....O.O..',
    '...............'
   ],
   // Lantern-Shield Warden (cathedral iron helm & ward-plate)
@@ -3230,19 +3230,19 @@
   // Hollow Revenant (tattered hooded phantom)
   phantomReaper: [
    '.....OOOOO.....',
-   '...OOPPPPPOO...',
-   '..OPPPPPPPPPO..',
-   '.OPPPKKKKKPPPO.',
+   '....OPPPPPO....',
+   '...OPPPPPPPO...',
+   '..OPPPKKKPPPO..',
    '.OPPKKPKPKKPPO.',
    '.OPPKKPKPKKPPO.',
    '.OPPPKKKKKPPPO.',
    '..OPPPCCCPPPO..',
-   '.OPPPCCCCCPPPO.',
-   '.OPPCCCCCCCPPO.',
-   '.OP.OCCCCCO.PO.',
-   '..O.OCC.CCO.O..',
-   '....OC...CO....',
-   '.....O...O.....',
+   '.OOPPCCCCCPPOO.',
+   'OPPPCCCCCCCPPPO',
+   '.OPPPCC.CCPPPO.',
+   '..OPPC...CPPO..',
+   '..O.O.....O.O..',
+   '...............',
    '...............'
   ],
   // Lodestone Bell (magnet relic)
@@ -3517,12 +3517,12 @@
    '..OGGGYYGGGGO..',
    '..OGGGGGGGGGO..',
    '.OGYYYYYYYYYGO.',
-   '.OOKKKKKKKKKOO.',
-   '..OKKKEKEKKKO..',
-   '..OKKKEKEKKKO..',
-   '...OOKKKKKOO...',
-   '....OOD.DOO....',
-   '.....O...O.....'
+   'OOOKKKKKKKKKOOO',
+   'ODOKKKEKEKKKODO',
+   '.ODKKKEKEKKKDO.',
+   '..ODKKK.KKKDO..',
+   '..O.O.....O.O..',
+   '...............'
   ],
   waxWeaver: [
    '..O....O....O..',
@@ -3568,12 +3568,12 @@
    'OYOWWKEKEKWWOCO',
    'OGOWWWKKKWWWOCO',
    '.OGOWWWWWWWOCO.',
-   '.OGGOWWWWWCCCO.',
-   '..OOGOWWWCCOO..',
-   '...OOOWWWOOO...',
-   '....OOWWWOO....',
-   '.....O.W.O.....',
-   '.......O.......'
+   'OOGGOWWWWWCCGOO',
+   'OGGOWWW.WWWCCGO',
+   '.OGOWW...WWCCO.',
+   '..O.O.....O.O..',
+   '...............',
+   '...............'
   ],
   campfire: [
    '.......O.......',
@@ -3602,12 +3602,12 @@
    '..OPKKEKEKKPO..',
    '..OPKKEKEKKPO..',
    '..OPKKKKKKKPO..',
-   '..ODPPKKKPPDO..',
-   '.ODPPPPPPPPPDO.',
-   '.ODPPPEWEPPPDO.',
-   '..ODPPPPPPPDO..',
-   '...OODP.PDOO...',
-   '.....O...O.....',
+   '.OODPPKKKPPDOO.',
+   'ODPPPPPEWPPPPDO',
+   'ODPPPPPD.PPPPDO',
+   '.ODPPPD...PPDO.',
+   '..ODPD.....DPO.',
+   '..O.O.......O..',
    '...............'
   ],
   // Gilded Scarab (armored gold-and-emerald treasure beetle)
@@ -4372,7 +4372,7 @@
  function saveMeta() { localStorage.setItem(META_KEY, JSON.stringify(meta)); }
  // --- Achievement & Skin System ---
  const ACH_KEY = 'plusQuestAchievementsV1';
- const SKIN_HEADS = {"default": [".......OOO.....", "......ODHDO....", "....OODMMDO....", "...ODMMHMMDO...", "..ODMMHHHMMDO..", ".ODMKOOOOOKMDO.", ".OMKKKKKKKKKMO.", ".OMKKKKKKKKKMO.", ".OMKKKKKKKKKMO.", ".ODMMKOOOKMMDO.", "..ODHMCWCMHDO..", "..ODMMMMMMMDO..", "..ODMMMDMMMDO..", "...OOD.O.DOO...", ".....O...O....."], "pumpkin": ["......OOO......", ".....OAGAO.....", "......OGO......", "...OOODHDOOO...", "..ODMMHHHMMDO..", ".ODMDMMMMMDMDO.", ".OMDKKKKKKKDMO.", ".OMDKKKKKKKDMO.", ".OMDKKKKKKKDMO.", ".ODMDKOOOKDMDO.", "..ODHMCWCMHDO..", "..ODMDMMMDMDO..", "..ODMMMMMMMDO..", "...OOD.O.DOO...", ".....O...O....."], "blackcat": ["..OO.......OO..", ".ODDO.....ODDO.", ".ODADO...ODADO.", ".ODMMOOOOOMMDO.", "..ODMMHHHMMDO..", ".ODMKOOOOOKMDO.", ".OMKKKKKKKKKMO.", ".OMKKKKKKKKKMO.", ".OMKKKKKKKKKMO.", ".ODMMKOOOKMMDO.", "..ODHMCGCMHDO..", "..ODMMMMMMMDO..", "..ODMMMDMMMDO..", "...OOD.O.DOO...", ".....O...O....."], "moth": ["..OO.......OO..", ".OGGO.....OGGO.", "..OOGOOOOOGOO..", "...ODMMHMMDO...", "..ODMMHHHMMDO..", ".ODMKOOOOOKMDO.", ".OMKKKKKKKKKMO.", ".OMKKKKKKKKKMO.", ".OMKKKKKKKKKMO.", ".OWWWKOOOKWWWO.", ".OWWHMCMCMHWWO.", "..ODMMMMMMMDO..", "..ODMMMDMMMDO..", "...OOD.O.DOO...", ".....O...O....."], "bones": ["...O..OOO..O...", "..OGOOYYYOO.O..", "..OGGGGGGGGO...", "..ODMMHHHMMDO..", ".ODMKOOOOOKMDO.", ".OMKKKKKKKKKMO.", ".OMKKKKKKKKKMO.", ".OMKKKKKKKKKMO.", ".ODMMKOOOKMMDO.", "..ODHMCWCMHDO..", "..ODMMMMMMMDO..", "..ODMMMDMMMDO..", "...OOD.O.DOO...", ".....O...O.....", "..............."], "frost": ["..O.........O..", ".OAO..OOO..OAO.", ".OAAOODHDOOAAO.", "..OODMMHMMDOO..", "..ODMMHHHMMDO..", ".ODMKOOOOOKMDO.", ".OMKKKKKKKKKMO.", ".OMKKKKKKKKKMO.", ".OMKKKKKKKKKMO.", ".ODMMKOOOKMMDO.", "..ODHMCWCMHDO..", "..ODMMMMMMMDO..", "..ODMMMDMMMDO..", "...OOD.O.DOO...", ".....O...O....."], "seraph": ["....OOOOOOO....", "..OORROGGAAOO..", ".ORROODHDOOAAO.", ".ORODMMHMMDOAO.", ".OGODMKOKMDOAO.", ".OMKKKKKKKKKMO.", ".OMKKKKKKKKKMO.", ".OMKKKKKKKKKMO.", ".ODMMKOOOKMMDO.", "..ODHMCWCMHDO..", "..ODMMMMMMMDO..", "..ODMMMDMMMDO..", "...OOD.O.DOO...", ".....O...O.....", "..............."], "duck": ["......OOO......", ".....OHHHO.....", "...OOMHHHMO....", "..OMMHHHHMMO...", "..OMMAAAAAMMO..", ".ODMKOOOOOKMDO.", ".OMKKKKKKKKKMO.", ".OMKKKKKKKKKMO.", ".OMKKKKKKKKKMO.", "OODMMKOOOKMMDOO", "OHDHMMCWCMMHDHO", ".OODMMMMMMMDOO.", "..ODMMMDMMMDO..", "...OOD.O.DOO...", ".....O...O....."], "unicorn": [".......O.......", "......OYO......", "..OO..OGO..OO..", ".OHROOGWGOOAHO.", ".ORRMMHHHMMAAO.", ".ORAKOOOOOKARO.", ".OAMKKKKKKKKAO.", ".ORMKKKKKKKKRO.", ".ODKKKKKKKKKDO.", ".ODMMKOOOKMMDO.", "..ORHMCWCMHAO..", "..ODMMMMMMMDO..", "..ODMMMDMMMDO..", "...OOD.O.DOO...", ".....O...O....."]};
+ const SKIN_HEADS = {"default": ["......OOO......", ".....ODHDO.....", "....ODMMHDO....", "...ODMMHMMDO...", "..ODMKOOOKMDO..", "..OMKKKKKKKMO..", ".ODKKKKKKKKKDO.", ".ODKKKKKKKKKDO.", "..ODMKOOOKMDO..", ".OODHMCWCMHDOO.", "ODMMMDMMMDMMMDO", ".ODMMMD.DMMMDO.", "..ODMD...DMDO..", "..O.O.....O.O..", "..............."], "pumpkin": ["......OGO......", ".....OGAGO.....", "...OOODHDOOO...", "..ODMDMMMDMDO..", ".ODMMKOOOKMMDO.", ".OMDKKKKKKKDMO.", ".OMDKKKKKKKDMO.", ".ODMDKOOOKDMDO.", "..ODMKDKDKMDO..", ".OODHMCWCMHDOO.", "ODMMMDMMMDMMMDO", ".ODMMMD.DMMMDO.", "..ODMD...DMDO..", "..O.O.....O.O..", "..............."], "blackcat": [".OO.........OO.", ".ODDO.....ODDO.", ".ODADO...ODADO.", "..ODMMOOOMMDO..", "..ODMKOOOKMDO..", "..OMKKKKKKKMO..", ".ODKKKKKKKKKDO.", ".ODKKKKKKKKKDO.", "..ODMKOOOKMDO..", ".OODHMCGCMHDOO.", "ODMMMDMMMDMMMDO", ".ODMMMD.DMMMDO.", "..ODMD...DMDO..", "..O.O.....O.O..", "..............."], "moth": [".OO.........OO.", ".OGGO.....OGGO.", "..OGGOOOOGGO...", "...ODMMHMMDO...", "..ODMKOOOKMDO..", "..OMKKKKKKKMO..", ".ODKKKKKKKKKDO.", ".ODKKKKKKKKKDO.", ".OWWWKOOOKWWWO.", "OWWHMMCWCMMHWWO", "ODMMMDMMMDMMMDO", ".ODMMMD.DMMMDO.", "..ODMD...DMDO..", "..O.O.....O.O..", "..............."], "bones": ["..O...OOO...O..", "..OGOOYYYOO.O..", "..OGGGGGGGGO...", "..ODMMHHHMMDO..", "..ODMKOOOKMDO..", "..OMKKKKKKKMO..", ".ODKKKKKKKKKDO.", ".ODKKKKKKKKKDO.", "..ODMKOOOKMDO..", ".OODHMCWCMHDOO.", "ODMMMDMMMDMMMDO", ".ODMMMD.DMMMDO.", "..ODMD...DMDO..", "..O.O.....O.O..", "..............."], "frost": [".O.....O.....O.", ".OAO..OAO..OAO.", "..OAOODHDOOAO..", "..ODMMHHHMMDO..", "..ODMKOOOKMDO..", "..OMKKKKKKKMO..", ".ODKKKKKKKKKDO.", ".ODKKKKKKKKKDO.", "..ODMKOOOKMDO..", ".OODHMCWCMHDOO.", "ODMMMDMMMDMMMDO", ".ODMMMD.DMMMDO.", "..ODMD...DMDO..", "..O.O.....O.O..", "..............."], "seraph": ["....OOOOOOO....", "..OORROGGAAOO..", ".ORROODHDOOAAO.", ".ORODMMHMMDOAO.", ".OGODMKOKMDOAO.", "..OMKKKKKKKMO..", ".ODKKKKKKKKKDO.", ".ODKKKKKKKKKDO.", "..ODMKOOOKMDO..", ".OODHMCWCMHDOO.", "ODMMMDMMMDMMMDO", ".ODMMMD.DMMMDO.", "..ODMD...DMDO..", "..O.O.....O.O..", "..............."], "duck": ["......OOO......", ".....OHHHO.....", "...OOMHHHMO....", "..OMMAAAAAMMO..", "..ODMKOOOKMDO..", "..OMKKKKKKKMO..", ".ODKKKKKKKKKDO.", ".ODKKKKKKKKKDO.", "..ODMKOOOKMDO..", "OODHMMCWCMMHDOO", "OHMMMDMMMDMMMHO", ".ODMMMD.DMMMDO.", "..ODMD...DMDO..", "..O.O.....O.O..", "..............."], "unicorn": [".......O.......", "......OYO......", "..OO..OGO..OO..", ".OHROOGWGOOAHO.", ".ORRMKOOOKMAAO.", ".OAMKKKKKKKAAO.", ".ORMKKKKKKKKRO.", ".ODKKKKKKKKKDO.", "..ODMKOOOKMDO..", ".OORHMCWCMHAOO.", "ODMMMDMMMDMMMDO", ".ODMMMD.DMMMDO.", "..ODMD...DMDO..", "..O.O.....O.O..", "..............."]};
  const SKIN_CATALOG = [
   { id:'default', name:'Vigil Wraith',     spriteKey:'default', eyeY:6, achId:null,      achName:'Default Aspect',    achDesc:'Unlocked by default', palette:null },
   { id:'pumpkin', name:'Hollow Pumpkin',    spriteKey:'pumpkin', eyeY:6, achId:'ach_lv20',   achName:'Deep Vigil',      achDesc:'Reach Level 20 in a single run', palette:{ C:'#ff8c38', D:'#8a3312', M:'#e6631e', H:'#ffab54', E:'#fff275', A:'#7ef59b', R:'#ff5d73', G:'#3f8f47', Y:'#ffe082' } },
@@ -10477,12 +10477,6 @@
      const eyeY = dir.y < 0 ? baseEyeY - 0.5 : (dir.y > 0 ? baseEyeY + 0.5 : baseEyeY);
      const eyeCols = dir.x < 0 ? [4.5, 8.5] : (dir.x > 0 ? [5.5, 9.5] : [5, 9]);
      eyeCols.forEach(ec => ctx.fillRect(Math.round(px + ec * 2), Math.round(py + bob + eyeY * 2), 2, 4));
-     ctx.shadowBlur = 0;
-     ctx.fillStyle = 'rgba(255, 148, 178, 0.72)';
-     eyeCols.forEach((ec, idx) => {
-      const bx = idx === 0 ? ec - 1 : ec + 1;
-      ctx.fillRect(Math.round(px + bx * 2), Math.round(py + bob + (eyeY + 2) * 2), 2, 2);
-     });
      ctx.restore();
     });
    } else if(i === snake.length - 1 && snake.length > 1) {
