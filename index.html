@@ -2335,7 +2335,7 @@
         <div class="reliquary-grid" id="lantern-themes-grid" style="max-height:none;overflow:visible;margin-bottom:4px"></div>
       </div>
     </div>
-      <div class="hub-version">v0.9.33</div>
+      <div class="hub-version">v0.9.34</div>
     </div>
   </div>
 </div>
@@ -3709,19 +3709,34 @@
   }
   function snapWeaverPolygon(poly, isBlazing=false) {
     if (!poly || poly.length < 3) return false;
-    let minX = N, maxX = -1, minY = N, maxY = -1;
-    for (let i = 0; i < poly.length; i++) {
-      const p = poly[i];
-      if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
-      if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
-      if (i > 0 && (Math.abs(p.x - poly[i - 1].x) > 3 || Math.abs(p.y - poly[i - 1].y) > 3)) return false;
+    // Unwrap polygon continuously in toroidal space so board-wrap loops work cleanly
+    const unwrapped = [{ x: poly[0].x, y: poly[0].y }];
+    let minX = poly[0].x, maxX = poly[0].x, minY = poly[0].y, maxY = poly[0].y;
+    for (let i = 1; i < poly.length; i++) {
+      let dx = poly[i].x - poly[i - 1].x;
+      let dy = poly[i].y - poly[i - 1].y;
+      if (dx > N / 2) dx -= N; else if (dx < -N / 2) dx += N;
+      if (dy > N / 2) dy -= N; else if (dy < -N / 2) dy += N;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) return false;
+      const ux = unwrapped[i - 1].x + dx;
+      const uy = unwrapped[i - 1].y + dy;
+      unwrapped.push({ x: ux, y: uy });
+      if (ux < minX) minX = ux; if (ux > maxX) maxX = ux;
+      if (uy < minY) minY = uy; if (uy > maxY) maxY = uy;
     }
-    if (maxX - minX > N - 4 || maxY - minY > N - 4) return false;
-    const cx = Math.round((minX + maxX) / 2), cy = Math.round((minY + maxY) / 2);
-    const trapped = enemies.filter(e => !isUntargetable(e) && e.hp > 0 && (
-      pointInLoop(e.x, e.y, poly) ||
-      poly.some(p => p.x === e.x && p.y === e.y)
-    ));
+    if (maxX - minX > N - 3 || maxY - minY > N - 3) return false;
+    const cx = ((Math.round((minX + maxX) / 2) % N) + N) % N;
+    const cy = ((Math.round((minY + maxY) / 2) % N) + N) % N;
+    const isEnemyInUnwrapped = (e) => {
+      if (poly.some(p => p.x === e.x && p.y === e.y)) return true;
+      for (const ox of [-N, 0, N]) {
+        for (const oy of [-N, 0, N]) {
+          if (pointInLoop(e.x + ox, e.y + oy, unwrapped)) return true;
+        }
+      }
+      return false;
+    };
+    const trapped = enemies.filter(e => !isUntargetable(e) && e.hp > 0 && isEnemyInUnwrapped(e));
     attackEffects.push({
       poly: poly.map(p => ({ x: p.x, y: p.y })),
       color: isBlazing ? '#ffd166' : (currentJob === 'razor' ? '#ff5d73' : (currentJob === 'marionette' ? '#d0a8ff' : '#ff8fab')),
@@ -3793,7 +3808,9 @@
     if (cinchCooldown > 0.05 || silkTrail.length < 4) return;
     let loopIdx = -1;
     for (let i = 3; i < silkTrail.length; i++) {
-      const dist = Math.abs(silkTrail[i].x - h.x) + Math.abs(silkTrail[i].y - h.y);
+      const dx = Math.abs(silkTrail[i].x - h.x);
+      const dy = Math.abs(silkTrail[i].y - h.y);
+      const dist = Math.min(dx, N - dx) + Math.min(dy, N - dy);
       if (dist === 0 || (i >= 4 && dist <= 1)) {
         loopIdx = i;
         break;
@@ -3802,8 +3819,8 @@
     if (loopIdx !== -1) {
       const poly = silkTrail.slice(0, loopIdx + 1);
       const isBlazing = poly.some(p => p.blazing);
-      snapWeaverPolygon(poly, isBlazing);
-      silkTrail = silkTrail.slice(0, 2);
+      const snapped = snapWeaverPolygon(poly, isBlazing);
+      if (snapped) silkTrail = silkTrail.slice(0, 2);
     }
   }
   let devourForm = 'tallow';
@@ -8632,14 +8649,20 @@
         }
       }
       if(!e.isBoss && e.kind === 'broodBug' && !warningLane) {
-        // Main Brood Bug actively flees away from the player's head
+        // Main Brood Bug flees from the player's head while avoiding getting pinned in corners/edges
         const candidates = [
           {x:e.x+1,y:e.y}, {x:e.x-1,y:e.y}, {x:e.x,y:e.y+1}, {x:e.x,y:e.y-1}
         ].filter(p => p.x>=0 && p.x<N && p.y>=0 && p.y<N &&
           !snake.some(seg => seg.x===p.x && seg.y===p.y) &&
           !enemies.some(other => other!==e && other.x===p.x && other.y===p.y));
         if(candidates.length) {
-          candidates.sort((a,b) => (Math.abs(b.x-h.x)+Math.abs(b.y-h.y)) - (Math.abs(a.x-h.x)+Math.abs(a.y-h.y)));
+          const fleeScore = (p) => {
+            const dHero = Math.abs(p.x - h.x) + Math.abs(p.y - h.y);
+            const onEdgeX = (p.x <= 1 || p.x >= N - 2) ? (p.x === 0 || p.x === N - 1 ? 2.6 : 0.8) : 0;
+            const onEdgeY = (p.y <= 1 || p.y >= N - 2) ? (p.y === 0 || p.y === N - 1 ? 2.6 : 0.8) : 0;
+            return dHero - (onEdgeX + onEdgeY);
+          };
+          candidates.sort((a,b) => fleeScore(b) - fleeScore(a));
           targetX=candidates[0].x; targetY=candidates[0].y;
         }
       }
@@ -8683,7 +8706,13 @@
             !snake.some(seg => seg.x===p.x && seg.y===p.y) &&
             !enemies.some(other => other!==e && other.x===p.x && other.y===p.y));
           if(candidates.length) {
-            candidates.sort((a,b) => (Math.abs(b.x-h.x)+Math.abs(b.y-h.y)) - (Math.abs(a.x-h.x)+Math.abs(a.y-h.y)));
+            const fleeScore = (p) => {
+              const dHero = Math.abs(p.x - h.x) + Math.abs(p.y - h.y);
+              const onEdgeX = (p.x <= 1 || p.x >= N - 2) ? (p.x === 0 || p.x === N - 1 ? 2.6 : 0.8) : 0;
+              const onEdgeY = (p.y <= 1 || p.y >= N - 2) ? (p.y === 0 || p.y === N - 1 ? 2.6 : 0.8) : 0;
+              return dHero - (onEdgeX + onEdgeY);
+            };
+            candidates.sort((a,b) => fleeScore(b) - fleeScore(a));
             targetX=candidates[0].x; targetY=candidates[0].y;
           }
         }
@@ -9485,9 +9514,13 @@
         ctx.fillStyle = col;
         ctx.fillRect(pt.x * CELL + 4, pt.y * CELL + 4, CELL - 8, CELL - 8);
       }
-      for (let si = 1; si < silkTrail.length - 1; si++) {
+      for (let si = 0; si < silkTrail.length - 1; si++) {
         const a = silkTrail[si], b = silkTrail[si + 1];
-        if (Math.abs(a.x - b.x) > 2 || Math.abs(a.y - b.y) > 2) continue;
+        let dx = b.x - a.x, dy = b.y - a.y;
+        const wrapped = Math.abs(dx) > 2 || Math.abs(dy) > 2;
+        if (dx > N / 2) dx -= N; else if (dx < -N / 2) dx += N;
+        if (dy > N / 2) dy -= N; else if (dy < -N / 2) dy += N;
+        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) continue;
         const fade = 1 - (si / silkTrail.length) * 0.55;
         const col = a.blazing ? '#ffd166' : baseCol;
         ctx.globalAlpha = fade;
@@ -9495,9 +9528,18 @@
         ctx.lineWidth = a.blazing ? 6 : 4;
         ctx.shadowColor = col;
         ctx.shadowBlur = a.blazing ? 14 : 9;
+        const ax = a.x * CELL + CELL / 2, ay = a.y * CELL + CELL / 2;
+        const bx = b.x * CELL + CELL / 2, by = b.y * CELL + CELL / 2;
         ctx.beginPath();
-        ctx.moveTo(a.x * CELL + CELL / 2, a.y * CELL + CELL / 2);
-        ctx.lineTo(b.x * CELL + CELL / 2, b.y * CELL + CELL / 2);
+        if (!wrapped) {
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+        } else {
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(ax + dx * CELL * 0.55, ay + dy * CELL * 0.55);
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx - dx * CELL * 0.55, by - dy * CELL * 0.55);
+        }
         ctx.stroke();
       }
       ctx.restore();
