@@ -1864,6 +1864,41 @@
     gap:6px;
   }
   .reliquary-card.equipped { border-color:var(--gold); background:#1f190e; }
+  .ember-sec-title {
+    font-family:'Silkscreen', ui-monospace, monospace;
+    font-size:9px;
+    color:var(--gold);
+    letter-spacing:0.8px;
+    text-transform:uppercase;
+    text-align:left;
+    margin:10px 0 6px;
+    padding-bottom:3px;
+    border-bottom:1px solid #2b3a56;
+  }
+  .ember-scroll-wrap {
+    max-height:52vh;
+    overflow-y:auto;
+    padding-right:3px;
+    margin-bottom:8px;
+  }
+  .reliquary-card.armed { border-color:#ff944d; background:#26130b; box-shadow:0 0 10px #ff843833; }
+  .lantern-swatch {
+    display:inline-block;
+    width:11px;
+    height:11px;
+    border-radius:2px;
+    border:1px solid #fff6;
+    vertical-align:-1px;
+    margin-right:4px;
+  }
+  .skin-card.ember-locked {
+    opacity:0.95;
+    cursor:pointer;
+    border-color:#8a4a24;
+    background:#170d09;
+  }
+  .skin-card.ember-locked:hover:not(:disabled) { border-color:#ffd166; background:#26140c; }
+  .skin-card.ember-locked .skin-tag { border-color:#a85a24; color:#ffd199; background:#241108; }
   .reliquary-card b { font-family:'Silkscreen', ui-monospace, monospace; font-size:9.5px; color:var(--bone); }
   .reliquary-card small { font-size:9.5px; color:var(--muted); display:block; }
   .campfire-modal { border-color:#ff944d !important; box-shadow:inset 0 0 0 3px #140a05, 0 0 32px #ff843844 !important; }
@@ -2288,12 +2323,19 @@
     </div>
 
     <div class="hub-pane" id="hub-pane-reliquary">
-      <p style="margin:0 0 8px;font-size:11.5px">Spend Warden Embers (from Bosses) on permanent Ember Forgings or to unlock your Starting Relic Slot.</p>
-      <div class="reliquary-grid" id="ember-upgrades-grid" style="margin-bottom:10px"></div>
-      <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
-      <div class="reliquary-grid" id="reliquary-grid"></div>
+      <div class="ember-scroll-wrap">
+        <div class="ember-sec-title" style="margin-top:0">🔥 1-Run Ember Offerings (Consumed on Run Start)</div>
+        <div class="reliquary-grid" id="ember-offerings-grid" style="max-height:none;overflow:visible;margin-bottom:8px"></div>
+        <div class="ember-sec-title">⚔️ Permanent Ember Forgings &amp; Build Unlocks</div>
+        <div class="reliquary-grid" id="ember-upgrades-grid" style="max-height:none;overflow:visible;margin-bottom:8px"></div>
+        <div class="ember-sec-title">✦ Starting Reliquary &amp; Lv 2 Mastery</div>
+        <div id="reliquary-slot-box" style="margin-bottom:6px"></div>
+        <div class="reliquary-grid" id="reliquary-grid" style="max-height:none;overflow:visible;margin-bottom:8px"></div>
+        <div class="ember-sec-title">🏮 Custom Tethered Lantern Themes (Prestige)</div>
+        <div class="reliquary-grid" id="lantern-themes-grid" style="max-height:none;overflow:visible;margin-bottom:4px"></div>
+      </div>
     </div>
-      <div class="hub-version">v0.9.24</div>
+      <div class="hub-version">v0.9.25</div>
     </div>
   </div>
 </div>
@@ -3766,7 +3808,7 @@
     return (e.hp / Math.max(1, e.maxHp) <= 0.20) || (e.maxHp > 1 && e.hp <= 1);
   }
   let wardstoneTime=0, battleTonicTime=0, atkBoostTime=0, xpElixirTime=0;
-  let hunterContractActive=false, luckyCharmActive=false;
+  let hunterContractActive=false, luckyCharmActive=false, bossBountyActive=false;
   let hasGlassFang=false, hasHeavyScales=false, hasBloodPact=false, hasBerserkerEye=false, hasMidasCurse=false, hasPhantomCoil=false;
   let xpBoostTime=0, spdBoostTime=0, crateSpawnAt=24, leveledUpThisCycle=false;
   let shakeTime=0, shakeMag=0;
@@ -3962,19 +4004,35 @@
     const lvl = (meta.pyre && meta.pyre[key]) || 0;
     return def.baseCost + lvl * def.step;
   }
+  const RELIQUARY_SLOT_COST = 35;
   const RELIQUARY_DEFS = [
-    { id:'magnet', name:'Lodestone Bell',  icon:'🔔', cost:3, desc:'Start with Lv1 Bell (pulls coins & motes).' },
-    { id:'chrono', name:'Hourglass Shard', icon:'⌛', cost:3, desc:'Start with Lv1 Hourglass (kills shave CD).' },
-    { id:'vamp',   name:'Blood Chalice',   icon:'🍷', cost:4, desc:'Start with Lv1 Chalice (kills regrow lanterns).' },
-    { id:'spike',  name:'Iron Briars',     icon:'🌿', cost:3, desc:'Start with Lv1 Briars (thorns on contact).' },
-    { id:'aegis',  name:'Sanctuary Seal',  icon:'🛡️', cost:5, desc:'Start with 1 Sanctuary Seal shield.' }
+    { id:'magnet', name:'Lodestone Bell',  icon:'🔔', cost:25, masterCost:120, desc:'Start with Bell (pulls coins & motes).', masterDesc:'Start with Lv2 Bell!' },
+    { id:'chrono', name:'Hourglass Shard', icon:'⌛', cost:30, masterCost:120, desc:'Start with Hourglass (kills shave CD).', masterDesc:'Start with Lv2 Hourglass!' },
+    { id:'vamp',   name:'Blood Chalice',   icon:'🍷', cost:35, masterCost:130, desc:'Start with Chalice (kills regrow lanterns).', masterDesc:'Start with Lv2 Chalice!' },
+    { id:'spike',  name:'Iron Briars',     icon:'🌿', cost:25, masterCost:120, desc:'Start with Briars (thorns on contact).', masterDesc:'Start with Lv2 Briars!' },
+    { id:'aegis',  name:'Sanctuary Seal',  icon:'🛡️', cost:40, masterCost:150, desc:'Start with 1 Sanctuary Seal shield.', masterDesc:'Start with 2 Sanctuary Seals!' }
   ];
   const EMBER_UPGRADE_DEFS = {
-    bossBane:   { name:"Warden's Bane",     icon:'⚔️', baseCost:4, step:4, max:3, desc:'+15% DMG vs Bosses' },
-    emberEdge:  { name:'Ember-Forged Edge', icon:'🔥', baseCost:5, step:5, max:3, desc:'+1 Starting ATK' },
-    bossHoard:  { name:"Sovereign's Hoard", icon:'👑', baseCost:4, step:4, max:3, desc:'+20% Boss Crowns' },
-    emberQuick: { name:'Kindled Quickness', icon:'⚡', baseCost:6, step:6, max:2, desc:'+1 Starting ATK SPD' }
+    bossBane:    { name:"Warden's Bane",      icon:'⚔️', baseCost:25,  step:25,  max:3, desc:'+15% DMG vs Bosses' },
+    emberEdge:   { name:'Ember-Forged Edge',  icon:'🔥', baseCost:30,  step:30,  max:3, desc:'+1 Starting ATK' },
+    bossHoard:   { name:"Sovereign's Hoard",  icon:'👑', baseCost:25,  step:25,  max:3, desc:'+20% Boss Crowns' },
+    emberQuick:  { name:'Kindled Quickness',  icon:'⚡', baseCost:40,  step:40,  max:2, desc:'+1 Starting ATK SPD' },
+    gildedCap:   { name:'Gilded Lantern Cap', icon:'🏮', baseCost:100, step:125, max:3, desc:'+1 Tallow Mend & Chalice lantern cap' },
+    earlyAscend: { name:'Early Ascension',    icon:'✨', baseCost:150, step:200, max:2, desc:'Unlock Subclass at LV 4 (R1) or LV 1 (R2)' }
   };
+  const EMBER_OFFERING_DEFS = [
+    { id:'gildedStart', name:'Gilded Start',     icon:'💰', cost:15, desc:'Start next run with +60 bonus Crowns.' },
+    { id:'bossBounty',  name:'Boss Bounty',      icon:'👑', cost:20, desc:'First boss drops a guaranteed Relic + 2× Embers.' },
+    { id:'sanctAegis',  name:'Sanctuary Aegis',  icon:'🛡️', cost:25, desc:'Start next run with 60s Wardstone + 1 Seal.' }
+  ];
+  const LANTERN_THEMES = [
+    { id:'default',   name:"Wraith's Own",       cost:0,   swatch:'#9be8ff', desc:'Matches your active Aspect & Skin.', pal:null },
+    { id:'soulfire',  name:'Blue Soul-Fire',     cost:120, swatch:'#62e6ff', desc:'Glacial cyan flames & frost-silver frames.', pal:{ I:'#1f3a52', S:'#9be8ff', G:'#d6faff', M:'#2e8bc0', H:'#8ce8ff', E:'#e6fbff', chain:'#62e6ff' } },
+    { id:'bloodruby', name:'Blood-Ruby Censers', cost:160, swatch:'#ff4d6d', desc:'Crimson ruby glass & dark gilded iron.', pal:{ I:'#3d121d', S:'#c93652', G:'#ffd166', M:'#8f1932', H:'#ff758f', E:'#ffd6e0', chain:'#ff4d6d' } },
+    { id:'goldcrown', name:'Gilded Crowns',      cost:200, swatch:'#ffd166', desc:'Radiant sovereign gold & warm white flame.', pal:{ I:'#5c3c0e', S:'#f0b85c', G:'#fff29c', M:'#c98a24', H:'#ffe294', E:'#ffffff', chain:'#ffd166' } },
+    { id:'voidorb',   name:'Abyssal Void Orbs',  cost:220, swatch:'#c77dff', desc:'Deep violet-black cores with neon magenta glow.', pal:{ I:'#1a0d2e', S:'#7b2cbf', G:'#ff6be6', M:'#3c096c', H:'#c77dff', E:'#ffd6ff', chain:'#c77dff' } },
+    { id:'jacko',     name:"Jack-o'-Lanterns",   cost:250, swatch:'#ff7b29', desc:'Carved harvest pumpkin lanterns with emerald stems.', pal:{ I:'#2f6e36', S:'#57b85e', G:'#ff9e44', M:'#c24d12', H:'#ff8c38', E:'#fff275', chain:'#ff8c38' } }
+  ];
   const EMBER_UPGRADE_KEYS = Object.keys(EMBER_UPGRADE_DEFS);
   function emberUpgradeCost(key) {
     const def = EMBER_UPGRADE_DEFS[key];
@@ -4028,7 +4086,11 @@
       relicSlotUnlocked: false,
       unlockedStartRelics: {},
       equippedStartRelic: null,
-      emberUpgrades: { bossBane:0, emberEdge:0, bossHoard:0, emberQuick:0 },
+      emberUpgrades: { bossBane:0, emberEdge:0, bossHoard:0, emberQuick:0, gildedCap:0, earlyAscend:0 },
+      masteredStartRelics: {},
+      armedOfferings: {},
+      unlockedLanternThemes: { default: true },
+      equippedLanternTheme: 'default',
       cleared50: false,
       pyre: { might:0, edge:0, tithe:0, flame:0 },
       torments: { restless:false, twin:false, ironclad:false, thinwick:false, blighted:false, wrath:false, crucible:false }
@@ -4050,6 +4112,10 @@
       if (raw.discoveredRelics && typeof raw.discoveredRelics === 'object') base.discoveredRelics = { ...raw.discoveredRelics };
       base.relicSlotUnlocked = !!raw.relicSlotUnlocked;
       if (raw.unlockedStartRelics && typeof raw.unlockedStartRelics === 'object') base.unlockedStartRelics = { ...raw.unlockedStartRelics };
+      if (raw.masteredStartRelics && typeof raw.masteredStartRelics === 'object') base.masteredStartRelics = { ...raw.masteredStartRelics };
+      if (raw.armedOfferings && typeof raw.armedOfferings === 'object') base.armedOfferings = { ...raw.armedOfferings };
+      if (raw.unlockedLanternThemes && typeof raw.unlockedLanternThemes === 'object') base.unlockedLanternThemes = { default: true, ...raw.unlockedLanternThemes };
+      if (typeof raw.equippedLanternTheme === 'string') base.equippedLanternTheme = raw.equippedLanternTheme;
       if (typeof raw.equippedStartRelic === 'string') base.equippedStartRelic = raw.equippedStartRelic;
       if (raw.emberUpgrades && typeof raw.emberUpgrades === 'object') {
         EMBER_UPGRADE_KEYS.forEach(k => base.emberUpgrades[k] = Math.min(EMBER_UPGRADE_DEFS[k].max, Math.max(0, Number(raw.emberUpgrades[k]) || 0)));
@@ -4099,7 +4165,10 @@
     { id:'duck',     name:'Bathhouse Duck',       spriteKey:'duck',     eyeY:5, achId:'ach_lv51',     achName:'Squeak of the Abyss',   achDesc:'Make it past Level 50 (reach LV 51+)', palette:{ C:'#ffd93b', D:'#c27d10', M:'#ffcf33', H:'#fff282', E:'#121622', A:'#ff7b29', R:'#ff5d73', G:'#f0b85c', Y:'#ffe082' } },
     { id:'unicorn',  name:'Mythic Unicorn',       spriteKey:'unicorn',  eyeY:7, achId:'ach_boss2000', achName:'Dread Sovereign Slayer',achDesc:'Defeat 2,000+ Bosses total', rainbow:true, palette:{ C:'#ff9be8', D:'#8a7fa8', M:'#ebe6f7', H:'#ffffff', E:'#2b2042', A:'#7ce8ff', R:'#ff85c8', G:'#ffd166', Y:'#fff2b2' } },
     { id:'scarab',   name:'Golden Scarab',        spriteKey:'scarab',   eyeY:6, achId:'ach_scarab50', achName:'Scarab Cracker',        achDesc:'Defeat 50 Gilded Scarabs total', palette:{ C:'#ffd166', D:'#7d5314', M:'#d99b38', H:'#fff29c', E:'#7ef59b', A:'#6ef0be', R:'#ff5d73', G:'#2fb364', Y:'#ffe082' } },
-    { id:'storm',    name:'Storm-Lantern',        spriteKey:'storm',    eyeY:6, achId:'ach_biomes4',  achName:'Biome Walker',          achDesc:'Survive all 4 Biomes in one run (LV 30+)', palette:{ C:'#62e6ff', D:'#1c2b59', M:'#3b5998', H:'#9be8ff', E:'#ffe082', A:'#fff29c', R:'#ff5d73', G:'#62e6ff', Y:'#ffd166' } }
+    { id:'storm',    name:'Storm-Lantern',        spriteKey:'storm',    eyeY:6, achId:'ach_biomes4',  achName:'Biome Walker',          achDesc:'Survive all 4 Biomes in one run (LV 30+)', palette:{ C:'#62e6ff', D:'#1c2b59', M:'#3b5998', H:'#9be8ff', E:'#ffe082', A:'#fff29c', R:'#ff5d73', G:'#62e6ff', Y:'#ffd166' } },
+    { id:'cinder_sov', name:'🔥 Cinder Sovereign',  spriteKey:'bones',    eyeY:6, achId:null, emberCost:250, achName:'Ember Prestige', achDesc:'Forged with 250 🔥 Embers · Instant LV 2 Trail', palette:{ C:'#ff8438', D:'#3d120c', M:'#9e2a14', H:'#ff6a2b', E:'#fff275', A:'#ffd166', R:'#ff5d73', G:'#f0b85c', Y:'#ffe082' } },
+    { id:'hollow_lich',name:'💀 Hollow Lich',       spriteKey:'bones',    eyeY:6, achId:null, emberCost:400, achName:'Ember Prestige', achDesc:'Forged with 400 🔥 Embers · Instant LV 2 Trail', palette:{ C:'#6ef0be', D:'#162b30', M:'#2c5c63', H:'#9be8ff', E:'#6ef0be', A:'#e6fbff', R:'#ff5d73', G:'#9be8ff', Y:'#d6faff' } },
+    { id:'gilded_seraph',name:'✨ Gilded Seraph',   spriteKey:'seraph',   eyeY:6, achId:null, emberCost:600, achName:'Ember Prestige', achDesc:'Forged with 600 🔥 Embers · Instant LV 2 Trail', rainbow:true, palette:{ C:'#ffd166', D:'#7d5314', M:'#d99b38', H:'#fff29c', E:'#ffffff', A:'#7ce8ff', R:'#ff85c8', G:'#6ef0be', Y:'#ffe082' } }
   ];
   SKIN_HEADS.scarab = [
     '...OO.....OO...',
@@ -4162,6 +4231,8 @@
     return Math.max(0, Number(achData.skinXp && achData.skinXp[skinId]) || 0);
   }
   function getSkinLevel(skinId) {
+    const sk = SKIN_CATALOG.find(x => x.id === skinId);
+    if (sk && sk.emberCost && isSkinUnlocked(sk)) return 2;
     return getSkinXp(skinId) >= SKIN_LV2_XP ? 2 : 1;
   }
   function addEquippedSkinXp(amount, announce=true) {
@@ -4184,6 +4255,7 @@
   let achQueue = [];
   function saveAchData() { localStorage.setItem(ACH_KEY, JSON.stringify(achData)); }
   function isSkinUnlocked(skin) {
+    if (skin.emberCost) return !!achData.unlocked['ember_' + skin.id];
     return !skin.achId || !!achData.unlocked[skin.achId];
   }
   function getEquippedSkin() {
@@ -4282,8 +4354,10 @@
     gridEl.innerHTML = SKIN_CATALOG.map(skin => {
       const unlocked = isSkinUnlocked(skin);
       const equipped = eq.id === skin.id;
-      const titleText = unlocked ? skin.name : '???';
-      const descText = unlocked ? `${skin.achName}: ${skin.achDesc}` : '???';
+      const isEmberSkin = !!skin.emberCost;
+      const canForgeEmber = isEmberSkin && !unlocked && meta.embers >= skin.emberCost;
+      const titleText = (unlocked || isEmberSkin) ? skin.name : '???';
+      const descText = (unlocked || isEmberSkin) ? `${skin.achName}: ${skin.achDesc}` : '???';
       const sXp = getSkinXp(skin.id);
       const sLv = getSkinLevel(skin.id);
       const sPct = Math.min(100, (sXp / SKIN_LV2_XP) * 100);
@@ -4293,8 +4367,12 @@
             <div class="skin-xp-bar${sLv >= 2 ? ' lv2' : ''}"><i style="width:${sPct.toFixed(1)}%"></i></div>
           </div>`
         : '';
-      const tagText = equipped ? '★ EQUIPPED' : (unlocked ? 'TAP TO EQUIP' : 'LOCKED · ???');
-      return `<button type="button" class="skin-card${equipped ? ' equipped' : ''}${unlocked ? '' : ' locked'}" data-skin-id="${skin.id}" ${unlocked ? '' : 'disabled'}>
+      const tagText = equipped
+        ? '★ EQUIPPED'
+        : (unlocked ? 'TAP TO EQUIP' : (isEmberSkin ? `FORGE · ${skin.emberCost} 🔥` : 'LOCKED · ???'));
+      const cardCls = equipped ? ' equipped' : (unlocked ? '' : (isEmberSkin ? ' ember-locked' : ' locked'));
+      const disAttr = (unlocked || canForgeEmber) ? '' : 'disabled';
+      return `<button type="button" class="skin-card${cardCls}" data-skin-id="${skin.id}" ${disAttr}>
         <canvas class="skin-preview" width="45" height="45" data-skin-cv="${skin.id}"></canvas>
         <div class="skin-info">
           <b>${titleText}</b>
@@ -4312,7 +4390,20 @@
       btn.addEventListener('click', () => {
         const sid = btn.dataset.skinId;
         const sk = SKIN_CATALOG.find(x => x.id === sid);
-        if (!sk || !isSkinUnlocked(sk)) return;
+        if (!sk) return;
+        if (!isSkinUnlocked(sk)) {
+          if (sk.emberCost && meta.embers >= sk.emberCost) {
+            meta.embers -= sk.emberCost;
+            saveMeta();
+            achData.unlocked['ember_' + sk.id] = true;
+            achData.equippedSkin = sk.id;
+            saveAchData();
+            sfx.levelup();
+            renderMetaUI();
+            renderSkinScreen();
+          }
+          return;
+        }
         achData.equippedSkin = sk.id;
         saveAchData();
         sfx.relic();
@@ -4466,27 +4557,61 @@
         };
       });
     }
+    const offGrid = $('ember-offerings-grid');
+    if (offGrid) {
+      if (!meta.armedOfferings) meta.armedOfferings = {};
+      offGrid.innerHTML = EMBER_OFFERING_DEFS.map(o => {
+        const armed = !!meta.armedOfferings[o.id];
+        return `<div class="reliquary-card${armed ? ' armed' : ''}">
+          <div><b>${o.icon} ${o.name}</b><small>${o.desc}</small></div>
+          <button type="button" class="meta-perk-btn" data-offering="${o.id}" ${(!armed && meta.embers < o.cost) ? 'disabled' : ''}>${armed ? `★ ARMED (Refund ${o.cost} 🔥)` : `Arm · ${o.cost} 🔥`}</button>
+        </div>`;
+      }).join('');
+      offGrid.querySelectorAll('[data-offering]').forEach(b => {
+        b.onclick = () => {
+          const oid = b.dataset.offering;
+          const def = EMBER_OFFERING_DEFS.find(x => x.id === oid);
+          if (!def) return;
+          if (!meta.armedOfferings) meta.armedOfferings = {};
+          if (meta.armedOfferings[oid]) {
+            delete meta.armedOfferings[oid];
+            meta.embers += def.cost;
+            sfx.coin();
+          } else {
+            if (meta.embers < def.cost) return;
+            meta.embers -= def.cost;
+            meta.armedOfferings[oid] = true;
+            sfx.relic();
+          }
+          saveMeta(); renderMetaUI();
+        };
+      });
+    }
+
     const slotBox = $('reliquary-slot-box');
     const rGrid = $('reliquary-grid');
     if (slotBox && rGrid) {
       if (!meta.relicSlotUnlocked) {
-        slotBox.innerHTML = `<button type="button" class="btn pill full" id="unlock-relic-slot-btn" ${meta.embers < 5 ? 'disabled' : ''}>🔥 Unlock Starting Relic Slot · 5 Embers</button>`;
+        slotBox.innerHTML = `<button type="button" class="btn pill full" id="unlock-relic-slot-btn" ${meta.embers < RELIQUARY_SLOT_COST ? 'disabled' : ''}>🔥 Unlock Starting Relic Slot · ${RELIQUARY_SLOT_COST} Embers</button>`;
         const sb = $('unlock-relic-slot-btn');
         if (sb) sb.onclick = () => {
-          if (meta.embers < 5 || meta.relicSlotUnlocked) return;
-          meta.embers -= 5;
+          if (meta.embers < RELIQUARY_SLOT_COST || meta.relicSlotUnlocked) return;
+          meta.embers -= RELIQUARY_SLOT_COST;
           meta.relicSlotUnlocked = true;
           saveMeta();
           sfx.relic();
           renderMetaUI();
         };
       } else {
-        const eqName = meta.equippedStartRelic ? (RELIQUARY_DEFS.find(r => r.id === meta.equippedStartRelic)?.name || 'None') : 'None';
-        slotBox.innerHTML = `<div class="hub-curr-pill embers" style="display:inline-block">✦ Starting Relic Slot Unlocked · Equipped: ${eqName}</div>`;
+        const eqDef = RELIQUARY_DEFS.find(r => r.id === meta.equippedStartRelic);
+        const eqMaster = eqDef && meta.masteredStartRelics && meta.masteredStartRelics[eqDef.id] ? ' (Lv2)' : '';
+        const eqName = eqDef ? `${eqDef.name}${eqMaster}` : 'None';
+        slotBox.innerHTML = `<div class="hub-curr-pill embers" style="display:inline-block">✦ Starting Relic Slot · Equipped: ${eqName}</div>`;
       }
       rGrid.innerHTML = RELIQUARY_DEFS.map(r => {
         const found = !!(meta.discoveredRelics && meta.discoveredRelics[r.id]);
         const unlocked = !!(meta.unlockedStartRelics && meta.unlockedStartRelics[r.id]);
+        const mastered = !!(meta.masteredStartRelics && meta.masteredStartRelics[r.id]);
         const equipped = meta.equippedStartRelic === r.id;
         let btnHtml = '';
         if (!found) {
@@ -4494,12 +4619,18 @@
         } else if (!meta.relicSlotUnlocked) {
           btnHtml = `<button type="button" class="meta-perk-btn" disabled>Unlock Slot First</button>`;
         } else if (!unlocked) {
-          btnHtml = `<button type="button" class="meta-perk-btn" data-rel-buy="${r.id}" ${meta.embers < r.cost ? 'disabled' : ''}>Unlock · ${r.cost} 🔥</button>`;
+          btnHtml = `<button type="button" class="meta-perk-btn" data-rel-buy="${r.id}" ${meta.embers < r.cost ? 'disabled' : ''}>Unlock Lv1 · ${r.cost} 🔥</button>`;
         } else {
-          btnHtml = `<button type="button" class="meta-perk-btn" data-rel-eq="${r.id}">${equipped ? '★ Unequip' : 'Equip'}</button>`;
+          const masterBtn = mastered
+            ? `<button type="button" class="meta-perk-btn" disabled style="color:#ffd166;border-color:#a8823c">★ LV 2 MASTERED</button>`
+            : `<button type="button" class="meta-perk-btn" data-rel-master="${r.id}" ${meta.embers < r.masterCost ? 'disabled' : ''}>Master Lv2 · ${r.masterCost} 🔥</button>`;
+          btnHtml = `<div style="display:flex;gap:4px;flex-direction:column">
+            <button type="button" class="meta-perk-btn" data-rel-eq="${r.id}">${equipped ? '★ Unequip' : 'Equip'}</button>
+            ${masterBtn}
+          </div>`;
         }
         return `<div class="reliquary-card${equipped ? ' equipped' : ''}">
-          <div><b>${r.icon} ${found ? r.name : '???'}</b><small>${found ? r.desc : 'Find this relic in a dungeon run to unlock it here.'}</small></div>
+          <div><b>${r.icon} ${found ? (r.name + (mastered ? ' ★Lv2' : '')) : '???'}</b><small>${found ? (mastered ? r.masterDesc : r.desc) : 'Find this relic in a dungeon run to unlock it here.'}</small></div>
           ${btnHtml}
         </div>`;
       }).join('');
@@ -4514,10 +4645,55 @@
           saveMeta(); sfx.relic(); renderMetaUI();
         };
       });
+      rGrid.querySelectorAll('[data-rel-master]').forEach(b => {
+        b.onclick = () => {
+          const rid = b.dataset.relMaster;
+          const def = RELIQUARY_DEFS.find(x => x.id === rid);
+          if (!def || meta.embers < def.masterCost) return;
+          if (!meta.masteredStartRelics) meta.masteredStartRelics = {};
+          meta.embers -= def.masterCost;
+          meta.masteredStartRelics[rid] = true;
+          saveMeta(); sfx.levelup(); renderMetaUI();
+        };
+      });
       rGrid.querySelectorAll('[data-rel-eq]').forEach(b => {
         b.onclick = () => {
           const rid = b.dataset.relEq;
           meta.equippedStartRelic = (meta.equippedStartRelic === rid) ? null : rid;
+          saveMeta(); sfx.coin(); renderMetaUI();
+        };
+      });
+    }
+
+    const ltGrid = $('lantern-themes-grid');
+    if (ltGrid) {
+      if (!meta.unlockedLanternThemes) meta.unlockedLanternThemes = { default: true };
+      const eqTheme = meta.equippedLanternTheme || 'default';
+      ltGrid.innerHTML = LANTERN_THEMES.map(th => {
+        const unlocked = th.id === 'default' || !!meta.unlockedLanternThemes[th.id];
+        const equipped = eqTheme === th.id;
+        const btnHtml = unlocked
+          ? `<button type="button" class="meta-perk-btn" data-lt-eq="${th.id}">${equipped ? '★ Equipped' : 'Equip'}</button>`
+          : `<button type="button" class="meta-perk-btn" data-lt-buy="${th.id}" ${meta.embers < th.cost ? 'disabled' : ''}>Forge · ${th.cost} 🔥</button>`;
+        return `<div class="reliquary-card${equipped ? ' equipped' : ''}">
+          <div><b><span class="lantern-swatch" style="background:${th.swatch}"></span>${th.name}</b><small>${th.desc}</small></div>
+          ${btnHtml}
+        </div>`;
+      }).join('');
+      ltGrid.querySelectorAll('[data-lt-buy]').forEach(b => {
+        b.onclick = () => {
+          const tid = b.dataset.ltBuy;
+          const th = LANTERN_THEMES.find(x => x.id === tid);
+          if (!th || meta.embers < th.cost) return;
+          meta.embers -= th.cost;
+          meta.unlockedLanternThemes[tid] = true;
+          meta.equippedLanternTheme = tid;
+          saveMeta(); sfx.levelup(); renderMetaUI();
+        };
+      });
+      ltGrid.querySelectorAll('[data-lt-eq]').forEach(b => {
+        b.onclick = () => {
+          meta.equippedLanternTheme = b.dataset.ltEq;
           saveMeta(); sfx.coin(); renderMetaUI();
         };
       });
@@ -4575,6 +4751,10 @@
         if (parsed.meta.discoveredRelics) merged.discoveredRelics = { ...parsed.meta.discoveredRelics };
         merged.relicSlotUnlocked = !!parsed.meta.relicSlotUnlocked;
         if (parsed.meta.unlockedStartRelics) merged.unlockedStartRelics = { ...parsed.meta.unlockedStartRelics };
+        if (parsed.meta.masteredStartRelics) merged.masteredStartRelics = { ...parsed.meta.masteredStartRelics };
+        if (parsed.meta.armedOfferings) merged.armedOfferings = { ...parsed.meta.armedOfferings };
+        if (parsed.meta.unlockedLanternThemes) merged.unlockedLanternThemes = { default: true, ...parsed.meta.unlockedLanternThemes };
+        if (typeof parsed.meta.equippedLanternTheme === 'string') merged.equippedLanternTheme = parsed.meta.equippedLanternTheme;
         if (typeof parsed.meta.equippedStartRelic === 'string') merged.equippedStartRelic = parsed.meta.equippedStartRelic;
         if (parsed.meta.emberUpgrades && typeof parsed.meta.emberUpgrades === 'object') {
           EMBER_UPGRADE_KEYS.forEach(k => merged.emberUpgrades[k] = Math.min(EMBER_UPGRADE_DEFS[k].max, Math.max(0, Number(parsed.meta.emberUpgrades[k]) || 0)));
@@ -4901,7 +5081,10 @@
       duck:     { col:'#c8f8ff', shape:'bubble', vy:-18, size:4 },
       unicorn:  { col:['#ff9be8','#7ce8ff','#ffd166'][Math.floor(Math.random()*3)], shape:'star', vy:-14, size:4 },
       scarab:   { col:Math.random()<0.65?'#ffd166':'#7ef59b', shape:'glint', vy:-12, size:3 },
-      storm:    { col:Math.random()<0.55?'#62e6ff':'#ffe082', shape:'spark', vy:-6,  size:4 }
+      storm:    { col:Math.random()<0.55?'#62e6ff':'#ffe082', shape:'spark', vy:-6,  size:4 },
+      cinder_sov:    { col:Math.random()<0.5?'#ff6a2b':'#ffd166', shape:'ember', vy:-20, size:4 },
+      hollow_lich:   { col:Math.random()<0.5?'#6ef0be':'#9be8ff', shape:'shard', vy:-14, size:4 },
+      gilded_seraph: { col:`hsl(${Math.floor((visualTime*180)%360)},96%,74%)`, shape:'star', vy:-15, size:4 }
     };
     const st = styles[eq.id] || styles.default;
     skinParticles.push({
@@ -5119,10 +5302,14 @@
   }
   function rollHeroHit(target, baseDmg = heroDamage()) {
     let dmg = baseDmg;
-    const effCrit = Math.min(100, (stats.crit || 1) + (hasBerserkerEye ? 30 : 0) + (hasDailyRule('crit') ? 35 : 0));
+    const playerWet = !!(snake.length && isInWaterPuddle(snake[0].x, snake[0].y));
+    const effCrit = Math.min(100, (stats.crit || 1) + (hasBerserkerEye ? 30 : 0) + (hasDailyRule('crit') ? 35 : 0) + (playerWet ? 15 : 0));
     const bossBonus = ((meta.emberUpgrades && meta.emberUpgrades.bossBane) || 0) * 0.15 + ((meta.pyre && meta.pyre.flame) || 0) * 0.05;
     if (target && target.isBoss && bossBonus > 0) {
       dmg = Math.ceil(dmg * (1 + bossBonus));
+    }
+    if (target && isInWaterPuddle(target.x, target.y)) {
+      dmg = Math.ceil(dmg * 1.25);
     }
     const isCrit = Math.random() * 100 < effCrit;
     const pyreCritBonus = ((meta.pyre && meta.pyre.edge) || 0) * 0.05;
@@ -5305,6 +5492,7 @@
       : 0.13 * Math.pow(1.16, 4) * Math.pow(1.10, s - 8);
     if (battleTonicTime > 0) rate *= 1.25;
     if (hasDailyRule('fast')) rate *= 1.30;
+    if (snake.length && isInWaterPuddle(snake[0].x, snake[0].y)) rate *= 1.20;
     if (typeof coop !== 'undefined' && coop.resonanceTime > 0) rate *= 1.20;
     return rate;
   }
@@ -5748,6 +5936,7 @@
     if (hasDailyRule('fast')) speedMult *= 1.30;
     if (flashSpoolTime > 0) speedMult *= (currentJob === 'razor' ? 1.50 : 1.45);
     if (waxSlowTime > 0 && !hasHeavyScales) speedMult *= 0.75;
+    if (snake.length && isInWaterPuddle(snake[0].x, snake[0].y) && !hasHeavyScales) speedMult *= 0.85;
     if (hasHeavyScales) speedMult *= 0.8;
     return Math.round(baseDelay / Math.max(0.4, speedMult));
   }
@@ -5836,11 +6025,23 @@
     if (hasDailyRule('relics')) { magnetLevel = Math.max(1, magnetLevel); chronoLevel = Math.max(1, chronoLevel); }
     if (meta.relicSlotUnlocked && meta.equippedStartRelic && meta.unlockedStartRelics && meta.unlockedStartRelics[meta.equippedStartRelic]) {
       const sr = meta.equippedStartRelic;
-      if (sr === 'magnet') magnetLevel = 1;
-      else if (sr === 'chrono') chronoLevel = 1;
-      else if (sr === 'vamp') vampLevel = 1;
-      else if (sr === 'spike') spikeLevel = 1;
-      else if (sr === 'aegis') aegisCharges = 1;
+      const startLv = (meta.masteredStartRelics && meta.masteredStartRelics[sr]) ? 2 : 1;
+      if (sr === 'magnet') magnetLevel = Math.max(magnetLevel, startLv);
+      else if (sr === 'chrono') chronoLevel = Math.max(chronoLevel, startLv);
+      else if (sr === 'vamp') vampLevel = Math.max(vampLevel, startLv);
+      else if (sr === 'spike') spikeLevel = Math.max(spikeLevel, startLv);
+      else if (sr === 'aegis') aegisCharges = Math.min(maxAegisCharges(), aegisCharges + startLv);
+    }
+    bossBountyActive = false;
+    if (meta.armedOfferings && Object.keys(meta.armedOfferings).length) {
+      if (meta.armedOfferings.gildedStart) coins += 60;
+      if (meta.armedOfferings.bossBounty) bossBountyActive = true;
+      if (meta.armedOfferings.sanctAegis) {
+        wardstoneTime = Math.max(wardstoneTime, 60.0);
+        aegisCharges = Math.min(maxAegisCharges() + 1, aegisCharges + 1);
+      }
+      meta.armedOfferings = {};
+      saveMeta();
     }
     overdriveProgress=0; overdriveStage=0;
     warriorRamCooldown=0;
@@ -5897,6 +6098,9 @@
     $('over-screen').style.display='none';
     resetState();
     startLoop();
+    if (((meta.emberUpgrades && meta.emberUpgrades.earlyAscend) || 0) >= 2 && !currentJob) {
+      openJobSelect();
+    }
   }
   function stop() { running=false; if (typeof endSwipe === 'function') endSwipe(); updateStartButton(); }
   function spawnFood() {
@@ -6158,7 +6362,8 @@
     return enemies.filter(e => !e.isBoss && Math.hypot(e.x - h.x, e.y - h.y) <= 6);
   }
   function healMoltCap() {
-    const scaledCap = startingMaxBodies + Math.floor(bodyPartsBought / 2);
+    const gildedBonus = (meta.emberUpgrades && meta.emberUpgrades.gildedCap) || 0;
+    const scaledCap = startingMaxBodies + Math.floor(bodyPartsBought / 2) + gildedBonus;
     return hasGlassFang ? Math.min(2, scaledCap) : scaledCap;
   }
   function renderShopModal(feedbackText='') {
@@ -6587,7 +6792,8 @@
       saveAchData();
       addEquippedSkinXp(realDeadBosses * 5, true);
       const eliteKills = deadBosses.filter(b => b.isElite && !b.isHydraClone).length;
-      const emberGain = Math.max(1, Math.round((realDeadBosses + eliteKills) * tormentRewardMult() * endlessRewardMult() * (hasDailyRule('bossrush') ? 2 : 1)));
+      const bountyMult = bossBountyActive ? 2 : 1;
+      const emberGain = Math.max(1, Math.round((realDeadBosses + eliteKills) * tormentRewardMult() * endlessRewardMult() * (hasDailyRule('bossrush') ? 2 : 1) * bountyMult));
       runEmbersEarned += emberGain;
       meta.embers += emberGain;
       saveMeta();
@@ -6708,7 +6914,9 @@
       if(enemy.bossType === 'bloodHydra' && enemy.hydraState && !enemy.hydraState.lootDropped) {
         enemy.hydraState.lootDropped = true;
       }
-      if(enemy.isBoss && !isHydraRepeat && (isLuckyBoss || Math.random() < bossRelicDropChance(enemy))) {
+      const useBountyRelic = !!(enemy.isBoss && !isHydraRepeat && bossBountyActive);
+      if (useBountyRelic) bossBountyActive = false;
+      if(enemy.isBoss && !isHydraRepeat && (isLuckyBoss || useBountyRelic || Math.random() < bossRelicDropChance(enemy))) {
         const pool = [];
         if(magnetLevel < 3) pool.push({ kind:'magnet', name:'Lodestone Bell', weight:25 });
         if(chronoLevel < 3) pool.push({ kind:'chrono', name:'Hourglass Shard', weight:22 });
@@ -7994,7 +8202,8 @@
       leveledUpThisCycle = true;
       addEquippedSkinXp(gainedLevels * 2, true);
       sfx.levelup();
-      if(level >= 6 && !currentJob) openJobSelect();
+      const ascendLvl = ((meta.emberUpgrades && meta.emberUpgrades.earlyAscend) || 0) >= 2 ? 1 : (((meta.emberUpgrades && meta.emberUpgrades.earlyAscend) || 0) >= 1 ? 4 : 6);
+      if(level >= ascendLvl && !currentJob) openJobSelect();
       else openLevelUp(gainedLevels);
     }
   }
@@ -8530,6 +8739,9 @@
       if(e.slowRemaining > 0) {
         e.slowStepToggle = !e.slowStepToggle;
         if(e.slowStepToggle) return;
+      } else if(isInWaterPuddle(e.x, e.y)) {
+        e.wetStepCount = ((e.wetStepCount || 0) + 1) % 3;
+        if(e.wetStepCount === 0) return;
       }
       stepEnemyOnce(e);
       if(e.slowRemaining > 0) return;
@@ -8819,10 +9031,12 @@
     if(xpElixirTime > 0) badges.push(`<span class="relic-pill buff-xp">🧪 +50% XP ${Math.ceil(xpElixirTime)}s</span>`);
     if(xpBoostTime > 0) badges.push(`<span class="relic-pill buff-xp">✨ 2x XP ${Math.ceil(xpBoostTime)}s</span>`);
     if(spdBoostTime > 0) badges.push(`<span class="relic-pill buff-spd">💨 +10% SPD ${Math.ceil(spdBoostTime)}s</span>`);
+    if(snake.length && isInWaterPuddle(snake[0].x, snake[0].y)) badges.push(`<span class="relic-pill chrono">💧 Soaked (+20% ASPD · +15% Crit)</span>`);
     if(waxSlowTime > 0) badges.push(`<span class="relic-pill cursed">🕯️ Wax Slow ${Math.ceil(waxSlowTime)}s</span>`);
     if(dimmedTime > 0) badges.push(`<span class="relic-pill cursed">🦋 Dimmed -2 RNG ${Math.ceil(dimmedTime)}s</span>`);
     if(hunterContractActive) badges.push(`<span class="relic-pill contract">📜 Contract (+25%g)</span>`);
     if(luckyCharmActive) badges.push(`<span class="relic-pill lucky">🍀 Relic Charm</span>`);
+    if(bossBountyActive) badges.push(`<span class="relic-pill contract">👑 Boss Bounty (Relic + 2× 🔥)</span>`);
     if(typeof coop !== 'undefined' && coop.active && coop.connected) {
       if (coop.partner) {
         const pTxt = coop.partner.emberState
@@ -9824,14 +10038,19 @@
           I:'#2c374f', S:'#7588ab', G:'#f0b85c', A:'#9be8ff', R:'#ff5d73', Y:'#ffe082',
           C:c.color, D:c.scaleDark, M:c.scaleMid, H:c.scaleHi, E:c.eye
         };
-    const lanternPalette = eqSkin.rainbow
-      ? { ...wraithPalette, H: `hsl(${(rainbowHue + 40) % 360}, 90%, 78%)`, E: `hsl(${(rainbowHue + 160) % 360}, 95%, 84%)` }
-      : wraithPalette;
+    const activeLTheme = LANTERN_THEMES.find(t => t.id === (meta.equippedLanternTheme || 'default'));
+    const lanternPalette = (activeLTheme && activeLTheme.pal)
+      ? { ...wraithPalette, ...activeLTheme.pal }
+      : (eqSkin.rainbow
+        ? { ...wraithPalette, H: `hsl(${(rainbowHue + 40) % 360}, 90%, 78%)`, E: `hsl(${(rainbowHue + 160) % 360}, 95%, 84%)` }
+        : wraithPalette);
     const flameAlt = Math.floor(visualTime * 6) % 2 === 1;
     // Draw glowing soul-tether chain between Wraith head and tethered lanterns
     if (snake.length > 1) {
       ctx.save();
-      ctx.strokeStyle = eqSkin.rainbow ? `hsla(${rainbowHue}, 90%, 72%, 0.72)` : (skinAccent + '99');
+      ctx.strokeStyle = (activeLTheme && activeLTheme.pal && activeLTheme.pal.chain)
+        ? (activeLTheme.pal.chain + 'b0')
+        : (eqSkin.rainbow ? `hsla(${rainbowHue}, 90%, 72%, 0.72)` : (skinAccent + '99'));
       ctx.lineWidth = 2;
       ctx.setLineDash([3, 3]);
       for (let i = 1; i < snake.length; i++) {
@@ -11743,7 +11962,7 @@
     const options=JOBS[chosen]; selectedJob=options[0][0];
     $('job-choices').innerHTML=options.map((j,i)=>`<button type="button" class="class-card ${i?'':'selected'}" data-job="${j[0]}"><span class="emoji">${j[1].split(' ')[0]}</span><b>${j[1].slice(j[1].indexOf(' ')+1)}</b><small>${j[2]}</small></button>`).join('');
     document.querySelectorAll('#job-choices [data-job]').forEach(b=>b.onclick=()=>{selectedJob=b.dataset.job; document.querySelectorAll('#job-choices [data-job]').forEach(x=>x.classList.toggle('selected',x===b));});
-    $('job-screen').style.display='grid'; $('status').textContent='Level 6 reached — choose a job!';
+    $('job-screen').style.display='grid'; $('status').textContent=`Level ${level} Ascension — choose your subclass!`;
     updateSkillButton(true);
   }
   function chooseJob(){
@@ -11759,7 +11978,16 @@
     $('hero-name').textContent=`${classes[chosen].name} · ${jobDisplayName()}`;
     $('hero-desc').textContent=JOBS[chosen].find(j=>j[0]===currentJob)[2];
     updateCoatingButton();
-    updateSkillButton(true); renderStats(); openLevelUp(0);
+    updateSkillButton(true); renderStats();
+    if (pendingSkillPoints > 0) openLevelUp(0);
+    else {
+      awaitingDirection = true;
+      dirQueue = [];
+      syncPrevPositions();
+      tickAccumulator = 0;
+      $('status').textContent = `${jobDisplayName()} ascended! Press a direction to begin!`;
+      updateStartButton();
+    }
   }
   $('choose-job-btn').onclick=chooseJob;
   let lastCoatingBtnKey = '';
