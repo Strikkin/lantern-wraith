@@ -2335,7 +2335,7 @@
         <div class="reliquary-grid" id="lantern-themes-grid" style="max-height:none;overflow:visible;margin-bottom:4px"></div>
       </div>
     </div>
-      <div class="hub-version">v0.9.46</div>
+      <div class="hub-version">v0.9.47</div>
     </div>
   </div>
 </div>
@@ -4062,7 +4062,7 @@
     treasure: { name:'Treasure Sense',    baseCost:12, step:10, max:4, desc:'+5% Relic & Altar odds' },
     greed:    { name:'Greed Magnet',      baseCost:20, step:18, max:3, desc:'+1 tile pickup pull' },
     campfire: { name:'Campfire Mastery',  baseCost:24, step:24, max:2, desc:'Stronger campfire boons' },
-    revive:   { name:'Second Chance',     baseCost:60, step:60, max:1, desc:'Revive once per run' }
+    revive:   { name:'Second Chance',     baseCost:150, step:150, max:1, desc:'Revive once per run' }
   };
   const META_PERK_KEYS = Object.keys(META_PERK_DEFS);
   const TORMENT_DEFS = {
@@ -5182,7 +5182,7 @@
     if (skinParticles.length > 110) skinParticles.shift();
   }
   let waxSlowTime=0, dimmedTime=0;
-  let reviveUsed=false, earlyReviveUsed=false, reviveToastTimer=null, campfireTile=null, campfireOpen=false, campfireDiscountActive=false, victoryOpen=false, victoryBossSpawned=false, victoryClaimed=false, endlessMode=false, endlessTier=0, runEmbersEarned=0;
+  let reviveUsed=false, reviveToastTimer=null, campfireTile=null, campfireOpen=false, campfireDiscountActive=false, victoryOpen=false, victoryBossSpawned=false, victoryClaimed=false, endlessMode=false, endlessTier=0, runEmbersEarned=0;
   function endlessRewardMult() { return endlessMode ? (1 + endlessTier * 0.25) : 1; }
   function endlessHpMult() { return endlessMode ? (1 + endlessTier * 0.22) : 1; }
   let cursedBoughtThisVisit = false;
@@ -6100,7 +6100,7 @@
     if (meta.emberUpgrades && meta.emberUpgrades.emberQuick > 0) stats.atkspd = Math.min(MAX_ATK_SPD, (stats.atkspd || 4) + meta.emberUpgrades.emberQuick);
     if (chosen === 'archer' && masteryLevel('archer') >= 4) stats.atkspd = Math.min(MAX_ATK_SPD, (stats.atkspd || 8) + 1);
     if (chosen === 'mage' && masteryLevel('mage') >= 5) stats.aoe = (stats.aoe || 2) + 1;
-    reviveUsed = false; earlyReviveUsed = false; campfireTile = null;
+    reviveUsed = false; campfireTile = null;
     if (typeof coop !== 'undefined') { coop.beaconTile = null; coop.emberState = false; coop.dead = false; coop.spectating = false; coop.deathRewards = null; if (coop.partner) coop.partner.dead = false; }
     if ($('spectate-bar')) $('spectate-bar').classList.remove('open');
     if ($('ember-overlay')) $('ember-overlay').classList.remove('open'); campfireOpen = false; campfireDiscountActive = false;
@@ -6419,24 +6419,6 @@
         }
         if (typeof showRevivePill === 'function') showRevivePill('✦ SECOND CHANCE! Flame Rekindled (+2 🏮)', 'gold');
         $('status').textContent = '✦ SECOND CHANCE! Your flame refused to die (+2 lanterns, 2s immune)!';
-        updateHud();
-        return false;
-      }
-      if (level <= 5 && !earlyReviveUsed) {
-        earlyReviveUsed = true;
-        invulnTime = 2.0;
-        appendBodyPart();
-        sfx.levelup(); triggerShake(4.2, 0.24);
-        if (snake.length) {
-          const h = snake[0];
-          attackEffects.push({ cx:h.x, cy:h.y, r:3.5, kind:'eliteSpawn', color:'#ffd166', ttl:0.5, maxTtl:0.5 });
-          addFloatingText(h.x, h.y, 'FLEDGLING SPARK!', '#ffd166', 12);
-          enemies.filter(e => !e.isBoss && Math.hypot(e.x - h.x, e.y - h.y) <= 3.5).forEach(e => { e.hp = 0; });
-          const revKilled = enemies.filter(e => e.hp <= 0);
-          if (revKilled.length) handleKilledEnemies(revKilled, 'Fledgling Spark cleared nearby foes!');
-        }
-        if (typeof showRevivePill === 'function') showRevivePill('🔥 FLEDGLING SPARK! Early-Game Revive (+1 🏮)', 'gold');
-        $('status').textContent = '🔥 FLEDGLING SPARK! Early-game revive saved you (+1 lantern, 2s immune)!';
         updateHud();
         return false;
       }
@@ -12123,7 +12105,7 @@
           <h3>🏮 Tethered Lanterns (Health)</h3>
           <ul class="guide-list">
             <li>The glowing lanterns trailing behind you are your <b>extra lives</b>. Taking a hit shatters 1 lantern and grants brief immunity.</li>
-            <li>If you have <b>0 lanterns left</b>, the next hit ends your run (unless saved by <i>Fledgling Spark</i> at LV 1–5 or the <i>Second Chance</i> Sanctuary perk).</li>
+            <li>If you have <b>0 lanterns left</b>, the next hit ends your run (unless saved by the <i>Second Chance</i> Sanctuary perk).</li>
             <li>Avoid crossing your own lantern chain — except <b>Wick-Weaver</b>, who crosses its own trail safely to snap loops!</li>
           </ul>
         </div>
