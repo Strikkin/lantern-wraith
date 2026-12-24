@@ -2335,7 +2335,7 @@
         <div class="reliquary-grid" id="lantern-themes-grid" style="max-height:none;overflow:visible;margin-bottom:4px"></div>
       </div>
     </div>
-      <div class="hub-version">v0.9.40</div>
+      <div class="hub-version">v0.9.41</div>
     </div>
   </div>
 </div>
@@ -3692,7 +3692,7 @@
   let warriorRamGuardTime=0;
   let warriorRamFrenzyTime=0;
   let oilTurret = null;
-  let flashSpoolTime = 0, cinchCooldown = 0, silkShroud = false, loomAnchors = [], silkTrail = [];
+  let flashSpoolTime = 0, cinchCooldown = 0, silkShroud = false, loomAnchors = [], silkTrail = [], razorFields = [];
   function maxSilkTrailLen() {
     const tailBase = Math.max(4, snake.length);
     return tailBase + 10 + (stats.range || 2) * 3;
@@ -3810,6 +3810,18 @@
       }
       if (currentJob === 'razor') applyBurn(e, Math.max(2, Math.ceil(heroDamage() * 0.5)), 3.5);
     });
+    if (currentJob === 'razor') {
+      razorFields.push({
+        poly: unwrapped.map(p => ({ x: p.x, y: p.y })),
+        rawPoly: poly.map(p => ({ x: p.x, y: p.y })),
+        ticksLeft: 2,
+        tickTimer: 0.9,
+        maxTickInterval: 0.9,
+        dmg: Math.max(2, Math.ceil(heroDamage() * (masteryLevel('weaver') >= 2 ? 1.15 : 0.95) * (isBlazing ? 1.35 : 1.0))),
+        color: isBlazing ? '#ffd166' : '#ff5d73'
+      });
+      if (razorFields.length > 4) razorFields.shift();
+    }
     syncBloodHydras();
     const killed = enemies.filter(e => e.hp <= 0);
     if (killed.length) handleKilledEnemies(killed, `🕸️ Loop snapped shut & eliminated ${killed.length}!`);
@@ -6118,6 +6130,7 @@
     silkShroud = false;
     loomAnchors = [];
     silkTrail = [];
+    razorFields = [];
     wardstoneTime=0; battleTonicTime=0; atkBoostTime=0; xpElixirTime=0;
     hunterContractActive=false; luckyCharmActive=false;
     hasGlassFang=false; hasHeavyScales=false; hasBloodPact=false; hasBerserkerEye=false; hasMidasCurse=false; hasPhantomCoil=false;
@@ -9547,6 +9560,41 @@
     });
 
     // Wick-Weaver Lingering Silk Trail (active lethal thread trails behind you)
+    if (razorFields.length) {
+      razorFields.forEach(rf => {
+        if (!rf.poly || rf.poly.length < 3) return;
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        rf.poly.forEach(p => {
+          if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+          if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+        });
+        const oxList = [0];
+        if (minX < 0) oxList.push(N);
+        if (maxX >= N) oxList.push(-N);
+        const oyList = [0];
+        if (minY < 0) oyList.push(N);
+        if (maxY >= N) oyList.push(-N);
+        const pulse = 0.55 + 0.45 * Math.sin(visualTime * 11);
+        ctx.save();
+        ctx.fillStyle = rf.color === '#ffd166' ? 'rgba(255, 209, 102, 0.22)' : 'rgba(255, 93, 115, 0.22)';
+        ctx.strokeStyle = rf.color;
+        ctx.lineWidth = 2.5;
+        ctx.shadowColor = rf.color;
+        ctx.shadowBlur = 10 * pulse;
+        oxList.forEach(ox => oyList.forEach(oy => {
+          ctx.beginPath();
+          rf.poly.forEach((p, idx) => {
+            const px = (p.x + ox) * CELL + CELL / 2;
+            const py = (p.y + oy) * CELL + CELL / 2;
+            if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }));
+        ctx.restore();
+      });
+    }
     if (chosen === 'weaver' && silkTrail.length > 1) {
       const baseCol = currentJob === 'razor' ? '#ff5d73' : (currentJob === 'loom' ? '#ffd166' : (currentJob === 'marionette' ? '#d0a8ff' : '#ff8fab'));
       ctx.save();
@@ -11207,6 +11255,44 @@
       if (currentJob === 'devourer') updateSkillButton();
       if (flashSpoolTime > 0) flashSpoolTime = Math.max(0, flashSpoolTime - frameDt);
       if (cinchCooldown > 0) cinchCooldown = Math.max(0, cinchCooldown - frameDt);
+      if (razorFields.length) {
+        let rfHitAny = false;
+        razorFields.forEach(rf => {
+          rf.tickTimer -= frameDt;
+          if (rf.tickTimer <= 0 && rf.ticksLeft > 0) {
+            rf.ticksLeft--;
+            rf.tickTimer += rf.maxTickInterval;
+            const inField = (e) => {
+              if (rf.rawPoly.some(p => p.x === e.x && p.y === e.y)) return true;
+              for (const ox of [-N, 0, N]) {
+                for (const oy of [-N, 0, N]) {
+                  if (pointInLoop(e.x + ox, e.y + oy, rf.poly)) return true;
+                }
+              }
+              return false;
+            };
+            enemies.forEach(e => {
+              if (e.hp <= 0 || isUntargetable(e) || e.charmedRemaining > 0) return;
+              if (inField(e)) {
+                if (e.disguised) revealMimic(e);
+                const res = applyElementalMult(e, rf.dmg, 'burn');
+                e.hp -= res.dmg;
+                e.hitFlash = 0.12;
+                rfHitAny = true;
+                applyBurn(e, Math.max(2, Math.ceil(heroDamage() * 0.45)), 3.0);
+                attackEffects.push({ toX: e.x, toY: e.y, kind: 'burnTick', ttl: 0.28, maxTtl: 0.28 });
+                addFloatingText(e.x, e.y, `SCORCH -${res.dmg}`, rf.color, 10);
+              }
+            });
+          }
+        });
+        razorFields = razorFields.filter(rf => rf.ticksLeft > 0);
+        if (rfHitAny) {
+          syncBloodHydras();
+          const rfKilled = enemies.filter(e => e.hp <= 0);
+          if (rfKilled.length) handleKilledEnemies(rfKilled, '🔥 Burning cinch field scorched foes!');
+        }
+      }
       const expiredPuppets = [];
       enemies.forEach(e => {
         if (e.charmedRemaining > 0) {
@@ -11244,12 +11330,7 @@
               e.snagRootImmune = 4.5;
               justRooted = true;
             }
-            if (currentJob === 'razor') {
-              const dmg = Math.max(1, Math.ceil(razorBase * (isBlaze ? 1.6 : 1.0)));
-              e.hp -= dmg; e.hitFlash = 0.1; wireHitAny = true;
-              applyBurn(e, Math.max(2, Math.ceil(heroDamage() * 0.4)), 3.0);
-              addFloatingText(e.x, e.y, isBlaze ? `BLAZE -${dmg}` : `RAZOR -${dmg}`, isBlaze ? '#ffd166' : '#ff5d73', 9);
-            } else if (isBlaze) {
+            if (isBlaze) {
               const dmg = Math.max(1, Math.ceil(heroDamage() * 0.5));
               e.hp -= dmg; e.hitFlash = 0.08; wireHitAny = true;
               addFloatingText(e.x, e.y, `SEAR -${dmg}`, '#ffd166', 9);
@@ -12242,7 +12323,7 @@
       ['arcane','🦴 Ossuary Caller','Every 3 kills (or 8s vs solo boss) raises a friendly Wax-Wisp Thrall (max 3; 4 at max AOE) that chases & explodes for 1.5× ATK. Surge raises a burning Cinder Thrall (2×). Skill: Grave Detonation raises 2 & detonates all.']
     ],
     weaver:[
-      ['razor','🩸 Razor-Thread','Turns your Snag trail into lethal razor-wire (1.1× ATK + Burn on contact). Skill: Crimson Spool grants 3.5s Spectral phasing (+50% SPD) and ignites every foe you pass through.'],
+      ['razor','🩸 Razor-Thread','Your Cinch loops leave a burning field that ticks burn damage twice before fading. Skill: Crimson Spool grants 3.5s Spectral phasing (+50% SPD) and ignites every foe you pass through.'],
       ['loom','🧵 Loom','Skill: Anchor Tripwire drops a glowing anchor (max 2, 14s). Two anchors stretch a laser-wire slicing foes for 1.5× ATK; press E again to snap it for 3× ATK!'],
       ['marionette','🎭 Marionette','Cinch loops charm non-bosses for 5s so they attack other foes. Skill: Puppet Strings grants 3s Spectral phasing and charms up to 3 nearby foes (2.5× ATK vs bosses).']
     ]
