@@ -2118,7 +2118,7 @@
       <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
       <div class="reliquary-grid" id="reliquary-grid"></div>
     </div>
-      <div class="hub-version">v0.9.18</div>
+      <div class="hub-version">v0.9.19</div>
     </div>
   </div>
 </div>
@@ -3361,7 +3361,31 @@
   let mageSurgeCooldown=0;
   let warriorRamGuardTime=0;
   let warriorRamFrenzyTime=0;
-  let skirmisherMomentumTime=0;
+  let oilTurret = null;
+  let devourForm = 'tallow';
+  const DEVOUR_FORMS = {
+    tallow: { label:'Tallow Cleave', desc:'Melee strike with 25% slow' },
+    siege:  { label:'Siege Bash',    desc:'1.3× ATK, pierces shields & knocks back' },
+    void:   { label:'Void Pulse',    desc:'3×3 void nova splash (0.75× ATK AOE)' },
+    cinder: { label:'Ember Lash',    desc:'1.1× ATK + ignites targets with Burn' },
+    swarm:  { label:'Moth Barrage',  desc:'+2 extra spark targets (0.8× ATK, +15% Crit)' },
+    crypt:  { label:'Crypt Snap',    desc:'Chills foes & freezes every 3rd hit' }
+  };
+  function mapEnemyToDevourForm(e) {
+    if (!e) return 'tallow';
+    const id = e.isBoss ? e.bossType : e.kind;
+    if (['rhinoBeetle','knight','obsidianGolem','snuffer'].includes(id)) return 'siege';
+    if (['voidCultist','phantomReaper','voidWyrm','glassSeraph','veilAnchor'].includes(id)) return 'void';
+    if (['dragonKing','bloodHydra','slimeKing'].includes(id)) return 'cinder';
+    if (['broodBug','bugling','mothMatriarch','goblin','gildedScarab'].includes(id)) return 'swarm';
+    if (['waxWeaver','skeleton','skeletonKing','mimicChest','eliteFrog'].includes(id)) return 'crypt';
+    return 'tallow';
+  }
+  function isEdibleByDevourer(e) {
+    if (currentJob !== 'devourer' || !e || e.hp <= 0 || isUntargetable(e)) return false;
+    if (e.isBoss && e.bossType === 'mimicChest' && e.disguised) return false;
+    return (e.hp / Math.max(1, e.maxHp) <= 0.20) || (e.maxHp > 1 && e.hp <= 1);
+  }
   let wardstoneTime=0, battleTonicTime=0, atkBoostTime=0, xpElixirTime=0;
   let hunterContractActive=false, luckyCharmActive=false;
   let hasGlassFang=false, hasHeavyScales=false, hasBloodPact=false, hasBerserkerEye=false, hasMidasCurse=false, hasPhantomCoil=false;
@@ -3378,9 +3402,10 @@
   const JOB_DISPLAY_NAMES = {
     guardian: 'Caldera',
     berserker: 'Pyroclast',
-    skirmisher: 'Flame-Runner',
+    devourer: 'Devourer',
     coatings: 'Oilburst',
     deadeye: 'Flashpoint',
+    sapper: 'Lantern-Sapper',
     fire: 'Ash-Drifter',
     ice: 'Soul-Linker',
     arcane: 'Ossuary Caller'
@@ -3391,8 +3416,9 @@
   const JOB_SKILLS = {
     guardian:   { name:'🛡 Bulwark Charge',  desc:'Deal 2× DMG, push & stun foes in range, reset Ram & 2s Guard (Key: E)' },
     berserker:  { name:'🩸 Rampage',       desc:'3× attack speed; +10% Ram damage; no Ram cooldown for 5s (Key: E)' },
-    skirmisher: { name:'💨 Shadow Dash',   desc:'Dash 3 tiles, 2× DMG, reset Ram, 1.5× Momentum (3s) & 1s i-frames (Key: E)' },
+    devourer:   { name:'👄 Devour',        desc:'Eat a foe in range below 20% HP to execute it & steal its basic attack (Key: E)' },
     deadeye:    { name:'🎯 Piercing Shot', desc:'Auto-aim nearest foe & pierce all in line: instakill / 50% boss HP (Key: E)' },
+    sapper:     { name:'🏮 Detach Censer', desc:'Drop tail lantern as an Oil Turret (12s); press E again to detonate (Key: E)' },
     fire:       { name:'🌪️ Backdraft',       desc:'Collapse all smoke clouds for 2.5× ATK (+1 tile) & 1s stun (Key: E)' },
     ice:        { name:'💀 Suffocate',        desc:'Detonate all Fume Marks for 2× ATK (+20% per marked foe) (Key: E)' },
     arcane:     { name:'🪦 Grave Detonation', desc:'Raise 2 thralls & detonate all thralls for 2.5× ATK AOE (Key: E)' }
@@ -4597,10 +4623,7 @@
     return !!(el && el.style.display === 'grid');
   }
   function currentAoeSteps() {
-    const base = classes[chosen].aoeSteps;
-    if (currentJob !== 'skirmisher') return base;
-    const reduced = [...new Set(base.map(v => Math.max(1, v - 1)))];
-    return reduced.length ? reduced : [1];
+    return classes[chosen].aoeSteps;
   }
   function statGainStep(key) {
     if (key === 'atkspd' && currentJob === 'guardian') return 0.75;
@@ -4970,19 +4993,41 @@
   }
   function updateSkillButton(force=false) {
     const c = classes[chosen];
-    const activeSkill = (currentJob && JOB_SKILLS[currentJob])
+    let activeSkill = (currentJob && JOB_SKILLS[currentJob])
       ? JOB_SKILLS[currentJob]
       : { name: c.skillName, desc: c.skillDesc };
+    let devourPreyReady = false;
+    if (currentJob === 'devourer') {
+      const df = DEVOUR_FORMS[devourForm] || DEVOUR_FORMS.tallow;
+      devourPreyReady = !!(gameStarted && !gameOver && snake.length && enemies.some(e => isEdibleByDevourer(e) && inAttackRange(e)));
+      activeSkill = {
+        name: `👄 Devour · ${df.label}`,
+        desc: 'Eat a foe in range below 20% HP to execute it & morph your normal attack (Key: E)'
+      };
+    } else if (currentJob === 'sapper' && oilTurret) {
+      activeSkill = { name: '🔥 Detonate Censer', desc: 'Detonate turret & all oil puddles (3× ATK / 4× bosses) & recall (Key: E)' };
+    }
     const btn = $('skill-btn');
     const maxCd = currentSkillMaxCooldown();
-    const bloodBlocked = hasBloodPact && snake.length <= 1;
-    const isReady = gameStarted && !gameOver && !paused && !resetConfirmOpen && !bloodBlocked && skillCooldown <= 0.01 && pendingSkillPoints === 0 && !shopOpen && !cursedShopOpen && !isJobScreenOpen();
+    const sapperNeedLantern = currentJob === 'sapper' && !oilTurret && snake.length <= (hasBloodPact ? 2 : 1);
+    const devourNeedPrey = currentJob === 'devourer' && !devourPreyReady;
+    const bloodBlocked = hasBloodPact && snake.length <= 1 && !(currentJob === 'sapper' && oilTurret);
+    const canActNow = (currentJob === 'sapper' && !!oilTurret) || (skillCooldown <= 0.01 && !sapperNeedLantern && !devourNeedPrey);
+    const isReady = gameStarted && !gameOver && !paused && !resetConfirmOpen && !bloodBlocked && canActNow && pendingSkillPoints === 0 && !shopOpen && !cursedShopOpen && !isJobScreenOpen();
     const statusText = (!gameStarted || gameOver)
       ? `${maxCd.toFixed(0)}s`
-      : (skillCooldown > 0.01 ? `${skillCooldown.toFixed(1)}s` : 'READY');
+      : (currentJob === 'sapper' && oilTurret
+        ? `DET ${Math.ceil(oilTurret.ttl)}s`
+        : (sapperNeedLantern
+          ? 'NEED 🏮'
+          : (skillCooldown > 0.01
+            ? `${skillCooldown.toFixed(1)}s`
+            : (currentJob === 'devourer' ? (devourPreyReady ? 'EAT!' : '<20% HP') : 'READY'))));
     const pct = (!gameStarted || gameOver)
       ? 0
-      : (skillCooldown > 0.01 ? Math.max(0, Math.min(100, ((maxCd - skillCooldown) / maxCd) * 100)) : 100);
+      : (currentJob === 'sapper' && oilTurret
+        ? Math.max(0, Math.min(100, (oilTurret.ttl / oilTurret.maxTtl) * 100))
+        : (skillCooldown > 0.01 ? Math.max(0, Math.min(100, ((maxCd - skillCooldown) / maxCd) * 100)) : 100));
 
     $('skill-cd-fill').style.width = `${pct.toFixed(1)}%`;
     const cacheKey = `${currentJob || ''}|${activeSkill.name}|${isReady}|${statusText}`;
@@ -5355,7 +5400,8 @@
     mageSurgeCooldown=0;
     warriorRamGuardTime=0;
     warriorRamFrenzyTime=0;
-    skirmisherMomentumTime=0;
+    oilTurret = null;
+    devourForm = 'tallow';
     wardstoneTime=0; battleTonicTime=0; atkBoostTime=0; xpElixirTime=0;
     hunterContractActive=false; luckyCharmActive=false;
     hasGlassFang=false; hasHeavyScales=false; hasBloodPact=false; hasBerserkerEye=false; hasMidasCurse=false; hasPhantomCoil=false;
@@ -5567,7 +5613,7 @@
     // Starts at 2x current damage and gains up to another 1x from ATK investment.
     let multiplier = Math.min(3.0, 2.0 + atkBonus * 0.05) * (masteryLevel('warrior') >= 3 ? 1.15 : 1);
     if(currentJob === 'berserker' && jobClock < jobBuffUntil) multiplier *= 1.10;
-    if(currentJob === 'skirmisher' && skirmisherMomentumTime > 0) multiplier *= 1.5;
+
     return { damage: Math.ceil(heroDamage() * multiplier), multiplier };
   }
 
@@ -6804,6 +6850,17 @@
     // Shatter a destructible crate if the snake head slithers into it
     const crateIdx = crates.findIndex(cr => cr.x === head.x && cr.y === head.y);
     if(crateIdx !== -1) shatterCrate(crateIdx);
+    if(oilTurret && head.x === oilTurret.x && head.y === oilTurret.y && oilTurret.ttl < oilTurret.maxTtl - 0.45) {
+      appendBodyPart();
+      oilTurret = null;
+      skillCooldown = Number((currentSkillMaxCooldown() * 0.5).toFixed(1));
+      chronoRefundedThisCast = 0;
+      sfx.relic();
+      addFloatingText(head.x, head.y, 'RE-TETHERED (-50% CD)!', '#7be6c4', 11);
+      $('status').textContent = '🏮 Re-tethered your Censer! 50% skill cooldown refunded.';
+      updateSkillButton(true);
+      updateHud();
+    }
     if(campfireTile && head.x === campfireTile.x && head.y === campfireTile.y) {
       campfireTile = null;
       openCampfire();
@@ -7253,7 +7310,7 @@
     attackEffects.push({ cx: p.x, cy: p.y, r: 1.8, color: '#7ce8ff', kind: 'eliteSpawn', ttl: 0.45, maxTtl: 0.45 });
     addFloatingText(p.x, p.y, 'VEIL ANCHOR!', '#7ce8ff', 12);
     showRevivePill('👻 SLAY THE CYAN VEIL ANCHOR TO BREAK BOSS WARD!', 'coop');
-    $('status').textContent = '👻 A Veil Anchor appeared! Destroy it to shatter your partner's Boss Ward!';
+    $('status').textContent = "👻 A Veil Anchor appeared! Destroy it to shatter your partner's Boss Ward!";
   }
   function checkBossPhaseShifts() {
     enemies.forEach(b => {
@@ -8234,15 +8291,19 @@
         const rem = Math.ceil(jobBuffUntil - jobClock);
         badges.push(`<span class="relic-pill buff-aspd ${rem <= 2 ? 'job-ending' : ''}">🩸 Rampage ${rem}s</span>`);
       }
-      if(currentJob === 'skirmisher' && skirmisherMomentumTime > 0) {
-        const rem = Math.ceil(skirmisherMomentumTime);
-        badges.push(`<span class="relic-pill ram ${rem <= 1 ? 'job-ending' : ''}">💨 Momentum ${rem}s</span>`);
+      if(currentJob === 'devourer') {
+        const df = DEVOUR_FORMS[devourForm] || DEVOUR_FORMS.tallow;
+        badges.push(`<span class="relic-pill ram">👄 ${df.label}</span>`);
       }
     }
     if(chosen === 'archer') {
       const caskReadyNow = archerVolleyCooldown <= 0.05;
       const caskTxt = caskReadyNow ? 'READY' : `${Math.ceil(archerVolleyCooldown)}s`;
       badges.push(`<span class="relic-pill volley">🍾 Cask ${caskTxt}</span>`);
+      if (oilTurret) {
+        const rem = Math.ceil(oilTurret.ttl);
+        badges.push(`<span class="relic-pill volley ${rem <= 2 ? 'job-ending' : ''}">🏮 Turret ${rem}s</span>`);
+      }
     }
     if(chosen === 'mage') {
       const surgeReadyNow = mageSurgeCooldown <= 0.05;
@@ -8649,6 +8710,34 @@
       }, p.x * CELL, p.y * CELL, 3);
     });
 
+    // Lantern-Sapper deployed Oil Turret
+    if (oilTurret) {
+      const tx = oilTurret.x * CELL, ty = oilTurret.y * CELL;
+      const tcx = tx + CELL / 2, tcy = ty + CELL / 2;
+      const tRange = effectiveAttackRange();
+      ctx.save();
+      ctx.strokeStyle = 'rgba(123, 230, 196, 0.24)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(tcx, tcy, (tRange + 0.45) * CELL, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.shadowColor = '#7be6c4';
+      ctx.shadowBlur = 14 + 4 * Math.sin(visualTime * 9);
+      const tSprite = Math.floor(visualTime * 6) % 2 === 0 ? SPRITES.snakeBody : SPRITES.snakeBodyAlt;
+      drawPixelSprite(tSprite, {
+        O:'#06080f', K:'#0b0e18', W:'#ffffff', I:'#1c4d42', S:'#7be6c4',
+        G:'#f0b85c', M:'#3d9982', H:'#8ce8cc', E:'#fff2b2'
+      }, tx, ty + Math.round(Math.sin(visualTime * 6) * 1.2), 2);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#080b14';
+      ctx.fillRect(tx + 3, ty + CELL - 5, CELL - 6, 4);
+      ctx.fillStyle = oilTurret.ttl <= 2.5 ? '#ff5d73' : '#7be6c4';
+      ctx.fillRect(tx + 4, ty + CELL - 4, Math.max(0, Math.round((CELL - 8) * (oilTurret.ttl / oilTurret.maxTtl))), 2);
+      ctx.restore();
+    }
+
     // Milestone Sanctuary Campfire
     if (campfireTile) {
       const cx = campfireTile.x * CELL, cy = campfireTile.y * CELL;
@@ -9002,6 +9091,30 @@
         ctx.fillRect(Math.round(ex + 3), Math.round(ey + 3), CELL - 6, CELL - 6);
       }
       ctx.restore();
+      if (isEdibleByDevourer(e)) {
+        const pulse = 0.65 + 0.35 * Math.sin(visualTime * 14 + e.x);
+        const inRng = snake.length && inAttackRange(e);
+        const biteBob = Math.round(Math.sin(visualTime * 10) * 2);
+        ctx.save();
+        ctx.strokeStyle = inRng ? `rgba(255, 209, 102, ${pulse.toFixed(2)})` : `rgba(255, 93, 115, ${pulse.toFixed(2)})`;
+        ctx.lineWidth = inRng ? 2.5 : 2;
+        ctx.beginPath();
+        ctx.arc(Math.round(ex + CELL / 2), Math.round(ey + CELL / 2), CELL * (0.56 + 0.06 * Math.sin(visualTime * 12)), 0, Math.PI * 2);
+        ctx.stroke();
+        const bw = 34, bh = 11;
+        const bx = Math.round(ex + CELL / 2 - bw / 2);
+        const by = Math.round(ey - 17 + biteBob);
+        ctx.fillStyle = inRng ? 'rgba(42, 16, 10, 0.92)' : 'rgba(28, 10, 18, 0.88)';
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = inRng ? '#ffd166' : '#ff5d73';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx, by, bw, bh);
+        ctx.fillStyle = inRng ? '#ffd166' : '#ffb3be';
+        ctx.font = 'bold 8px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('👄EAT', Math.round(ex + CELL / 2), by + 8.5);
+        ctx.restore();
+      }
       if(e.enraged) {
         ctx.save();
         const rageAlpha = 0.55 + 0.35 * Math.sin(visualTime * 12 + e.x);
@@ -10028,7 +10141,7 @@
       const prevSurgeSec = Math.ceil(mageSurgeCooldown);
       const prevRamGuardSec = Math.ceil(warriorRamGuardTime);
       const prevRamFrenzySec = Math.ceil(warriorRamFrenzyTime);
-      const prevMomentumSec = Math.ceil(skirmisherMomentumTime);
+      const prevTurretSec = oilTurret ? Math.ceil(oilTurret.ttl) : 0;
       const prevWaxSec = Math.ceil(waxSlowTime), prevDimSec = Math.ceil(dimmedTime);
       if (xpBoostTime > 0) xpBoostTime = Math.max(0, xpBoostTime - frameDt);
       if (spdBoostTime > 0) spdBoostTime = Math.max(0, spdBoostTime - frameDt);
@@ -10043,7 +10156,45 @@
       if (chosen === 'mage' && mageSurgeCooldown > 0) mageSurgeCooldown = Math.max(0, mageSurgeCooldown - frameDt);
       if (warriorRamGuardTime > 0) warriorRamGuardTime = Math.max(0, warriorRamGuardTime - frameDt);
       if (warriorRamFrenzyTime > 0) warriorRamFrenzyTime = Math.max(0, warriorRamFrenzyTime - frameDt);
-      if (skirmisherMomentumTime > 0) skirmisherMomentumTime = Math.max(0, skirmisherMomentumTime - frameDt);
+      if (currentJob === 'devourer') updateSkillButton();
+      if (oilTurret) {
+        oilTurret.ttl = Math.max(0, oilTurret.ttl - frameDt);
+        if (oilTurret.ttl <= 0) {
+          appendBodyPart();
+          oilTurret = null;
+          skillCooldown = currentSkillMaxCooldown();
+          chronoRefundedThisCast = 0;
+          sfx.orb();
+          if (snake.length) addFloatingText(snake[0].x, snake[0].y, 'CENSER RECALLED!', '#7be6c4', 10);
+          updateSkillButton(true);
+        } else {
+          const tRange = effectiveAttackRange();
+          const tTargets = enemies.filter(e => !isUntargetable(e) && isInAttackCircle(oilTurret.x, oilTurret.y, e.x, e.y, tRange))
+            .sort((a, b) => ((a.x - oilTurret.x) ** 2 + (a.y - oilTurret.y) ** 2) - ((b.x - oilTurret.x) ** 2 + (b.y - oilTurret.y) ** 2));
+          if (tTargets.length) {
+            oilTurret.attackCharge = (oilTurret.attackCharge || 0) + attacksPerTick() * (frameDt / 0.246);
+            if (oilTurret.attackCharge >= 1) {
+              oilTurret.attackCharge -= 1;
+              const tgt = tTargets[0];
+              if (tgt.disguised) revealMimic(tgt);
+              const pud = spawnOilPuddle(tgt.x, tgt.y, null, 2, 2.0);
+              const hitList = enemies.filter(x => !isUntargetable(x) && x.x >= pud.ox && x.x < pud.ox + 2 && x.y >= pud.oy && x.y < pud.oy + 2);
+              if (!hitList.includes(tgt) && !isUntargetable(tgt)) hitList.unshift(tgt);
+              hitList.forEach(x => {
+                if (x.disguised) revealMimic(x);
+                const hRes = rollHeroHit(x);
+                x.hp -= hRes.dmg;
+                x.hitFlash = 0.12;
+                addFloatingText(x.x, x.y, hRes.isCrit ? `TURRET CRIT -${hRes.dmg}!` : `-${hRes.dmg}`, hRes.isCrit ? '#ffd166' : '#7be6c4', 10);
+              });
+              attackEffects.push({ fromX: oilTurret.x, fromY: oilTurret.y, toX: tgt.x, toY: tgt.y, kind: 'archer', ttl: 0.24, maxTtl: 0.24 });
+              syncBloodHydras();
+              const tKilled = enemies.filter(e => e.hp <= 0);
+              if (tKilled.length) handleKilledEnemies(tKilled, '🏮 Oil Turret blasted a foe!');
+            }
+          }
+        }
+      }
       let hudDirty =
         Math.ceil(xpBoostTime) !== prevXpSec ||
         Math.ceil(spdBoostTime) !== prevSpdSec ||
@@ -10056,7 +10207,7 @@
         Math.ceil(mageSurgeCooldown) !== prevSurgeSec ||
         Math.ceil(warriorRamGuardTime) !== prevRamGuardSec ||
         Math.ceil(warriorRamFrenzyTime) !== prevRamFrenzySec ||
-        Math.ceil(skirmisherMomentumTime) !== prevMomentumSec ||
+        (oilTurret ? Math.ceil(oilTurret.ttl) : 0) !== prevTurretSec ||
         Math.ceil(waxSlowTime) !== prevWaxSec ||
         Math.ceil(dimmedTime) !== prevDimSec;
       if (level >= ((meta.torments && meta.torments.crucible) ? 6 : 11)) {
@@ -10219,6 +10370,7 @@
 
   function endGame(reason='You were defeated!', isVictory=false){
     const inCoopNow = typeof coop !== 'undefined' && coop.active && coop.connected;
+    oilTurret = null;
     if (typeof coop !== 'undefined') {
       coop.emberState = false;
       coop.forceEnd = false;
@@ -10733,12 +10885,13 @@
   const JOBS={
     warrior:[
       ['guardian','🛡 Caldera','Iron Scales: a free shield absorbs one hit and refreshes every 45s. 50% chance shop body purchase grants +2. Bulwark Charge damages, pushes & stuns nearby foes, resets Ram, and grants 2s Guard. ATK SPD upgrades grant +0.75.'],
-      ['skirmisher','💨 Flame-Runner','10% contact-damage dodge. Hits have 10% chance to fear foes. Shadow Dash resets Ram, grants Momentum (1.5× Ram DMG for 3s) & 1s i-frames. AOE maximum reduced by 1.'],
+      ['devourer','👄 Devourer','Skill (E): Devour any foe in range below 20% HP (marked 👄EAT) to execute it, reset Ram, and permanently morph your normal attack into its power (Siege Bash, 3×3 Void Pulse, Ember Lash, Moth Barrage, or Crypt Snap).'],
       ['berserker','🩸 Pyroclast','Blood Rush: +30% damage below 4 body segments. Melee hits one extra foe. Ram splashes nearby foes. Rampage grants 3× ATK SPD, +10% Ram DMG, and removes Ram CD for 5s; shorter post-hit i-frames.']
     ],
     archer:[
       ['deadeye','🎯 Flashpoint','Oils auto-target enemies as focused 1×1 splashes. Critical hits deal 2× damage and damage increases with distance. Piercing Shot auto-targets the nearest foe and pierces all in line.'],
-      ['coatings','☣ Oilburst','Imbues your 2×2 oil puddles with Bile Oil, Arc Tallow, or Pitch Oil (switch with Q or the Oil button). Enemies hit or standing in the 2×2 slick suffer status effects scaling with ATK.']
+      ['coatings','☣ Oilburst','Imbues your 2×2 oil puddles with Bile Oil, Arc Tallow, or Pitch Oil (switch with Q or the Oil button). Enemies hit or standing in the 2×2 slick suffer status effects scaling with ATK.'],
+      ['sapper','🏮 Lantern-Sapper','Detach Censer (E): Drop your tail lantern as a stationary Oil Turret (12s) that auto-lobs 2×2 flasks & syncs with Heavy Cask (3×3). Slither over it to re-tether (-50% CD), or press E again to remote-detonate!']
     ],
     mage:[
       ['fire','🌫️ Ash-Drifter','Attacks spawn drifting 2×2 smoke clouds (3s) ticking AOE DMG. Ember Surge spawns a 3×3 Choking Plume that pulls mobs inward. Skill: Backdraft collapses all clouds for 2.5× ATK & 1s stun.'],
@@ -10761,10 +10914,8 @@
   }
   function chooseJob(){
     currentJob=selectedJob; $('job-screen').style.display='none';
-    if(currentJob==='skirmisher') {
-      const steps = currentAoeSteps();
-      aoeUpgradeLevel = Math.min(aoeUpgradeLevel, steps.length - 1);
-      stats.aoe = steps[aoeUpgradeLevel];
+    if(currentJob==='devourer') {
+      devourForm = 'tallow';
     }
     if(currentJob==='guardian') {
       guardianShield = true;
@@ -10863,11 +11014,7 @@
       updateHud();
       return false;
     }
-    if(currentJob === 'skirmisher' && Math.random() < 0.10){
-      if(snake.length) addFloatingText(snake[0].x, snake[0].y, 'DODGE!', '#9be8ff', 12);
-      invulnTime = 0.3;
-      return false;
-    }
+
     const out = baseTakeHit(reason);
     if(currentJob === 'berserker' && !out) invulnTime = Math.min(invulnTime, 0.55);
     return out;
@@ -10923,10 +11070,7 @@
         }
       }
     }
-    if(currentJob==='skirmisher' && Math.random()<0.1){
-      e.fearRemaining=1;
-      addFloatingText(e.x, e.y, 'FEAR!', '#d0a8ff', 9);
-    }
+
   }
 
   function spawnOilPuddle(tx, ty, oilType, size=2, duration=2.0) {
@@ -10959,6 +11103,7 @@
     }
     let count=stats.aoe||1;
     if(currentJob==='berserker') count++;
+    if(currentJob==='devourer' && devourForm==='swarm') count += 2;
     if(currentJob==='ice') count=1;
     const hits=valid.slice(0,count);
     let playedCrit=false;
@@ -10974,6 +11119,20 @@
           caskTriggered = true;
           archerVolleyCooldown = Math.max(2.0, ARCHER_VOLLEY_CD - (masteryLevel('archer') >= 2 ? 0.5 : 0));
           triggerShake(2.4, 0.12);
+          if (currentJob === 'sapper' && oilTurret) {
+            const tRange = effectiveAttackRange();
+            const tNear = enemies.filter(x => !isUntargetable(x) && isInAttackCircle(oilTurret.x, oilTurret.y, x.x, x.y, tRange))
+              .sort((a, b) => ((a.x - oilTurret.x) ** 2 + (a.y - oilTurret.y) ** 2) - ((b.x - oilTurret.x) ** 2 + (b.y - oilTurret.y) ** 2))[0];
+            if (tNear) {
+              const tp = spawnOilPuddle(tNear.x, tNear.y, null, 3, 3.5);
+              enemies.filter(x => !isUntargetable(x) && x.x >= tp.ox && x.x < tp.ox + 3 && x.y >= tp.oy && x.y < tp.oy + 3).forEach(x => {
+                const th = rollHeroHit(x);
+                x.hp -= th.dmg; x.hitFlash = 0.14;
+                addFloatingText(x.x, x.y, `SYNC CASK -${th.dmg}!`, '#7be6c4', 11);
+              });
+              attackEffects.push({ fromX: oilTurret.x, fromY: oilTurret.y, toX: tNear.x, toY: tNear.y, kind: 'volley', ttl: 0.28, maxTtl: 0.28 });
+            }
+          }
         }
         const pSize = isDeadeye ? 1 : (isHeavyCask ? 3 : 2);
         const pDur = isHeavyCask ? 3.5 : 2.0;
@@ -11027,6 +11186,68 @@
           if((stats.aoe || 2) >= 4) {
             spawnSmokeCloud(h.x - driftDir.y * 0.35, h.y + driftDir.x * 0.35, false, driftDir);
           }
+        }
+        return;
+      }
+      if (chosen === 'warrior' && currentJob === 'devourer') {
+        if (devourForm === 'siege') {
+          let hit = rollHeroHit(e, Math.ceil(heroDamage() * 1.3));
+          if (hit.frontBlocked) {
+            const pierceDmg = Math.ceil(heroDamage() * 1.3);
+            hit = { dmg: pierceDmg, isCrit: hit.isCrit, frontBlocked: false };
+          }
+          e.hp -= hit.dmg; e.hitFlash = 0.14;
+          if (!e.isBoss && e.bossType !== 'voidWyrm') {
+            const dx = Math.sign(e.x - h.x), dy = Math.sign(e.y - h.y);
+            const nx = e.x + dx, ny = e.y + dy;
+            if (nx >= 0 && nx < N && ny >= 0 && ny < N && !snake.some(s => s.x === nx && s.y === ny) && !enemies.some(o => o !== e && o.x === nx && o.y === ny)) {
+              e.x = nx; e.y = ny;
+            }
+          }
+          if (hit.isCrit && !playedCrit) { playedCrit = true; sfx.crit(); triggerShake(2.5, 0.12); }
+          addFloatingText(e.x, e.y, hit.isCrit ? `BASH CRIT -${hit.dmg}!` : `BASH -${hit.dmg}`, hit.isCrit ? '#ffd166' : '#f5b584', hit.isCrit ? 12 : 10);
+          attackEffects.push({ fromX: h.x, fromY: h.y, toX: e.x, toY: e.y, kind: 'warrior', ttl: 0.24, maxTtl: 0.24 });
+        } else if (devourForm === 'void') {
+          const bx = Math.max(0, Math.min(N - 3, e.x - 1)), by = Math.max(0, Math.min(N - 3, e.y - 1));
+          const aoeDmg = Math.max(1, Math.ceil(heroDamage() * 0.75));
+          attackEffects.push({ x: bx, y: by, size: 3, kind: 'voidBlast', ttl: 0.28, maxTtl: 0.28 });
+          enemies.filter(x => !isUntargetable(x) && x.x >= bx && x.x <= bx + 2 && x.y >= by && x.y <= by + 2).forEach(x => {
+            if (x.disguised) revealMimic(x);
+            const hRes = rollHeroHit(x, aoeDmg);
+            x.hp -= hRes.dmg; x.hitFlash = 0.12;
+            if (hRes.isCrit && !playedCrit) { playedCrit = true; sfx.crit(); triggerShake(2.4, 0.12); }
+            addFloatingText(x.x, x.y, hRes.isCrit ? `VOID CRIT -${hRes.dmg}!` : `-${hRes.dmg}`, hRes.isCrit ? '#ffd166' : '#d0a8ff', 10);
+          });
+        } else if (devourForm === 'cinder') {
+          const hit = rollHeroHit(e, Math.ceil(heroDamage() * 1.1));
+          e.hp -= hit.dmg; e.hitFlash = 0.12;
+          applyBurn(e, Math.max(2, Math.ceil(heroDamage() * 0.35)), 3.0);
+          if (hit.isCrit && !playedCrit) { playedCrit = true; sfx.crit(); triggerShake(2.4, 0.12); }
+          addFloatingText(e.x, e.y, hit.isCrit ? `LASH CRIT -${hit.dmg}!` : `-${hit.dmg} 🔥`, hit.isCrit ? '#ffd166' : '#ff8438', 10);
+          attackEffects.push({ fromX: h.x, fromY: h.y, toX: e.x, toY: e.y, kind: 'burnApply', ttl: 0.26, maxTtl: 0.26 });
+        } else if (devourForm === 'swarm') {
+          let hit = rollHeroHit(e, Math.max(1, Math.ceil(heroDamage() * 0.8)));
+          if (!hit.isCrit && Math.random() < 0.15) {
+            hit = { ...hit, isCrit: true, dmg: Math.ceil(hit.dmg * 1.5) };
+          }
+          e.hp -= hit.dmg; e.hitFlash = 0.1;
+          if (hit.isCrit && !playedCrit) { playedCrit = true; sfx.crit(); }
+          addFloatingText(e.x, e.y, hit.isCrit ? `SPARK CRIT -${hit.dmg}!` : `-${hit.dmg}`, hit.isCrit ? '#ffd166' : '#a6e86b', 10);
+          attackEffects.push({ fromX: h.x, fromY: h.y, toX: e.x, toY: e.y, kind: 'bugShoot', ttl: 0.24, maxTtl: 0.24 });
+        } else if (devourForm === 'crypt') {
+          const hit = rollHeroHit(e);
+          e.hp -= hit.dmg; e.hitFlash = 0.12;
+          applyIceChill(e, 1);
+          if (hit.isCrit && !playedCrit) { playedCrit = true; sfx.crit(); triggerShake(2.4, 0.12); }
+          addFloatingText(e.x, e.y, hit.isCrit ? `SNAP CRIT -${hit.dmg}!` : `-${hit.dmg}`, hit.isCrit ? '#ffd166' : '#9be8ff', 10);
+          attackEffects.push({ fromX: h.x, fromY: h.y, toX: e.x, toY: e.y, kind: 'warrior', ttl: 0.24, maxTtl: 0.24 });
+        } else {
+          const hit = rollHeroHit(e);
+          e.hp -= hit.dmg; e.hitFlash = 0.12;
+          if (!e.isBoss && Math.random() < 0.25) e.slowRemaining = Math.max(e.slowRemaining || 0, 1.5);
+          if (hit.isCrit && !playedCrit) { playedCrit = true; sfx.crit(); triggerShake(2.4, 0.12); }
+          addFloatingText(e.x, e.y, hit.isCrit ? `CRIT -${hit.dmg}!` : `-${hit.dmg}`, hit.isCrit ? '#ffd166' : '#eef4ff', hit.isCrit ? 12 : 10);
+          attackEffects.push({ fromX: h.x, fromY: h.y, toX: e.x, toY: e.y, kind: 'warrior', ttl: 0.24, maxTtl: 0.24 });
         }
         return;
       }
@@ -11126,7 +11347,61 @@
   const baseSkill=useClassSkill;
   useClassSkill=function(){
     if(!currentJob || currentJob==='coatings') return baseSkill();
-    if(!gameStarted||gameOver||paused||resetConfirmOpen||pendingSkillPoints>0||shopOpen||cursedShopOpen||isJobScreenOpen()||skillCooldown>0.01||!snake.length) return;
+    if(!gameStarted||gameOver||paused||resetConfirmOpen||pendingSkillPoints>0||shopOpen||cursedShopOpen||isJobScreenOpen()||!snake.length) return;
+    if (currentJob === 'sapper') {
+      const h = snake[0];
+      if (oilTurret) {
+        const tx = oilTurret.x, ty = oilTurret.y;
+        oilTurret = null;
+        appendBodyPart();
+        skillCooldown = currentSkillMaxCooldown();
+        chronoRefundedThisCast = 0;
+        sfx.slam(); triggerShake(4.5, 0.24); triggerHitStop(0.045);
+        const detonated = oilPuddles.slice();
+        oilPuddles = [];
+        detonated.push({ x: Math.max(0, tx - 1), y: Math.max(0, ty - 1), size: 3 });
+        let totalHits = 0;
+        detonated.forEach(p => {
+          const cx = p.x + (p.size - 1) / 2, cy = p.y + (p.size - 1) / 2;
+          attackEffects.push({ cx, cy, r: p.size * 0.65 + 1.0, kind: 'infernoRing', ttl: 0.45, maxTtl: 0.45 });
+          const minX = p.x - 1, maxX = p.x + p.size, minY = p.y - 1, maxY = p.y + p.size;
+          enemies.forEach(e => {
+            if (e.hp <= 0 || isUntargetable(e)) return;
+            if (e.x >= minX && e.x <= maxX && e.y >= minY && e.y <= maxY) {
+              if (e.disguised) revealMimic(e);
+              const res = applyElementalMult(e, heroDamage() * (e.isBoss ? 4 : 3), 'burn');
+              e.hp -= res.dmg; e.hitFlash = 0.16; totalHits++;
+              addFloatingText(e.x, e.y, `DETONATE -${res.dmg}!`, '#ff8438', 12);
+            }
+          });
+        });
+        syncBloodHydras();
+        const killed = enemies.filter(e => e.hp <= 0);
+        if (killed.length) handleKilledEnemies(killed, `🔥 Censer Detonation blasted ${killed.length}!`);
+        else $('status').textContent = `🔥 Detonated Censer & ${detonated.length - 1} puddle${detonated.length === 2 ? '' : 's'} (${totalHits} hits)!`;
+        updateSkillButton(true); updateHud();
+        return;
+      }
+      if (skillCooldown > 0.01) return;
+      const minLen = hasBloodPact ? 3 : 2;
+      if (snake.length < minLen) {
+        $('status').textContent = hasBloodPact ? 'Need at least 2 tethered lanterns (Blood Pact + Detach)!' : 'Need at least 1 tethered lantern to deploy Censer!';
+        return;
+      }
+      if (hasBloodPact) {
+        snake.pop(); prevSnake.pop();
+        addFloatingText(h.x, h.y, '-1 LANTERN (PACT)', '#ff5d73', 10);
+      }
+      snake.pop(); prevSnake.pop();
+      oilTurret = { x: h.x, y: h.y, ttl: 12.0, maxTtl: 12.0, attackCharge: 0.5 };
+      sfx.skill(); triggerShake(2.2, 0.12);
+      attackEffects.push({ cx: h.x, cy: h.y, r: 1.4, kind: 'shieldBreak', ttl: 0.35, maxTtl: 0.35 });
+      addFloatingText(h.x, h.y, 'CENSER DEPLOYED!', '#7be6c4', 11);
+      $('status').textContent = '🏮 Deployed Oil Turret (12s)! Slither over to recall (-50% CD) or press E to detonate!';
+      updateSkillButton(true); updateHud();
+      return;
+    }
+    if (skillCooldown > 0.01) return;
     const h=snake[0];
     const inRange=enemies.filter(inAttackRange);
     const blockedInRange=inRange.filter(isUntargetable);
@@ -11150,18 +11425,14 @@
         }
         return;
       }
-    } else if(currentJob==='skirmisher'){
-      let cx=h.x, cy=h.y;
-      for(let s=0; s<3; s++){
-        const nx=(cx+dir.x+N)%N, ny=(cy+dir.y+N)%N;
-        if(golemPillars.some(p=>p.x===nx&&p.y===ny) || crates.some(cr=>cr.x===nx&&cr.y===ny)) break;
-        dashPath.push({x:nx, y:ny});
-        cx=nx; cy=ny;
-      }
-      if(!dashPath.length){
-        $('status').textContent='Path blocked — cannot Shadow Dash!';
+    } else if(currentJob==='devourer'){
+      const edible = near.filter(isEdibleByDevourer);
+      if (!edible.length) {
+        $('status').textContent = 'No edible foe in range — weaken a foe below 20% HP (👄EAT)!';
         return;
       }
+      edible.sort((a, b) => (b.isBoss ? 1 : 0) - (a.isBoss ? 1 : 0) || ((a.x - h.x) ** 2 + (a.y - h.y) ** 2) - ((b.x - h.x) ** 2 + (b.y - h.y) ** 2));
+      dashPath = [edible[0]];
     } else if(currentJob==='deadeye'){
       if(!targets.length){
         if(blockedInRange.length){
@@ -11255,30 +11526,23 @@
       addFloatingText(h.x, h.y, 'RAMPAGE!', '#ff5d73', 12);
       attackEffects.push({cx:h.x,cy:h.y,r:1.2,kind:'shieldBreak',ttl:0.38,maxTtl:0.38});
       $('status').textContent='RAMPAGE! 3× attack speed, +10% Ram damage; Ram cooldown removed for 5 seconds!';
-    } else if(currentJob==='skirmisher'){
-      const trail = [{x:h.x, y:h.y}, ...dashPath];
-      dashPath.forEach(step=>{
-        snake.unshift({x:step.x, y:step.y});
-        snake.pop();
-      });
-      syncPrevPositions();
-      const dmg = heroDamage()*2;
-      const hitSet = new Set();
-      targets.forEach(e=>{
-        if(dashPath.some(step=>Math.abs(e.x-step.x)+Math.abs(e.y-step.y)<=1)) hitSet.add(e);
-      });
-      hitSet.forEach(e=>{
-        if(e.disguised) revealMimic(e);
-        e.hp-=dmg; e.hitFlash=0.14;
-        addFloatingText(e.x, e.y, `-${dmg}`, '#9be8ff', 11);
-      });
-      attackEffects.push({path:trail, kind:'dashTrail', ttl:0.34, maxTtl:0.34});
-      warriorRamCooldown = 0;
-      skirmisherMomentumTime = 3;
-      invulnTime=1.0;
-      $('status').textContent=hitSet.size
-        ? `Shadow Dash! Slashed ${hitSet.size} foe${hitSet.size===1?'':'s'}!`
-        : 'Shadow Dash!';
+    } else if(currentJob==='devourer'){
+      const prey = dashPath[0];
+      if (prey) {
+        const nextForm = mapEnemyToDevourForm(prey);
+        devourForm = nextForm;
+        prey.hp = 0;
+        prey.hitFlash = 0.2;
+        warriorRamCooldown = 0;
+        invulnTime = Math.max(invulnTime, 0.5);
+        sfx.slam(); triggerShake(4.2, 0.22); triggerHitStop(0.05);
+        attackEffects.push({ fromX: h.x, fromY: h.y, toX: prey.x, toY: prey.y, kind: 'warrior', ttl: 0.3, maxTtl: 0.3 });
+        attackEffects.push({ cx: prey.x, cy: prey.y, r: 1.5, kind: 'ramImpact', ttl: 0.38, maxTtl: 0.38 });
+        const df = DEVOUR_FORMS[nextForm] || DEVOUR_FORMS.tallow;
+        addFloatingText(prey.x, prey.y, 'DEVOURED!', '#ffd166', 13);
+        addFloatingText(h.x, h.y - 0.5, `FORM: ${df.label.toUpperCase()}!`, '#9be8ff', 11);
+        $('status').textContent = `👄 Devoured! Normal attack morphed into ${df.label} (${df.desc})!`;
+      }
     } else if(currentJob==='deadeye'){
       const edgeX = deadeyeAimEnd ? deadeyeAimEnd.x : (dir.x > 0 ? N - 1 : (dir.x < 0 ? 0 : h.x));
       const edgeY = deadeyeAimEnd ? deadeyeAimEnd.y : (dir.y > 0 ? N - 1 : (dir.y < 0 ? 0 : h.y));
