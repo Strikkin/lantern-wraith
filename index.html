@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Lantern Wraith">
+<meta name="apple-mobile-web-app-title" content="Cindercoil">
 <meta name="theme-color" content="#06080f">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<title>Lantern Wraith — Dark Necropolis RPG</title>
+<title>Cindercoil — Dark Necropolis RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -1999,7 +1999,7 @@
         <div class="relic-badges" id="relic-badges"><span style="color:var(--muted)">No relics yet</span></div>
       </div>
       <div class="board-wrap" id="board-wrap">
-        <canvas id="board" width="600" height="600" aria-label="Lantern Wraith necropolis board"></canvas>
+        <canvas id="board" width="600" height="600" aria-label="Cindercoil necropolis board"></canvas>
         <div class="revive-pill-toast" id="revive-pill-toast" role="status" aria-live="polite"></div>
         <div class="spectate-bar" id="spectate-bar" aria-label="Spectating partner">
           <span id="spectate-label">👁️ SPECTATING PARTNER</span>
@@ -2185,7 +2185,7 @@
       <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
       <div class="reliquary-grid" id="reliquary-grid"></div>
     </div>
-      <div class="hub-version">v0.9.22</div>
+      <div class="hub-version">v0.9.23</div>
     </div>
   </div>
 </div>
@@ -12314,7 +12314,7 @@
       return;
     }
     const url = COOP_BROKERS[brokerIdx] || COOP_BROKERS[0];
-    coop.topic = 'lantern-wraith/v1/room/' + roomCode;
+    coop.topic = 'cindercoil/v1/room/' + roomCode;
     let settled = false;
     const client = mqtt.connect(url, {
       clientId: coop.myId + '_' + Math.floor(Math.random() * 9999),
