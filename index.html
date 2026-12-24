@@ -2335,7 +2335,7 @@
         <div class="reliquary-grid" id="lantern-themes-grid" style="max-height:none;overflow:visible;margin-bottom:4px"></div>
       </div>
     </div>
-      <div class="hub-version">v0.9.34</div>
+      <div class="hub-version">v0.9.35</div>
     </div>
   </div>
 </div>
@@ -3738,7 +3738,7 @@
     };
     const trapped = enemies.filter(e => !isUntargetable(e) && e.hp > 0 && isEnemyInUnwrapped(e));
     attackEffects.push({
-      poly: poly.map(p => ({ x: p.x, y: p.y })),
+      poly: unwrapped.map(p => ({ x: p.x, y: p.y })),
       color: isBlazing ? '#ffd166' : (currentJob === 'razor' ? '#ff5d73' : (currentJob === 'marionette' ? '#d0a8ff' : '#ff8fab')),
       kind: 'silkLoop', ttl: 0.42, maxTtl: 0.42
     });
@@ -10232,19 +10232,34 @@
       ctx.save();
       ctx.globalAlpha = fade;
       if(fx.kind === 'silkLoop' && fx.poly && fx.poly.length >= 3) {
-        ctx.globalAlpha = fade * 0.36;
-        ctx.fillStyle = fx.color || '#ff8fab';
-        ctx.beginPath();
-        fx.poly.forEach((p, pi) => {
-          const px = p.x * CELL + CELL / 2, py = p.y * CELL + CELL / 2;
-          if (pi === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        fx.poly.forEach(p => {
+          if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+          if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
         });
-        ctx.closePath();
-        ctx.fill();
-        ctx.globalAlpha = fade;
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3;
-        ctx.stroke();
+        const oxList = [0];
+        if (minX < 0) oxList.push(N);
+        if (maxX >= N) oxList.push(-N);
+        const oyList = [0];
+        if (minY < 0) oyList.push(N);
+        if (maxY >= N) oyList.push(-N);
+        oxList.forEach(ox => {
+          oyList.forEach(oy => {
+            ctx.beginPath();
+            fx.poly.forEach((p, pi) => {
+              const px = (p.x + ox) * CELL + CELL / 2, py = (p.y + oy) * CELL + CELL / 2;
+              if (pi === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            });
+            ctx.closePath();
+            ctx.globalAlpha = fade * 0.36;
+            ctx.fillStyle = fx.color || '#ff8fab';
+            ctx.fill();
+            ctx.globalAlpha = fade;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          });
+        });
       } else if(fx.kind === 'spinRing') {
         const cx = fx.cx * CELL + CELL / 2, cy = fx.cy * CELL + CELL / 2;
         const rad = (0.45 + (fx.r + 0.1) * Math.min(1, progress * 1.4)) * CELL;
