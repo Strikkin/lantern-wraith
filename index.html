@@ -2335,7 +2335,7 @@
         <div class="reliquary-grid" id="lantern-themes-grid" style="max-height:none;overflow:visible;margin-bottom:4px"></div>
       </div>
     </div>
-      <div class="hub-version">v0.9.29</div>
+      <div class="hub-version">v0.9.30</div>
     </div>
   </div>
 </div>
@@ -2848,7 +2848,7 @@
     },
     weaver: {
       name:'Wick-Weaver', icon:'🕸️',
-      desc:'Pure trail & lasso wraith — no standard auto-attack! Leaves a lingering Silk Trail (length scales with RANGE, slice speed with ATK SPD). Cross your own trail safely to snap loops shut for 3× ATK (+AOE bursts) & stun! Skill: Flash-Spool phases through foes (+45% SPD) with a 2× blazing trail.',
+      desc:'Lasso & snag wraith — no standard auto-attack! Your trailing Silk Wake snags & slows foes (priming them) without killing them. Close a loop to Cinch for 3× ATK (+50% vs Snagged, +25% per extra foe, executes <35% HP) & 0.5s i-frames! Skill: Flash-Spool phases through foes (+45% SPD) with a blazing trail.',
       color:'#ff8fab', scaleDark:'#591d38', scaleMid:'#b8456e', scaleHi:'#ffb3c6', eye:'#e6fbff',
       baseDamage:2,
       maxRange:4,
@@ -3735,16 +3735,29 @@
       updateSkillButton();
     }
     const aoeBonus = 1 + Math.max(0, (stats.aoe || 1) - 1) * 0.30;
-    const cinchMult = (masteryLevel('weaver') >= 3 ? 3.5 : 3.0) * aoeBonus * (isBlazing ? 1.35 : 1.0);
-    const dmg = Math.ceil(heroDamage() * cinchMult);
+    const packBonus = 1 + Math.min(1.5, Math.max(0, trapped.length - 1) * 0.25);
+    const cinchMult = (masteryLevel('weaver') >= 3 ? 3.5 : 3.0) * aoeBonus * packBonus * (isBlazing ? 1.35 : 1.0);
+    const baseDmg = Math.ceil(heroDamage() * cinchMult);
     sfx.slam(); triggerShake(4.2, 0.22); triggerHitStop(0.045);
     trapped.forEach(e => {
       if (e.disguised) revealMimic(e);
-      e.hp -= dmg; e.hitFlash = 0.18;
+      const wasSnagged = (e.snaggedRemaining || 0) > 0;
+      e.snaggedRemaining = 0;
+      const dmg = wasSnagged ? Math.ceil(baseDmg * 1.5) : baseDmg;
+      const execSnagged = wasSnagged && !e.isBoss && (e.hp - dmg) > 0 && ((e.hp - dmg) / Math.max(1, e.maxHp) <= 0.35);
+      e.hp = execSnagged ? 0 : (e.hp - dmg);
+      e.hitFlash = 0.18;
+      // Yank non-boss foes 1 tile toward the center of the loop
+      if (!e.isBoss && e.hp > 0) {
+        const nx = e.x + Math.sign(cx - e.x), ny = e.y + Math.sign(cy - e.y);
+        if (nx >= 0 && nx < N && ny >= 0 && ny < N && !snake.some(s => s.x === nx && s.y === ny) && !enemies.some(o => o !== e && o.x === nx && o.y === ny)) {
+          e.x = nx; e.y = ny;
+        }
+      }
       if (currentJob === 'marionette') {
         if (!e.isBoss) {
           e.charmedRemaining = 5.0;
-          addFloatingText(e.x, e.y, `CHARMED -${dmg}!`, '#d0a8ff', 12);
+          addFloatingText(e.x, e.y, execSnagged ? 'SNAG EXEC!' : `CHARMED -${dmg}!`, '#d0a8ff', 12);
         } else {
           if (e.bossType !== 'voidWyrm') {
             const nx = e.x + Math.sign(cx - e.x), ny = e.y + Math.sign(cy - e.y);
@@ -3756,7 +3769,9 @@
       } else {
         if (!e.isBoss) e.freezeRemaining = Math.max(e.freezeRemaining || 0, 1.5);
         else if (!(e.controlImmune > 0)) { e.slowRemaining = Math.max(e.slowRemaining || 0, 2.0); e.controlImmune = 4; }
-        addFloatingText(e.x, e.y, isBlazing ? `BLAZE CINCH -${dmg}!` : `CINCH -${dmg}!`, isBlazing ? '#ffd166' : '#ff8fab', 12);
+        const txt = execSnagged ? 'SNAG EXEC!' : (wasSnagged ? `SNAG CINCH -${dmg}!` : (isBlazing ? `BLAZE CINCH -${dmg}!` : `CINCH -${dmg}!`));
+        const col = execSnagged ? '#ffd166' : (wasSnagged ? '#ff8fab' : (isBlazing ? '#ffd166' : '#ffb3c6'));
+        addFloatingText(e.x, e.y, txt, col, 12);
       }
       if (currentJob === 'razor') applyBurn(e, Math.max(2, Math.ceil(heroDamage() * 0.5)), 3.5);
     });
@@ -5675,7 +5690,7 @@
         : (key === 'mage'
           ? `<div class="cd-feature passive mage"><strong>Passive · Mana Surge:</strong> Every ${MAGE_SURGE_CD.toFixed(0)}s, your next attack fires an overcharged orb for 2× DMG (with 1-tile splash) and shaves ${MAGE_SURGE_CDR.toFixed(0)}s off your Skill CD. Upgrades inside every Fumer job.</div>`
           : (key === 'weaver'
-            ? `<div class="cd-feature passive"><strong>Passive · Taut Wire & Cinch:</strong> Starts with +1 lantern. Your lantern chain slices foes on contact; looping your body around enemies snaps the wire shut for 3× ATK & freezes them!</div>`
+            ? `<div class="cd-feature passive"><strong>Passive · Silk Snag & Cinch:</strong> Starts with +1 lantern & high SPD (9). Your trailing silk wake snags & slows foes to set up loops; closing a loop snaps shut for 3× ATK (+50% vs Snagged, +25% per foe), freezes, grants 0.5s i-frames & shaves 2.5s off Skill CD!</div>`
             : '')));
     box.style.borderColor = c.color + '88';
     box.innerHTML = `
@@ -9921,6 +9936,16 @@
         ctx.fillRect(Math.round(ex + 5), Math.round(ey + 8 - flicker), 2, 3);
         ctx.fillRect(Math.round(ex + CELL - 7), Math.round(ey + 10 + flicker), 2, 3);
       }
+      if((e.snaggedRemaining || 0) > 0) {
+        ctx.save();
+        ctx.strokeStyle = '#ff8fab';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 2]);
+        ctx.beginPath();
+        ctx.arc(Math.round(ex + CELL / 2), Math.round(ey + CELL / 2), CELL * 0.46, -visualTime * 3.5, -visualTime * 3.5 + Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
       if((e.fumeMarkRemaining || 0) > 0) {
         ctx.save();
         ctx.strokeStyle = '#d0a8ff';
@@ -11058,10 +11083,13 @@
       if (currentJob === 'devourer') updateSkillButton();
       if (flashSpoolTime > 0) flashSpoolTime = Math.max(0, flashSpoolTime - frameDt);
       if (cinchCooldown > 0) cinchCooldown = Math.max(0, cinchCooldown - frameDt);
-      enemies.forEach(e => { if (e.charmedRemaining > 0) e.charmedRemaining = Math.max(0, e.charmedRemaining - frameDt); });
+      enemies.forEach(e => {
+        if (e.charmedRemaining > 0) e.charmedRemaining = Math.max(0, e.charmedRemaining - frameDt);
+        if (e.snaggedRemaining > 0) e.snaggedRemaining = Math.max(0, e.snaggedRemaining - frameDt);
+      });
       if (chosen === 'weaver' && silkTrail.length > 1) {
         const sliceCd = Math.max(0.16, 0.52 - (stats.atkspd || 6) * 0.018);
-        const wireBase = heroDamage() * (currentJob === 'razor' ? 1.25 : 1.0) * (masteryLevel('weaver') >= 2 ? 1.2 : 1.0);
+        const razorBase = heroDamage() * 1.1 * (masteryLevel('weaver') >= 2 ? 1.2 : 1.0);
         let wireHitAny = false;
         enemies.forEach(e => {
           if (e.hp <= 0 || isUntargetable(e)) return;
@@ -11072,13 +11100,27 @@
             e.wireHitCd = sliceCd;
             if (e.disguised) revealMimic(e);
             const isBlaze = !!hitNode.blazing;
-            const dmg = Math.max(1, Math.ceil(wireBase * (isBlaze ? 2.0 : 1.0)));
-            e.hp -= dmg; e.hitFlash = 0.1; wireHitAny = true;
-            if (!e.isBoss) e.slowRemaining = Math.max(e.slowRemaining || 0, currentJob === 'razor' ? 1.5 : 1.0);
-            if (currentJob === 'razor') {
-              applyBurn(e, Math.max(2, Math.ceil(heroDamage() * 0.4)), 3.0);
+            const wasSnagged = (e.snaggedRemaining || 0) > 0;
+            e.snaggedRemaining = 4.0;
+            if (!e.isBoss) {
+              e.slowRemaining = Math.max(e.slowRemaining || 0, 2.0);
+            } else if (!(e.controlImmune > 0)) {
+              e.slowRemaining = Math.max(e.slowRemaining || 0, 1.2);
+              e.controlImmune = 5;
             }
-            addFloatingText(e.x, e.y, isBlaze ? `BLAZE -${dmg}` : `SILK -${dmg}`, isBlaze ? '#ffd166' : (currentJob === 'razor' ? '#ff5d73' : '#ffb3c6'), 9);
+            if (currentJob === 'razor') {
+              const dmg = Math.max(1, Math.ceil(razorBase * (isBlaze ? 1.6 : 1.0)));
+              e.hp -= dmg; e.hitFlash = 0.1; wireHitAny = true;
+              applyBurn(e, Math.max(2, Math.ceil(heroDamage() * 0.4)), 3.0);
+              addFloatingText(e.x, e.y, isBlaze ? `BLAZE -${dmg}` : `RAZOR -${dmg}`, isBlaze ? '#ffd166' : '#ff5d73', 9);
+            } else if (isBlaze) {
+              const dmg = Math.max(1, Math.ceil(heroDamage() * 0.5));
+              e.hp -= dmg; e.hitFlash = 0.08; wireHitAny = true;
+              addFloatingText(e.x, e.y, `SEAR -${dmg}`, '#ffd166', 9);
+            } else if (!wasSnagged) {
+              e.hitFlash = 0.06;
+              addFloatingText(e.x, e.y, 'SNAGGED!', '#ffb3c6', 9);
+            }
           }
         });
         if (wireHitAny) {
@@ -12064,7 +12106,7 @@
       ['arcane','🦴 Ossuary Caller','Every 3 kills (or 8s vs solo boss) raises a friendly Wax-Wisp Thrall (max 3; 4 at max AOE) that chases & explodes for 1.5× ATK. Surge raises a burning Cinder Thrall (2×). Skill: Grave Detonation raises 2 & detonates all.']
     ],
     weaver:[
-      ['razor','🩸 Razor-Thread','Your taut wire deals 1.1× ATK and applies Burn. Skill: Crimson Spool grants 3.5s Spectral phasing (+45% SPD) and ignites every foe you pass through.'],
+      ['razor','🩸 Razor-Thread','Turns your Snag trail into lethal razor-wire (1.1× ATK + Burn on contact). Skill: Crimson Spool grants 3.5s Spectral phasing (+50% SPD) and ignites every foe you pass through.'],
       ['loom','🧵 Loom','Skill: Anchor Tripwire drops a glowing anchor (max 2, 14s). Two anchors stretch a laser-wire slicing foes for 1.5× ATK; press E again to snap it for 3× ATK!'],
       ['marionette','🎭 Marionette','Cinch loops charm non-bosses for 5s so they attack other foes. Skill: Puppet Strings grants 3s Spectral phasing and charms up to 3 nearby foes (2.5× ATK vs bosses).']
     ]
