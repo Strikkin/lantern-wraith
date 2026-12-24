@@ -881,6 +881,113 @@
     color:var(--bone);
     text-shadow:0 2px 0 #000, 0 0 14px #9be8ff26;
   }
+  .guide-header-btn {
+    position:absolute;
+    top:50%;
+    left:2px;
+    transform:translateY(-58%);
+    padding:3px 8px;
+    border:1px solid #3c4d6e;
+    border-radius:999px;
+    background:#0c1322;
+    color:var(--soul);
+    font-family:'Silkscreen', ui-monospace, monospace;
+    font-size:8.5px;
+    letter-spacing:0.4px;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .guide-header-btn:hover { border-color:var(--soul); background:#142038; color:#fff; }
+  .guide-modal {
+    width:min(100%, 560px);
+    border-color:var(--soul) !important;
+    box-shadow:inset 0 0 0 3px #080c15, 0 0 34px #9be8ff33 !important;
+    text-align:left;
+  }
+  .guide-tabs {
+    display:grid;
+    grid-template-columns:repeat(5, minmax(0, 1fr));
+    gap:4px;
+    margin:8px 0 10px;
+  }
+  .guide-tab {
+    font-family:'Silkscreen', ui-monospace, monospace;
+    font-size:8px;
+    padding:6px 3px;
+    border:1.5px solid #2b3954;
+    border-radius:5px;
+    background:#080c15;
+    color:var(--muted);
+    text-align:center;
+  }
+  .guide-tab.active {
+    border-color:var(--soul);
+    background:linear-gradient(180deg,#1b2a47,#111b30);
+    color:var(--soul);
+    box-shadow:0 0 8px #9be8ff26;
+  }
+  .guide-body {
+    max-height:54vh;
+    overflow-y:auto;
+    padding:10px 11px;
+    background:#090d17;
+    border:1px solid #2b3a56;
+    border-radius:6px;
+    margin-bottom:10px;
+    font-size:11px;
+    line-height:1.45;
+    color:var(--bone);
+  }
+  .guide-section { margin-bottom:10px; }
+  .guide-section:last-child { margin-bottom:0; }
+  .guide-section h3 {
+    font-family:'Silkscreen', ui-monospace, monospace;
+    font-size:10px;
+    color:var(--gold);
+    margin:0 0 5px;
+    padding-bottom:3px;
+    border-bottom:1px solid #222e46;
+    letter-spacing:0.5px;
+  }
+  .guide-list { margin:0; padding-left:16px; }
+  .guide-list li { margin-bottom:4px; }
+  .guide-list li b { color:#fff; }
+  .guide-aspect-card {
+    background:#0e1526;
+    border:1px solid #2c3d5e;
+    border-left:3px solid var(--soul);
+    border-radius:4px;
+    padding:7px 9px;
+    margin-bottom:7px;
+  }
+  .guide-aspect-card.warrior { border-left-color:#f0a56c; }
+  .guide-aspect-card.archer { border-left-color:#7be6c4; }
+  .guide-aspect-card.mage { border-left-color:#b59cff; }
+  .guide-aspect-card.weaver { border-left-color:#ff8fab; }
+  .guide-aspect-card b {
+    font-family:'Silkscreen', ui-monospace, monospace;
+    font-size:10px;
+    color:#fff;
+    display:block;
+    margin-bottom:2px;
+  }
+  .guide-aspect-card small { display:block; color:var(--muted); font-size:10px; margin-top:3px; }
+  .guide-nav {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .guide-page-ind {
+    font-family:'Silkscreen', ui-monospace, monospace;
+    font-size:9px;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+  @media(max-width:480px) {
+    .guide-tabs { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+    .guide-tab { font-size:7.5px; padding:5px 2px; }
+  }
   .settings-gear-btn {
     position:absolute;
     top:50%;
@@ -2090,6 +2197,7 @@
   <div class="sanctuary-shell">
     <div class="panel modal sanctuary-modal">
       <div class="class-title-block">
+        <button type="button" class="guide-header-btn" id="hub-guide-btn" aria-label="Open tutorial guide">📖 Guide</button>
         <h2>The Sanctuary</h2>
         <button type="button" class="settings-gear-btn" id="hub-settings-btn" aria-label="Open settings" title="Settings & Updates"><svg class="pixel-gear-svg" viewBox="0 0 16 16" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M7 1h2v2H7zM7 13h2v2H7zM1 7h2v2H1zM13 7h2v2h-2zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2zM5 4h6v2H5zM5 10h6v2H5zM4 5h2v6H4zM10 5h2v6h-2z"/></svg></button>
       </div>
@@ -2185,7 +2293,7 @@
       <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
       <div class="reliquary-grid" id="reliquary-grid"></div>
     </div>
-      <div class="hub-version">v0.9.23</div>
+      <div class="hub-version">v0.9.24</div>
     </div>
   </div>
 </div>
@@ -2273,6 +2381,29 @@
   </div>
 </div>
 
+<div class="overlay" id="guide-screen" style="display:none;z-index:9">
+  <div class="panel modal guide-modal">
+    <div style="text-align:center">
+      <div class="tag" style="color:var(--soul)">❖ Cindercoil Codex · Tutorial ❖</div>
+      <h2 style="margin:2px 0 4px">How to Play</h2>
+    </div>
+    <div class="guide-tabs" id="guide-tabs" role="tablist">
+      <button type="button" class="guide-tab active" data-guide-page="0">1. Basics</button>
+      <button type="button" class="guide-tab" data-guide-page="1">2. Aspects</button>
+      <button type="button" class="guide-tab" data-guide-page="2">3. Combat</button>
+      <button type="button" class="guide-tab" data-guide-page="3">4. Menus</button>
+      <button type="button" class="guide-tab" data-guide-page="4">5. Co-Op</button>
+    </div>
+    <div class="guide-body" id="guide-body"></div>
+    <div class="guide-nav">
+      <button type="button" class="btn secondary pill" id="guide-prev-btn" style="flex:0 0 auto;min-width:86px">◀ Prev</button>
+      <span class="guide-page-ind" id="guide-page-ind">1 / 5</span>
+      <button type="button" class="btn pill" id="guide-next-btn" style="flex:0 0 auto;min-width:86px">Next ▶</button>
+    </div>
+    <button type="button" class="btn secondary pill full" id="guide-close-btn" style="margin-top:8px">Close Guide</button>
+  </div>
+</div>
+
 <div class="overlay" id="settings-screen" style="display:none;z-index:7">
   <div class="panel modal settings-modal">
     <div class="tag" style="color:var(--soul)">❖ Vigil Settings ❖</div>
@@ -2280,6 +2411,7 @@
     <p style="margin-bottom:8px">Check for the latest version or manage your saved progress.</p>
     <div class="settings-feedback" id="settings-feedback"></div>
     <div class="settings-list">
+      <button type="button" class="btn pill full" id="settings-guide-btn">📖 How to Play (Tutorial)</button>
       <button type="button" class="btn pill full" id="settings-update-btn">🔄 Check for Updates</button>
       <button type="button" class="btn secondary pill full" id="settings-abandon-btn" style="display:none">🕯️ Abandon Run & Return to Sanctuary</button>
       <button type="button" class="btn pill danger-pill full" id="settings-reset-btn">⚠️ Full Reset (Wipe All Data)</button>
@@ -11358,6 +11490,196 @@
     });
   }
   renderDailySeedCard();
+  // --- In-Depth Tutorial / Codex Guide ---
+  const GUIDE_SEEN_KEY = 'cindercoilGuideSeenV1';
+  const GUIDE_PAGES = [
+    {
+      title: 'Movement & Core Loop',
+      html: `
+        <div class="guide-section">
+          <h3>🕹️ Movement & Controls</h3>
+          <ul class="guide-list">
+            <li><b>Move:</b> Use <b>WASD / Arrow Keys</b> on desktop, or <b>Swipe anywhere</b> on the board on mobile. Your wraith wraps around the edges of the 20×20 arena.</li>
+            <li><b>Aspect Skill (E):</b> Tap the purple/cyan Skill pill or press <b>E</b> to trigger your class ability.</li>
+            <li><b>Crown Market (B):</b> Tap <b>Shop</b> or press <b>B</b> anytime to pause and buy upgrades.</li>
+            <li><b>Oil Coating (Q):</b> For <i>Oilburst</i> (Oilmancer subclass), press <b>Q</b> or tap the Oil button to cycle Bile, Arc, and Pitch oils.</li>
+            <li><b>Pause (Space):</b> Pauses the vigil and lets you flip between <b>Paused</b>, <b>Battle Stats</b>, and the <b>Bestiary</b>.</li>
+          </ul>
+        </div>
+        <div class="guide-section">
+          <h3>🏮 Tethered Lanterns (Health)</h3>
+          <ul class="guide-list">
+            <li>The glowing lanterns trailing behind you are your <b>extra lives</b>. Taking a hit shatters 1 lantern and grants brief immunity.</li>
+            <li>If you have <b>0 lanterns left</b>, the next hit ends your run (unless saved by <i>Fledgling Spark</i> at LV 1–5 or the <i>Second Chance</i> Sanctuary perk).</li>
+            <li>Avoid crossing your own lantern chain — except <b>Wick-Weaver</b>, who crosses its own trail safely to snap loops!</li>
+          </ul>
+        </div>
+        <div class="guide-section">
+          <h3>✨ Progression, Biomes & Bosses</h3>
+          <ul class="guide-list">
+            <li>Gather cyan <b>Soul-Motes</b> and slay foes for XP. Every level up pauses the board to upgrade a stat. At <b>Level 6</b>, choose an advanced <b>Subclass</b>!</li>
+            <li><b>Enrage:</b> Regular foes that linger too long become <b>🔥 Enraged</b> (1.5× HP, faster, +1 Crown).</li>
+            <li><b>Biomes & Campfires:</b> Every 10 levels (Foe LV), you enter a new Biome with unique hazards and a <b>Sanctuary Campfire</b> boon.</li>
+            <li><b>Bosses & Victory:</b> Wardens begin arriving at <b>LV 6</b>. Defeat the <b>LV 50 Sovereign</b> to extract or descend into <b>Endless Mode</b>.</li>
+          </ul>
+        </div>`
+    },
+    {
+      title: 'The 4 Aspects (Classes)',
+      html: `
+        <div class="guide-aspect-card warrior">
+          <b>🕯️ Pyrebound (Close-Range Bruiser)</b>
+          Starts with <b>+1 Lantern</b>. Auto-attacks nearby foes (max range 3).
+          <br><b>Passive · Vanguard Ram:</b> Slamming head-first into any foe deals 2×–3× ATK, knocks them back, stuns/slows, and grants i-frames (4s CD).
+          <br><b>Skill · Ward Flame (E):</b> Removes Ram cooldown and grants 5s immunity.
+          <small>LV 6 Subclasses: Caldera (shield & shockwave) · Pyroclast (berserk rampage) · Devourer (eat foes &lt;20% HP to steal their attack)</small>
+        </div>
+        <div class="guide-aspect-card archer">
+          <b>🛢️ Oilmancer (Long-Range Puddle Specialist)</b>
+          Throws 2×2 oil flasks (max range 8) that linger and fade over 2.0s.
+          <br><b>Passive · Heavy Cask:</b> Every 5s, lobs a pressurized 3×3 cask lasting 3.5s.
+          <br><b>Skill · Flashfire (E):</b> Detonates all active oil puddles for 3× ATK (4× vs bosses) in a +1 tile blast.
+          <small>LV 6 Subclasses: Oilburst (3 switchable oils) · Flashpoint (crit sniper & piercing shot) · Lantern-Sapper (deployable oil turret)</small>
+        </div>
+        <div class="guide-aspect-card mage">
+          <b>🏮 Fumer (Multi-Target Ember Wraith)</b>
+          Strikes multiple foes at once (up to 5 AOE targets, max range 5).
+          <br><b>Passive · Ember Surge:</b> Every 6s, fires a 2× overcharged orb with splash and shaves 1s off Skill CD.
+          <br><b>Skill · Wildfire (E):</b> Ignites all foes in range for heavy burn damage over 8s.
+          <small>LV 6 Subclasses: Ash-Drifter (drifting smoke clouds & Backdraft) · Soul-Linker (Fume Marks & Suffocate) · Ossuary Caller (raise & detonate thralls)</small>
+        </div>
+        <div class="guide-aspect-card weaver">
+          <b>🕸️ Wick-Weaver (Pure Trail & Lasso Wraith)</b>
+          Starts with <b>+1 Lantern</b> and has <b>no standard auto-attack</b>. Leaves a lingering <b>Silk Trail</b> (length scales with RANGE, slice speed with ATK SPD).
+          <br><b>Passive · Safe Crossing & Cinch:</b> Always cross your own trail safely — closing a loop snaps it shut for <b>3× ATK</b> (+AOE bonus) & stuns trapped foes!
+          <br><b>Skill · Flash-Spool (E):</b> 3s phasing through enemies (+45% SPD) while dropping a 2× damage blazing trail.
+          <small>LV 6 Subclasses: Razor-Thread (burn & slow trail) · Loom (tripwire anchors that snap triangles) · Marionette (charm mobs & yank bosses)</small>
+        </div>`
+    },
+    {
+      title: 'Combat, Shops & Relics',
+      html: `
+        <div class="guide-section">
+          <h3>◆ Crown Market (Shop · Key B)</h3>
+          <ul class="guide-list">
+            <li>Foes drop <b>Crowns</b>. Spend them on <b>Tethered Lanterns</b> (+1 life), <b>Tomes of Vigils</b> (+1 Skill Point, once per level), <b>Tallow Mend</b> (heal lost lanterns), <b>Wardstones</b> (60s hit shield), <b>Ashen Censer</b> (fear nearby foes), and temporary <b>Elixirs</b>.</li>
+            <li>A glowing gold dot on the Shop button means you can afford a Lantern or Tome.</li>
+          </ul>
+        </div>
+        <div class="guide-section">
+          <h3>🩸 Blood Altar (Tallow Broker)</h3>
+          <ul class="guide-list">
+            <li>Occasionally appears after leveling up with high-risk, high-reward <b>Cursed Items</b> (like <i>Glass Wick</i> +50% DMG / max 2 lanterns, or <i>Blood Pact</i> half CD / costs 1 lantern).</li>
+            <li>Leaving the altar without buying anything awards <b>+10 Crowns</b>.</li>
+          </ul>
+        </div>
+        <div class="guide-section">
+          <h3>✦ Boss Relics & Affinities</h3>
+          <ul class="guide-list">
+            <li>Bosses can drop permanent-for-the-run <b>Relics</b>: <b>Lodestone Bell</b> (magnet pull), <b>Hourglass Shard</b> (kills shave CD), <b>Blood Chalice</b> (kills regrow lanterns), <b>Iron Briars</b> (thorns), and <b>Sanctuary Seal</b> (hit shield).</li>
+            <li>Watch the <b>Boss Bars</b> below the board for <b>▲ Weak (1.25×)</b> / <b>▼ Resist (0.6×)</b> elemental tags and <b>Phase 2</b> shifts at 50% HP.</li>
+            <li>Smash <b>Soot Urns</b> for quick Crowns, Speed boosts, or 2× XP bursts, and hunt rare <b>Gilded Scarabs</b> before they burrow!</li>
+          </ul>
+        </div>`
+    },
+    {
+      title: 'Sanctuary & Menus',
+      html: `
+        <div class="guide-section">
+          <h3>🏛️ The Sanctuary Hub (4 Tabs)</h3>
+          <ul class="guide-list">
+            <li><b>🕯️ Nave:</b> Choose your Aspect, inspect full starting stats, toggle optional <b>Torment Modifiers</b> (extra difficulty for multiplied Shards & Embers), or launch today's <b>🎲 Daily Cursed Seed</b>.</li>
+            <li><b>✦ Brazier:</b> Spend <b>Soul Shards</b> earned from every run on permanent upgrades (starting lanterns, crit, ATK, CD, shop discounts, Second Chance revive). Clearing LV 50 unlocks uncapped <b>Eternal Pyre</b> ranks.</li>
+            <li><b>⚔ Mastery:</b> Playing an Aspect earns permanent Mastery XP (Ranks 1–5) that unlocks class-specific perks.</li>
+            <li><b>🔥 Embers:</b> Spend <b>Warden Embers</b> (from bosses) on permanent Ember Forgings and a <b>Starting Relic Slot</b> for relics you've discovered.</li>
+          </ul>
+        </div>
+        <div class="guide-section">
+          <h3>🎲 Daily Seed, Skins & Settings</h3>
+          <ul class="guide-list">
+            <li><b>🎲 Daily Cursed Seed:</b> A shared daily run with a preset Aspect and 2 wild rules, identical for everyone on that date.</li>
+            <li><b>🎭 Skins:</b> Complete hidden achievements to unlock permanent skins. Playing with a skin levels it to <b>LV 2</b>, unlocking a custom particle trail!</li>
+            <li><b>⚙️ Settings:</b> Check for PWA updates, abandon an active run, or export/import your save JSON in the Brazier tab.</li>
+          </ul>
+        </div>`
+    },
+    {
+      title: 'Twin Veils (2-Player Co-Op)',
+      html: `
+        <div class="guide-section">
+          <h3>👻 Joining a Twin Vigil</h3>
+          <ul class="guide-list">
+            <li>Tap <b>👻 Twin Veils</b> in the Nave. One player taps <b>Host Twin Vigil</b> to get a 4-letter Room Code; the other enters the code and taps <b>Join</b>.</li>
+            <li>Both players play on their own board while seeing their partner's live <b>Ghost Wraith</b>.</li>
+          </ul>
+        </div>
+        <div class="guide-section">
+          <h3>✦ Co-Op Mechanics</h3>
+          <ul class="guide-list">
+            <li><b>Resonance High-Five:</b> Cross paths with your partner's ghost to trigger <b>+20% ATK SPD</b> for both players!</li>
+            <li><b>Linked Boss HP & Veil Wards:</b> Bosses share a single HP pool. At 50% HP, one player's boss gains an immune <b>Veil Ward</b> while a cyan <b>Veil Anchor</b> spawns on the other player's board — shatter it to break the ward!</li>
+            <li><b>Ember State & Revives:</b> If you run out of lanterns, you enter <b>Ember State</b> instead of instantly losing. Your partner can revive you by touching the <b>Blue Revive Beacon</b>, slaying a <b>Boss</b>, or buying <b>Rekindle Partner</b> in the Crown Market.</li>
+            <li><b>Cross-Veil Gifts:</b> Use the bottom of the Crown Market to send your partner a <b>Wardstone</b> or a <b>+20 Crown Pouch</b>.</li>
+          </ul>
+        </div>`
+    }
+  ];
+  let guidePage = 0;
+  let guideOpen = false;
+  let guideWasRunning = false;
+  function renderGuidePage() {
+    const p = GUIDE_PAGES[guidePage] || GUIDE_PAGES[0];
+    $('guide-body').innerHTML = p.html;
+    $('guide-body').scrollTop = 0;
+    $('guide-page-ind').textContent = `${guidePage + 1} / ${GUIDE_PAGES.length}`;
+    $('guide-prev-btn').disabled = guidePage === 0;
+    $('guide-next-btn').textContent = guidePage === GUIDE_PAGES.length - 1 ? 'Done ✓' : 'Next ▶';
+    document.querySelectorAll('#guide-tabs [data-guide-page]').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.guidePage) === guidePage);
+    });
+  }
+  function openGuide(startPage = 0) {
+    if (guideOpen) return;
+    if (settingsOpen) closeSettings();
+    guideWasRunning = running;
+    if (running) stop();
+    guideOpen = true;
+    guidePage = Math.max(0, Math.min(GUIDE_PAGES.length - 1, startPage));
+    renderGuidePage();
+    $('guide-screen').style.display = 'grid';
+    localStorage.setItem(GUIDE_SEEN_KEY, '1');
+  }
+  function closeGuide() {
+    if (!guideOpen) return;
+    guideOpen = false;
+    $('guide-screen').style.display = 'none';
+    if (guideWasRunning && gameStarted && !gameOver) {
+      awaitingDirection = true;
+      dirQueue = [];
+      syncPrevPositions();
+      tickAccumulator = 0;
+      $('status').textContent = 'Closed Guide. Press a direction to resume!';
+      updateStartButton();
+    }
+    guideWasRunning = false;
+  }
+  if ($('hub-guide-btn')) $('hub-guide-btn').addEventListener('click', () => openGuide(0));
+  if ($('settings-guide-btn')) $('settings-guide-btn').addEventListener('click', () => openGuide(0));
+  if ($('guide-close-btn')) $('guide-close-btn').addEventListener('click', closeGuide);
+  if ($('guide-prev-btn')) $('guide-prev-btn').addEventListener('click', () => {
+    if (guidePage > 0) { guidePage--; renderGuidePage(); }
+  });
+  if ($('guide-next-btn')) $('guide-next-btn').addEventListener('click', () => {
+    if (guidePage < GUIDE_PAGES.length - 1) { guidePage++; renderGuidePage(); }
+    else closeGuide();
+  });
+  document.querySelectorAll('#guide-tabs [data-guide-page]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      guidePage = Number(btn.dataset.guidePage) || 0;
+      renderGuidePage();
+    });
+  });
+
   $('again-btn').addEventListener('click',start);
   $('switch-class-btn').addEventListener('click',()=>{
     $('over-screen').style.display='none';
