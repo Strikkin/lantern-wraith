@@ -2335,7 +2335,7 @@
         <div class="reliquary-grid" id="lantern-themes-grid" style="max-height:none;overflow:visible;margin-bottom:4px"></div>
       </div>
     </div>
-      <div class="hub-version">v0.9.43</div>
+      <div class="hub-version">v0.9.45</div>
     </div>
   </div>
 </div>
@@ -2581,7 +2581,7 @@
       <button type="button" class="class-card" data-stat="atkspd"><span class="emoji" id="atkspd-choice-icon">⚡</span><b id="atkspd-choice-title">ATK SPD +1</b><small id="atkspd-choice-desc">Attack faster (Max 20)</small><span class="stat-preview" data-stat-preview="atkspd"></span></button>
       <button type="button" class="class-card" data-stat="range"><span class="emoji">🎯</span><b>RANGE +1</b><small id="range-choice-desc">Expand attack circle</small><span class="stat-preview" data-stat-preview="range"></span></button>
       <button type="button" class="class-card" data-stat="spd"><span class="emoji">💨</span><b>SPD +1</b><small>Move faster (Max 2x speed)</small><span class="stat-preview" data-stat-preview="spd"></span></button>
-      <button type="button" class="class-card" data-stat="aoe"><span class="emoji">💥</span><b>AOE</b><small id="aoe-choice-desc">Hit more enemies per attack</small><span class="stat-preview" data-stat-preview="aoe"></span></button>
+      <button type="button" class="class-card" data-stat="aoe"><span class="emoji" id="aoe-choice-icon">💥</span><b id="aoe-choice-title">AOE</b><small id="aoe-choice-desc">Hit more enemies per attack</small><span class="stat-preview" data-stat-preview="aoe"></span></button>
       <button type="button" class="class-card" data-stat="cdr"><span class="emoji">⏳</span><b>COOLDOWN</b><small>Skill CD -0.5s (Min 6s)</small><span class="stat-preview" data-stat-preview="cdr"></span></button>
       <button type="button" class="class-card" data-stat="crit" style="grid-column:1/-1"><span class="emoji">🎯</span><b>CRIT RATE +3%</b><small>1.5x DMG on crit · Overcrit +15% DMG past 100%</small><span class="stat-preview" data-stat-preview="crit"></span></button>
     </div>
@@ -3695,17 +3695,17 @@
   let flashSpoolTime = 0, cinchCooldown = 0, silkShroud = false, loomAnchors = [], silkTrail = [], razorFields = [];
   function maxSilkTrailLen() {
     const lanternBonus = Math.floor(Math.max(0, snake.length - 3) / 4);
-    return Math.min(16, 6 + (stats.range || 2) * 2 + lanternBonus);
+    return Math.min(20, 8 + (stats.range || 2) * 2 + lanternBonus);
   }
   function weaverTensionBonus() {
     const base = Math.max(0, (stats.atkspd || 6) - 6);
     return base + (battleTonicTime > 0 ? 4 : 0);
   }
   function weaverCinchCooldown() {
-    return Number(Math.max(0.45, 1.2 - weaverTensionBonus() * 0.05).toFixed(2));
+    return Number(Math.max(0.30, 1.2 - weaverTensionBonus() * 0.06).toFixed(2));
   }
-  function weaverTensionDmgMult() {
-    return 1 + weaverTensionBonus() * 0.05;
+  function weaverSkillRefund() {
+    return Number((1.5 + weaverTensionBonus() * 0.15).toFixed(2));
   }
   function pointInLoop(px, py, poly) {
     let inside = false;
@@ -3734,7 +3734,7 @@
       if (ux < minX) minX = ux; if (ux > maxX) maxX = ux;
       if (uy < minY) minY = uy; if (uy > maxY) maxY = uy;
     }
-    const maxSpan = Math.min(8, 4 + (stats.range || 2));
+    const maxSpan = Math.min(10, 5 + (stats.range || 2));
     if (maxX - minX > maxSpan || maxY - minY > maxSpan) return false;
     const cx = ((Math.round((minX + maxX) / 2) % N) + N) % N;
     const cy = ((Math.round((minY + maxY) / 2) % N) + N) % N;
@@ -3761,12 +3761,12 @@
       if (snake.length) addFloatingText(snake[0].x, snake[0].y, 'SILK SHROUD!', '#ffb3c6', 11);
     }
     if (skillCooldown > 0) {
-      skillCooldown = Math.max(0, skillCooldown - 1.5);
+      skillCooldown = Math.max(0, skillCooldown - weaverSkillRefund());
       updateSkillButton();
     }
     const aoeBonus = 1 + Math.max(0, (stats.aoe || 1) - 1) * 0.25;
     const packBonus = 1 + Math.min(1.5, Math.max(0, trapped.length - 1) * 0.25);
-    const cinchMult = (masteryLevel('weaver') >= 3 ? 2.6 : 2.2) * aoeBonus * packBonus * weaverTensionDmgMult() * (isBlazing ? 1.35 : 1.0);
+    const cinchMult = (masteryLevel('weaver') >= 3 ? 2.6 : 2.2) * aoeBonus * packBonus * (isBlazing ? 1.35 : 1.0);
     const baseDmg = Math.ceil(heroDamage() * cinchMult);
     sfx.slam(); triggerShake(4.2, 0.22); triggerHitStop(0.045);
     trapped.forEach(e => {
@@ -3813,8 +3813,9 @@
           addFloatingText(e.x, e.y, `YANKED -${dmg}!`, '#d0a8ff', 12);
         }
       } else {
-        if (!e.isBoss) e.freezeRemaining = Math.max(e.freezeRemaining || 0, 1.5);
-        else if (!(e.controlImmune > 0)) { e.slowRemaining = Math.max(e.slowRemaining || 0, 2.0); e.controlImmune = 4; }
+        const snareBonus = Math.max(0, (stats.aoe || 1) - 1) * 0.5;
+        if (!e.isBoss) e.freezeRemaining = Math.max(e.freezeRemaining || 0, 1.5 + snareBonus);
+        else if (!(e.controlImmune > 0)) { e.slowRemaining = Math.max(e.slowRemaining || 0, 2.0 + snareBonus); e.controlImmune = 4; }
         const txt = isBlazing ? `BLAZE CINCH -${dmg}!` : `CINCH -${dmg}!`;
         const col = isBlazing ? '#ffd166' : '#ffb3c6';
         addFloatingText(e.x, e.y, txt, col, 12);
@@ -3828,7 +3829,7 @@
         ticksLeft: 2,
         tickTimer: 0.9,
         maxTickInterval: 0.9,
-        dmg: Math.max(2, Math.ceil(heroDamage() * (masteryLevel('weaver') >= 2 ? 1.15 : 0.95) * weaverTensionDmgMult() * (isBlazing ? 1.35 : 1.0))),
+        dmg: Math.max(2, Math.ceil(heroDamage() * (masteryLevel('weaver') >= 2 ? 1.15 : 0.95) * (isBlazing ? 1.35 : 1.0))),
         color: isBlazing ? '#ffd166' : '#ff5d73'
       });
       if (razorFields.length > 4) razorFields.shift();
@@ -5333,7 +5334,7 @@
       const steps = currentAoeSteps();
       const cur = steps[aoeUpgradeLevel];
       const nxt = steps[aoeUpgradeLevel + 1];
-      return `${cur} → ${nxt} foes`;
+      return chosen === 'weaver' ? `Lv ${cur} → Lv ${nxt}` : `${cur} → ${nxt} foes`;
     }
     const cur = (stats[key] !== null && stats[key] !== undefined ? stats[key] : 0);
     const step = statGainStep(key);
@@ -5764,7 +5765,7 @@
         <div class="cd-stat"><small>${key === 'weaver' ? 'Tension' : 'ATK SPD'}</small><b>${startAtkSpd} / ${MAX_ATK_SPD}${startAtkSpd > c.stats.atkspd ? ` (+${startAtkSpd - c.stats.atkspd})` : ''}</b></div>
         <div class="cd-stat"><small>Range</small><b>${c.stats.range} (Max ${maxRng})</b></div>
         <div class="cd-stat"><small>Move SPD</small><b>${c.stats.spd} (1.0x–2.0x)</b></div>
-        <div class="cd-stat"><small>AOE Steps</small><b>${startAoe} (${aoeTrail})</b></div>
+        <div class="cd-stat"><small>${key === 'weaver' ? 'Snare' : 'AOE Steps'}</small><b>${startAoe} (${aoeTrail})</b></div>
         <div class="cd-stat"><small>Crit Rate</small><b>${startCrit}%${critPerk ? ` (+${critPerk}%)` : ''}</b></div>
         <div class="cd-stat"><small>Skill CD</small><b>${startCd.toFixed(1)}s${swiftBonus ? ` (-${swiftBonus.toFixed(1)}s)` : ''}</b></div>
         <div class="cd-stat"><small>Start Lanterns</small><b class="accent">${startBodies}${key === 'warrior' ? ' (+1 W)' : ''}${bodyPerk + masteryBody ? ` (+${bodyPerk + masteryBody})` : ''}${thinPenalty ? ' (-1 T)' : ''}</b></div>
@@ -8321,7 +8322,8 @@
     if(pendingSkillPoints <= 0) return;
     const suffix = pendingSkillPoints > 1 ? ` (${pendingSkillPoints - 1} left)` : '';
     const atkspdLbl = chosen === 'weaver' ? 'TENSION' : 'ATK SPD';
-    const detail = selectedStat === 'cdr' ? 'COOLDOWN -0.5s' : (selectedStat === 'crit' ? `CRIT +${CRIT_RATE_STEP}%` : (selectedStat === 'atkspd' ? (currentJob === 'guardian' ? 'ATK SPD +0.75' : `${atkspdLbl} +1`) : `${statLabels[selectedStat]} +1`));
+    const aoeLbl = chosen === 'weaver' ? 'SNARE' : 'AOE';
+    const detail = selectedStat === 'cdr' ? 'COOLDOWN -0.5s' : (selectedStat === 'crit' ? `CRIT +${CRIT_RATE_STEP}%` : (selectedStat === 'atkspd' ? (currentJob === 'guardian' ? 'ATK SPD +0.75' : `${atkspdLbl} +1`) : (selectedStat === 'aoe' ? `${aoeLbl} +1` : `${statLabels[selectedStat]} +1`)));
     $('confirm-skill-btn').textContent = `Confirm ${detail}${suffix}`;
   }
   function renderLevelUpModal(feedbackText='') {
@@ -8342,11 +8344,13 @@
     }
     if ($('atkspd-choice-icon')) $('atkspd-choice-icon').textContent = chosen === 'weaver' ? '🧵' : '⚡';
     if ($('atkspd-choice-title')) $('atkspd-choice-title').textContent = chosen === 'weaver' ? 'TENSION +1' : 'ATK SPD +1';
-    if ($('atkspd-choice-desc')) $('atkspd-choice-desc').textContent = chosen === 'weaver' ? 'Cinch CD -0.05s & +5% Cinch DMG (Max 20)' : 'Attack faster (Max 20)';
+    if ($('atkspd-choice-desc')) $('atkspd-choice-desc').textContent = chosen === 'weaver' ? 'Cinch CD -0.06s & +0.15s Skill Refund (Max 20)' : 'Attack faster (Max 20)';
     $('range-choice-desc').textContent = chosen === 'weaver' ? `Longer silk trail & loop (Max ${c.maxRange})` : `Expand attack circle (Max ${c.maxRange})`;
     const aoeStepsNow = currentAoeSteps();
     const maxAoe = aoeStepsNow[aoeStepsNow.length - 1];
-    $('aoe-choice-desc').textContent = `Hit more foes per attack (Max ${maxAoe})`;
+    if ($('aoe-choice-icon')) $('aoe-choice-icon').textContent = chosen === 'weaver' ? '🕸️' : '💥';
+    if ($('aoe-choice-title')) $('aoe-choice-title').textContent = chosen === 'weaver' ? 'SNARE +1' : 'AOE';
+    $('aoe-choice-desc').textContent = chosen === 'weaver' ? `+25% Cinch DMG & +0.5s Root/Stun (Max ${maxAoe})` : `Hit more foes per attack (Max ${maxAoe})`;
     $('skillpoint-copy').textContent=`You have ${pendingSkillPoints} skill point${pendingSkillPoints===1?'':'s'} remaining. Select an available stat and confirm.`;
     $('levelup-feedback').textContent=feedbackText;
 
@@ -8404,7 +8408,7 @@
       const steps = currentAoeSteps();
       aoeUpgradeLevel = Math.min(steps.length - 1, aoeUpgradeLevel + 1);
       stats.aoe = steps[aoeUpgradeLevel];
-      feedbackMsg = `✦ AOE increased to ${stats.aoe} targets!`;
+      feedbackMsg = chosen === 'weaver' ? `✦ SNARE increased to Lv ${stats.aoe}! (+${(stats.aoe - 1) * 25}% Cinch DMG, +${((stats.aoe - 1) * 0.5).toFixed(1)}s Root)` : `✦ AOE increased to ${stats.aoe} targets!`;
     } else if(selectedStat === 'cdr') {
       stats.cdr = Math.min(MAX_CDR_UPGRADES, (stats.cdr || 0) + 1);
       const newCd = currentSkillMaxCooldown();
@@ -8419,7 +8423,7 @@
       feedbackMsg = `✦ SPD increased to ${mult.toFixed(1)}x!`;
     } else if(selectedStat === 'atkspd') {
       stats.atkspd = Math.min(MAX_ATK_SPD, Number(((stats.atkspd !== null && stats.atkspd !== undefined ? stats.atkspd : 0) + statGainStep('atkspd')).toFixed(1)));
-      feedbackMsg = chosen === 'weaver' ? `✦ TENSION increased to ${stats.atkspd}! (Cinch CD ${weaverCinchCooldown().toFixed(2)}s)` : `✦ ATK SPD increased to ${stats.atkspd}!`;
+      feedbackMsg = chosen === 'weaver' ? `✦ TENSION increased to ${stats.atkspd}! (Cinch CD ${weaverCinchCooldown().toFixed(2)}s · -${weaverSkillRefund().toFixed(2)}s Skill)` : `✦ ATK SPD increased to ${stats.atkspd}!`;
     } else if(selectedStat === 'crit') {
       if ((stats.crit || 1) >= MAX_CRIT_RATE) {
         stats.overcrit = (stats.overcrit || 0) + 1;
@@ -8652,7 +8656,7 @@
         if (!other) return;
         const strikeTarget = (t) => {
           if (t.disguised) revealMimic(t);
-          const cDmg = Math.max(1, Math.ceil(heroDamage() * 1.1 * (chosen === 'weaver' ? weaverTensionDmgMult() : 1)));
+          const cDmg = Math.max(1, Math.ceil(heroDamage() * 1.1));
           t.hp -= cDmg; t.hitFlash = 0.14;
           attackEffects.push({ fromX: e.x, fromY: e.y, toX: t.x, toY: t.y, kind: 'mage', ttl: 0.22, maxTtl: 0.22 });
           addFloatingText(t.x, t.y, `PUPPET -${cDmg}`, '#d0a8ff', 11);
@@ -9229,7 +9233,7 @@
       { label: chosen === 'weaver' ? 'TENSION' : 'ATK SPD', val: chosen === 'weaver' ? `${(stats.atkspd !== null && stats.atkspd !== undefined) ? stats.atkspd : 0} / ${MAX_ATK_SPD} (${weaverCinchCooldown().toFixed(2)}s CD)` : `${(stats.atkspd !== null && stats.atkspd !== undefined) ? stats.atkspd : 0} / ${MAX_ATK_SPD}`, pct:Math.min(100, (stats.atkspd||0)/MAX_ATK_SPD*100) },
       { label:'RANGE', val:`${(stats.range !== null && stats.range !== undefined) ? stats.range : 0} / ${c.maxRange}`, pct:Math.min(100, (stats.range||0)/c.maxRange*100) },
       { label:'SPD', val:`${spdMult}x / 2.0x`, pct:Math.min(100, (spdUpgrades/MAX_SPD_UPGRADES)*100) },
-      { label:'AOE', val:`${(stats.aoe !== null && stats.aoe !== undefined) ? stats.aoe : 1} / ${maxAoe}`, pct:Math.min(100, (stats.aoe||1)/maxAoe*100) },
+      { label: chosen === 'weaver' ? 'SNARE' : 'AOE', val: chosen === 'weaver' ? `Lv ${(stats.aoe !== null && stats.aoe !== undefined) ? stats.aoe : 1} / ${maxAoe}` : `${(stats.aoe !== null && stats.aoe !== undefined) ? stats.aoe : 1} / ${maxAoe}`, pct:Math.min(100, (stats.aoe||1)/maxAoe*100) },
       { label:'SKILL CD', val:`${curCd.toFixed(1)}s`, pct:Math.min(100, ((stats.cdr||0)/MAX_CDR_UPGRADES)*100) },
       { label:'CRIT RATE', val:`${(stats.crit !== null && stats.crit !== undefined) ? stats.crit : 1}%`, pct:Math.min(100, (stats.crit||1)) }
     ];
@@ -11341,7 +11345,7 @@
             const isBlaze = !!hitNode.blazing;
             let justRooted = false;
             if (!e.isBoss && !(e.snagRootImmune > 0)) {
-              e.freezeRemaining = Math.max(e.freezeRemaining || 0, 1.2);
+              e.freezeRemaining = Math.max(e.freezeRemaining || 0, 1.2 + Math.max(0, (stats.aoe || 1) - 1) * 0.5);
               e.snagRootImmune = 4.5;
               justRooted = true;
             }
