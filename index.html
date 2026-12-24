@@ -2335,7 +2335,7 @@
         <div class="reliquary-grid" id="lantern-themes-grid" style="max-height:none;overflow:visible;margin-bottom:4px"></div>
       </div>
     </div>
-      <div class="hub-version">v0.9.39</div>
+      <div class="hub-version">v0.9.40</div>
     </div>
   </div>
 </div>
@@ -3772,6 +3772,8 @@
       }
       if (currentJob === 'marionette') {
         if (!e.isBoss) {
+          const prevOwnerId = e.ownerBossId;
+          e.ownerBossId = null;
           if (e.hp <= 0 && !(e.charmedRemaining > 0)) {
             e.hp = 1;
             e.puppetSacrifice = true;
@@ -3782,6 +3784,14 @@
             e.charmedRemaining = 6.0;
             e.freezeRemaining = 0;
             addFloatingText(e.x, e.y, `CHARMED -${dmg}!`, '#d0a8ff', 12);
+          }
+          if (prevOwnerId) {
+            const ownerBoss = enemies.find(b => b.isBoss && b.id === prevOwnerId && b.bossType === 'skeletonKing');
+            if (ownerBoss && skeletonMinionsOf(ownerBoss).length === 0) {
+              sfx.shieldBreak();
+              attackEffects.push({ cx: ownerBoss.x, cy: ownerBoss.y, r: 1.2, kind: 'shieldBreak', ttl: 0.45, maxTtl: 0.45 });
+              addFloatingText(ownerBoss.x, ownerBoss.y, 'WARD BROKEN!', '#9be8ff', 12);
+            }
           }
         } else {
           if (e.bossType !== 'voidWyrm') {
@@ -5312,7 +5322,7 @@
     return Math.floor(level / 10) + 1;
   }
   function skeletonMinionsOf(boss) {
-    return enemies.filter(e => !e.isBoss && e.ownerBossId === boss.id);
+    return enemies.filter(e => !e.isBoss && e.ownerBossId === boss.id && !(e.charmedRemaining > 0));
   }
   function skeletonSummonIntervalSec(spawnLvl = level) {
     // Scales smoothly in real seconds from 15s at LV 6 down to 5s at LV 36+ (unaffected by SPD or Tier 3 speed).
@@ -12944,8 +12954,18 @@
       picks.forEach(e => {
         if (e.disguised) revealMimic(e);
         if (!e.isBoss) {
+          const prevOwnerId = e.ownerBossId;
+          e.ownerBossId = null;
           e.charmedRemaining = 5.0; e.freezeRemaining = 0; charmed++;
           addFloatingText(e.x, e.y, 'CHARMED!', '#d0a8ff', 11);
+          if (prevOwnerId) {
+            const ownerBoss = enemies.find(b => b.isBoss && b.id === prevOwnerId && b.bossType === 'skeletonKing');
+            if (ownerBoss && skeletonMinionsOf(ownerBoss).length === 0) {
+              sfx.shieldBreak();
+              attackEffects.push({ cx: ownerBoss.x, cy: ownerBoss.y, r: 1.2, kind: 'shieldBreak', ttl: 0.45, maxTtl: 0.45 });
+              addFloatingText(ownerBoss.x, ownerBoss.y, 'WARD BROKEN!', '#9be8ff', 12);
+            }
+          }
         } else {
           const dmg = Math.ceil(heroDamage() * 2.5);
           e.hp -= dmg; e.hitFlash = 0.14;
