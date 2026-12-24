@@ -2335,7 +2335,7 @@
         <div class="reliquary-grid" id="lantern-themes-grid" style="max-height:none;overflow:visible;margin-bottom:4px"></div>
       </div>
     </div>
-      <div class="hub-version">v0.9.25</div>
+      <div class="hub-version">v0.9.27</div>
     </div>
   </div>
 </div>
@@ -3785,12 +3785,12 @@
   }
   let devourForm = 'tallow';
   const DEVOUR_FORMS = {
-    tallow: { label:'Tallow Cleave', desc:'Melee strike with 25% slow' },
-    siege:  { label:'Siege Bash',    desc:'1.3× ATK, pierces shields & knocks back' },
+    tallow: { label:'Tallow Cleave', desc:'Wax-gold cleave with 35% slow' },
+    siege:  { label:'Siege Bash',    desc:'1.3× ATK shockwave, pierces shields & knocks back' },
     void:   { label:'Void Pulse',    desc:'3×3 void nova splash (0.75× ATK AOE)' },
-    cinder: { label:'Ember Lash',    desc:'1.1× ATK + ignites targets with Burn' },
+    cinder: { label:'Ember Lash',    desc:'1.1× ATK fire whip + ignites targets with Burn' },
     swarm:  { label:'Moth Barrage',  desc:'+2 extra spark targets (0.8× ATK, +15% Crit)' },
-    crypt:  { label:'Crypt Snap',    desc:'Chills foes & freezes every 3rd hit' }
+    crypt:  { label:'Crypt Snap',    desc:'Icy bone-jaw chomp: 2× Chill (freezes on 2nd hit) & +35% vs Chilled' }
   };
   function mapEnemyToDevourForm(e) {
     if (!e) return 'tallow';
@@ -5065,36 +5065,37 @@
   function spawnSkinTrailParticle(gx, gy) {
     const eq = getEquippedSkin();
     if (getSkinLevel(eq.id) < 2) return;
-    const px = gx * CELL + CELL / 2 + (Math.random() * 10 - 5);
-    const py = gy * CELL + CELL / 2 + (Math.random() * 10 - 5);
     const styles = {
-      default:  { col:'#9be8ff', shape:'dot',    vy:-14, size:3 },
-      pumpkin:  { col:'#ff8c38', shape:'ember',  vy:-20, size:3 },
-      blackcat: { col:'#ffd166', shape:'star',   vy:-10, size:4 },
-      gilded:   { col:'#ffe294', shape:'glint',  vy:-12, size:3 },
-      cultist:  { col:'#ff5d73', shape:'ember',  vy:-16, size:3 },
-      moth:     { col:'#cba8ff', shape:'dot',    vy:-10, size:3 },
-      bones:    { col:'#dfe9ff', shape:'shard',  vy:8,   size:3 },
-      frost:    { col:'#b8f0ff', shape:'snow',   vy:14,  size:4 },
-      seraph:   { col:`hsl(${Math.floor((visualTime*140)%360)},95%,75%)`, shape:'star', vy:-12, size:4 },
-      astral:   { col:'#b59cff', shape:'star',   vy:-12, size:4 },
-      duck:     { col:'#c8f8ff', shape:'bubble', vy:-18, size:4 },
-      unicorn:  { col:['#ff9be8','#7ce8ff','#ffd166'][Math.floor(Math.random()*3)], shape:'star', vy:-14, size:4 },
-      scarab:   { col:Math.random()<0.65?'#ffd166':'#7ef59b', shape:'glint', vy:-12, size:3 },
-      storm:    { col:Math.random()<0.55?'#62e6ff':'#ffe082', shape:'spark', vy:-6,  size:4 },
-      cinder_sov:    { col:Math.random()<0.5?'#ff6a2b':'#ffd166', shape:'ember', vy:-20, size:4 },
-      hollow_lich:   { col:Math.random()<0.5?'#6ef0be':'#9be8ff', shape:'shard', vy:-14, size:4 },
-      gilded_seraph: { col:`hsl(${Math.floor((visualTime*180)%360)},96%,74%)`, shape:'star', vy:-15, size:4 }
+      default:  { col:'#9be8ff', shape:'dot',    vy:-18, size:5 },
+      pumpkin:  { col:'#ff8c38', shape:'ember',  vy:-24, size:5 },
+      blackcat: { col:'#ffd166', shape:'star',   vy:-14, size:7 },
+      gilded:   { col:'#ffe294', shape:'glint',  vy:-16, size:6 },
+      cultist:  { col:'#ff5d73', shape:'ember',  vy:-20, size:5 },
+      moth:     { col:'#cba8ff', shape:'dot',    vy:-14, size:5 },
+      bones:    { col:'#dfe9ff', shape:'shard',  vy:12,  size:5 },
+      frost:    { col:'#b8f0ff', shape:'snow',   vy:16,  size:6 },
+      seraph:   { col:`hsl(${Math.floor((visualTime*140)%360)},95%,75%)`, shape:'star', vy:-15, size:7 },
+      astral:   { col:'#b59cff', shape:'star',   vy:-16, size:7 },
+      duck:     { col:'#c8f8ff', shape:'bubble', vy:-22, size:6 },
+      unicorn:  { col:['#ff9be8','#7ce8ff','#ffd166'][Math.floor(Math.random()*3)], shape:'star', vy:-18, size:7 },
+      scarab:   { col:Math.random()<0.65?'#ffd166':'#7ef59b', shape:'glint', vy:-15, size:6 },
+      storm:    { col:Math.random()<0.55?'#62e6ff':'#ffe082', shape:'spark', vy:-10, size:7 },
+      cinder_sov:    { col:Math.random()<0.5?'#ff6a2b':'#ffd166', shape:'ember', vy:-24, size:6 },
+      hollow_lich:   { col:Math.random()<0.5?'#6ef0be':'#9be8ff', shape:'shard', vy:-18, size:6 },
+      gilded_seraph: { col:`hsl(${Math.floor((visualTime*180)%360)},96%,74%)`, shape:'star', vy:-18, size:7 }
     };
     const st = styles[eq.id] || styles.default;
+    const ox = -dir.x * 8, oy = -dir.y * 8;
+    const px = gx * CELL + CELL / 2 + ox + (Math.random() * 20 - 10);
+    const py = gy * CELL + CELL / 2 + oy + (Math.random() * 20 - 10);
     skinParticles.push({
       x: px, y: py,
-      vx: (Math.random() * 16 - 8),
-      vy: st.vy + (Math.random() * 8 - 4),
+      vx: -dir.x * 10 + (Math.random() * 24 - 12),
+      vy: st.vy - dir.y * 10 + (Math.random() * 12 - 6),
       col: st.col, shape: st.shape, size: st.size,
-      ttl: 0.65, maxTtl: 0.65
+      ttl: 0.9, maxTtl: 0.9
     });
-    if (skinParticles.length > 42) skinParticles.shift();
+    if (skinParticles.length > 80) skinParticles.shift();
   }
   let waxSlowTime=0, dimmedTime=0;
   let reviveUsed=false, earlyReviveUsed=false, reviveToastTimer=null, campfireTile=null, campfireOpen=false, campfireDiscountActive=false, victoryOpen=false, victoryBossSpawned=false, victoryClaimed=false, endlessMode=false, endlessTier=0, runEmbersEarned=0;
@@ -9989,31 +9990,38 @@
     skinParticles.forEach(p => {
       const a = Math.max(0, p.ttl / p.maxTtl);
       ctx.save();
-      ctx.globalAlpha = a * 0.85;
+      ctx.globalAlpha = Math.min(1, a * 1.05);
+      ctx.shadowColor = p.col;
+      ctx.shadowBlur = 8;
+      const x = Math.round(p.x), y = Math.round(p.y), s = p.size;
       if (p.shape === 'bubble') {
         ctx.strokeStyle = p.col;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(Math.round(p.x), Math.round(p.y), p.size, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, y, s * 0.75, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(Math.round(p.x - 1.5), Math.round(p.y - 2), 1.5, 1.5);
+        ctx.fillRect(x - 2, y - 2, 2, 2);
       } else if (p.shape === 'star' || p.shape === 'glint') {
         ctx.fillStyle = p.col;
-        const x = Math.round(p.x), y = Math.round(p.y), s = p.size;
-        ctx.fillRect(x - s/2, y - 1, s, 2);
-        ctx.fillRect(x - 1, y - s/2, 2, s);
+        ctx.fillRect(x - Math.round(s / 2), y - 1, s, 3);
+        ctx.fillRect(x - 1, y - Math.round(s / 2), 3, s);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x - 1, y - 1, 2, 2);
       } else if (p.shape === 'snow') {
         ctx.fillStyle = p.col;
-        const x = Math.round(p.x), y = Math.round(p.y);
-        ctx.fillRect(x - 2, y, 5, 1);
-        ctx.fillRect(x, y - 2, 1, 5);
+        ctx.fillRect(x - 3, y - 1, 7, 2);
+        ctx.fillRect(x - 1, y - 3, 2, 7);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x - 1, y - 1, 2, 2);
       } else if (p.shape === 'spark') {
-        ctx.strokeStyle = p.col; ctx.lineWidth = 1.5;
+        ctx.strokeStyle = p.col; ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(p.x - 3, p.y - 2); ctx.lineTo(p.x, p.y + 1); ctx.lineTo(p.x + 3, p.y - 2);
+        ctx.moveTo(x - 4, y - 3); ctx.lineTo(x, y); ctx.lineTo(x + 4, y + 3);
         ctx.stroke();
       } else {
         ctx.fillStyle = p.col;
-        ctx.fillRect(Math.round(p.x - p.size/2), Math.round(p.y - p.size/2), p.size, p.size);
+        ctx.fillRect(x - Math.round(s / 2), y - Math.round(s / 2), s, s);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x - 1, y - 1, 2, 2);
       }
       ctx.restore();
     });
@@ -10299,7 +10307,87 @@
       } else {
         const x1 = fx.fromX * CELL + CELL / 2, y1 = fx.fromY * CELL + CELL / 2;
         const x2 = fx.toX * CELL + CELL / 2, y2 = fx.toY * CELL + CELL / 2;
-        if(fx.kind === 'warrior') {
+        if(fx.kind === 'cryptSnap') {
+          // Icy cyan bone-jaw chomp closing onto the target + frost crystal burst
+          const snap = Math.min(1, progress * 1.6);
+          const gap = (1 - snap) * 14 + 2;
+          ctx.strokeStyle = '#9be8ff';
+          ctx.fillStyle = '#e6fbff';
+          ctx.lineWidth = 2.5;
+          // Upper & lower jagged frost fangs
+          for (let side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(x2 - 11, y2 + side * (gap + 5));
+            ctx.lineTo(x2 - 5, y2 + side * gap);
+            ctx.lineTo(x2, y2 + side * (gap + 4));
+            ctx.lineTo(x2 + 5, y2 + side * gap);
+            ctx.lineTo(x2 + 11, y2 + side * (gap + 5));
+            ctx.stroke();
+          }
+          // Frost star burst on snap
+          const rad = 6 + progress * 18;
+          ctx.strokeStyle = 'rgba(155, 232, 255, 0.85)';
+          ctx.lineWidth = 2;
+          for (let a = 0; a < 4; a++) {
+            const ang = (a * Math.PI) / 4 + progress * 0.4;
+            ctx.beginPath();
+            ctx.moveTo(x2 - Math.cos(ang) * rad, y2 - Math.sin(ang) * rad);
+            ctx.lineTo(x2 + Math.cos(ang) * rad, y2 + Math.sin(ang) * rad);
+            ctx.stroke();
+          }
+        } else if(fx.kind === 'siegeBash') {
+          // Heavy bronze-gold shockwave cone + radial impact slam
+          const baseAngle = Math.atan2(y2 - y1, x2 - x1);
+          const rad = 8 + progress * 22;
+          ctx.strokeStyle = '#ffd166';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(x2, y2, rad, baseAngle - 0.9, baseAngle + 0.9);
+          ctx.stroke();
+          ctx.strokeStyle = '#f5b584';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(x2, y2, rad * 0.65, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(255, 209, 102, 0.32)';
+          ctx.fill();
+        } else if(fx.kind === 'emberLash') {
+          // Curved fiery whip arc from hero to target + ember ring
+          const mx = (x1 + x2) / 2 + (y1 - y2) * 0.25;
+          const my = (y1 + y2) / 2 + (x2 - x1) * 0.25;
+          ctx.strokeStyle = '#ff6a2b';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.quadraticCurveTo(mx, my, x2, y2);
+          ctx.stroke();
+          ctx.strokeStyle = '#ffe082';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.quadraticCurveTo(mx, my, x2, y2);
+          ctx.stroke();
+          ctx.strokeStyle = '#ff8438';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(x2, y2, 6 + progress * 14, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if(fx.kind === 'tallowCleave') {
+          // Warm wax-gold crescent slash + wax droplets
+          const baseAngle = Math.atan2(y2 - y1, x2 - x1);
+          const dist = Math.max(16, Math.min(Math.hypot(x2 - x1, y2 - y1), CELL * 1.45));
+          ctx.strokeStyle = '#ffe082';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(x1, y1, dist * 0.9, baseAngle - 0.8, baseAngle + 0.8 * Math.min(1, progress * 1.4));
+          ctx.stroke();
+          ctx.fillStyle = '#fff2b2';
+          for (let d = 0; d < 3; d++) {
+            const ang = baseAngle + (d - 1) * 0.55;
+            const dr = 5 + progress * 13;
+            ctx.fillRect(Math.round(x2 + Math.cos(ang) * dr - 2), Math.round(y2 + Math.sin(ang) * dr - 2), 4, 4);
+          }
+        } else if(fx.kind === 'warrior') {
           // Swinging sword arc from snake head toward the target
           const baseAngle = Math.atan2(y2 - y1, x2 - x1);
           const swingArc = 1.65;
@@ -10706,9 +10794,13 @@
       // Skin Lv2 particle trail emitter
       if (snake.length) {
         skinTrailTimer += frameDt;
-        if (skinTrailTimer >= 0.07) {
+        if (skinTrailTimer >= 0.045) {
           skinTrailTimer = 0;
           spawnSkinTrailParticle(snake[0].x, snake[0].y);
+          if (snake.length > 1) {
+            const tail = snake[snake.length - 1];
+            spawnSkinTrailParticle(tail.x, tail.y);
+          }
         }
       }
       // Gilded Scarab burrow countdown
@@ -12266,10 +12358,11 @@
             if (nx >= 0 && nx < N && ny >= 0 && ny < N && !snake.some(s => s.x === nx && s.y === ny) && !enemies.some(o => o !== e && o.x === nx && o.y === ny)) {
               e.x = nx; e.y = ny;
             }
+            e.freezeRemaining = Math.max(e.freezeRemaining || 0, 0.35);
           }
-          if (hit.isCrit && !playedCrit) { playedCrit = true; sfx.crit(); triggerShake(2.5, 0.12); }
+          if (hit.isCrit && !playedCrit) { playedCrit = true; sfx.crit(); triggerShake(2.8, 0.14); }
           addFloatingText(e.x, e.y, hit.isCrit ? `BASH CRIT -${hit.dmg}!` : `BASH -${hit.dmg}`, hit.isCrit ? '#ffd166' : '#f5b584', hit.isCrit ? 12 : 10);
-          attackEffects.push({ fromX: h.x, fromY: h.y, toX: e.x, toY: e.y, kind: 'warrior', ttl: 0.24, maxTtl: 0.24 });
+          attackEffects.push({ fromX: h.x, fromY: h.y, toX: e.x, toY: e.y, kind: 'siegeBash', ttl: 0.28, maxTtl: 0.28 });
         } else if (devourForm === 'void') {
           const bx = Math.max(0, Math.min(N - 3, e.x - 1)), by = Math.max(0, Math.min(N - 3, e.y - 1));
           const aoeDmg = Math.max(1, Math.ceil(heroDamage() * 0.75));
@@ -12286,8 +12379,8 @@
           e.hp -= hit.dmg; e.hitFlash = 0.12;
           applyBurn(e, Math.max(2, Math.ceil(heroDamage() * 0.35)), 3.0);
           if (hit.isCrit && !playedCrit) { playedCrit = true; sfx.crit(); triggerShake(2.4, 0.12); }
-          addFloatingText(e.x, e.y, hit.isCrit ? `LASH CRIT -${hit.dmg}!` : `-${hit.dmg} 🔥`, hit.isCrit ? '#ffd166' : '#ff8438', 10);
-          attackEffects.push({ fromX: h.x, fromY: h.y, toX: e.x, toY: e.y, kind: 'burnApply', ttl: 0.26, maxTtl: 0.26 });
+          addFloatingText(e.x, e.y, hit.isCrit ? `LASH CRIT -${hit.dmg}!` : `LASH -${hit.dmg} 🔥`, hit.isCrit ? '#ffd166' : '#ff8438', 10);
+          attackEffects.push({ fromX: h.x, fromY: h.y, toX: e.x, toY: e.y, kind: 'emberLash', ttl: 0.28, maxTtl: 0.28 });
         } else if (devourForm === 'swarm') {
           let hit = rollHeroHit(e, Math.max(1, Math.ceil(heroDamage() * 0.8)));
           if (!hit.isCrit && Math.random() < 0.15) {
@@ -12295,22 +12388,34 @@
           }
           e.hp -= hit.dmg; e.hitFlash = 0.1;
           if (hit.isCrit && !playedCrit) { playedCrit = true; sfx.crit(); }
-          addFloatingText(e.x, e.y, hit.isCrit ? `SPARK CRIT -${hit.dmg}!` : `-${hit.dmg}`, hit.isCrit ? '#ffd166' : '#a6e86b', 10);
-          attackEffects.push({ fromX: h.x, fromY: h.y, toX: e.x, toY: e.y, kind: 'bugShoot', ttl: 0.24, maxTtl: 0.24 });
+          addFloatingText(e.x, e.y, hit.isCrit ? `SPARK CRIT -${hit.dmg}!` : `SPARK -${hit.dmg}`, hit.isCrit ? '#ffd166' : '#a6e86b', 10);
+          attackEffects.push({ fromX: h.x, fromY: h.y, toX: e.x, toY: e.y, kind: 'bugShoot', ttl: 0.26, maxTtl: 0.26 });
         } else if (devourForm === 'crypt') {
-          const hit = rollHeroHit(e);
-          e.hp -= hit.dmg; e.hitFlash = 0.12;
-          applyIceChill(e, 1);
+          const alreadyCold = (e.chill || 0) > 0 || (e.freezeRemaining || 0) > 0 || (e.slowRemaining || 0) > 0;
+          const mult = alreadyCold ? 1.35 : 1.05;
+          const hit = rollHeroHit(e, Math.ceil(heroDamage() * mult));
+          e.hp -= hit.dmg; e.hitFlash = 0.14;
+          const wasFrozen = (e.freezeRemaining || 0) > 0;
+          applyIceChill(e, 2);
+          const nowFrozen = !wasFrozen && (e.freezeRemaining || 0) > 0;
+          if (nowFrozen) {
+            const shatterDmg = Math.max(1, Math.ceil(heroDamage() * 0.6));
+            enemies.filter(o => o !== e && !isUntargetable(o) && Math.abs(o.x - e.x) <= 1 && Math.abs(o.y - e.y) <= 1).forEach(o => {
+              o.hp -= shatterDmg; o.hitFlash = 0.1;
+              addFloatingText(o.x, o.y, `SHATTER -${shatterDmg}`, '#9be8ff', 9);
+            });
+          }
           if (hit.isCrit && !playedCrit) { playedCrit = true; sfx.crit(); triggerShake(2.4, 0.12); }
-          addFloatingText(e.x, e.y, hit.isCrit ? `SNAP CRIT -${hit.dmg}!` : `-${hit.dmg}`, hit.isCrit ? '#ffd166' : '#9be8ff', 10);
-          attackEffects.push({ fromX: h.x, fromY: h.y, toX: e.x, toY: e.y, kind: 'warrior', ttl: 0.24, maxTtl: 0.24 });
+          addFloatingText(e.x, e.y, hit.isCrit ? `SNAP CRIT -${hit.dmg}!` : (alreadyCold ? `SNAP -${hit.dmg} ❄` : `CHILL -${hit.dmg}`), hit.isCrit ? '#ffd166' : '#9be8ff', 10);
+          attackEffects.push({ fromX: h.x, fromY: h.y, toX: e.x, toY: e.y, kind: 'cryptSnap', ttl: 0.30, maxTtl: 0.30 });
         } else {
           const hit = rollHeroHit(e);
           e.hp -= hit.dmg; e.hitFlash = 0.12;
-          if (!e.isBoss && Math.random() < 0.25) e.slowRemaining = Math.max(e.slowRemaining || 0, 1.5);
+          let slowed = false;
+          if (!e.isBoss && Math.random() < 0.35) { e.slowRemaining = Math.max(e.slowRemaining || 0, 1.6); slowed = true; }
           if (hit.isCrit && !playedCrit) { playedCrit = true; sfx.crit(); triggerShake(2.4, 0.12); }
-          addFloatingText(e.x, e.y, hit.isCrit ? `CRIT -${hit.dmg}!` : `-${hit.dmg}`, hit.isCrit ? '#ffd166' : '#eef4ff', hit.isCrit ? 12 : 10);
-          attackEffects.push({ fromX: h.x, fromY: h.y, toX: e.x, toY: e.y, kind: 'warrior', ttl: 0.24, maxTtl: 0.24 });
+          addFloatingText(e.x, e.y, hit.isCrit ? `WAX CRIT -${hit.dmg}!` : (slowed ? `WAX -${hit.dmg}` : `-${hit.dmg}`), hit.isCrit ? '#ffd166' : '#ffe082', hit.isCrit ? 12 : 10);
+          attackEffects.push({ fromX: h.x, fromY: h.y, toX: e.x, toY: e.y, kind: 'tallowCleave', ttl: 0.25, maxTtl: 0.25 });
         }
         return;
       }
