@@ -2335,7 +2335,7 @@
         <div class="reliquary-grid" id="lantern-themes-grid" style="max-height:none;overflow:visible;margin-bottom:4px"></div>
       </div>
     </div>
-      <div class="hub-version">v0.9.38</div>
+      <div class="hub-version">v0.9.39</div>
     </div>
   </div>
 </div>
@@ -3776,10 +3776,11 @@
             e.hp = 1;
             e.puppetSacrifice = true;
             e.charmedRemaining = 6.0;
-            e.burnRemaining = 0; e.poisonRemaining = 0;
+            e.burnRemaining = 0; e.poisonRemaining = 0; e.freezeRemaining = 0;
             addFloatingText(e.x, e.y, 'PUPPETIZED!', '#d0a8ff', 12);
           } else {
             e.charmedRemaining = 6.0;
+            e.freezeRemaining = 0;
             addFloatingText(e.x, e.y, `CHARMED -${dmg}!`, '#d0a8ff', 12);
           }
         } else {
@@ -8605,15 +8606,21 @@
         }
       }
       if((e.charmedRemaining||0)>0 && !e.isBoss) {
-        const distTo = (o) => Math.abs(o.x - e.x) + Math.abs(o.y - e.y);
+        const cheb = (o) => Math.max(Math.abs(o.x - e.x), Math.abs(o.y - e.y));
+        const manh = (o) => Math.abs(o.x - e.x) + Math.abs(o.y - e.y);
         const hostiles = enemies.filter(o => o !== e && o.hp > 0 && !isUntargetable(o) && !(o.charmedRemaining > 0));
-        hostiles.sort((a, b) => distTo(a) - distTo(b));
+        hostiles.sort((a, b) => manh(a) - manh(b));
         const other = hostiles[0] || null;
         if (!other) return;
-        if (distTo(other) <= 1) {
+        const strikeTarget = (t) => {
+          if (t.disguised) revealMimic(t);
           const cDmg = Math.max(1, Math.ceil(heroDamage() * 1.1));
-          other.hp -= cDmg; other.hitFlash = 0.1;
-          addFloatingText(other.x, other.y, `PUPPET -${cDmg}`, '#d0a8ff', 10);
+          t.hp -= cDmg; t.hitFlash = 0.14;
+          attackEffects.push({ fromX: e.x, fromY: e.y, toX: t.x, toY: t.y, kind: 'mage', ttl: 0.22, maxTtl: 0.22 });
+          addFloatingText(t.x, t.y, `PUPPET -${cDmg}`, '#d0a8ff', 11);
+        };
+        if (cheb(other) <= 1) {
+          strikeTarget(other);
           return;
         }
         const pdx = other.x - e.x, pdy = other.y - e.y;
@@ -8621,13 +8628,15 @@
           ? [{ x: e.x + Math.sign(pdx), y: e.y }, { x: e.x, y: e.y + Math.sign(pdy) }]
           : [{ x: e.x, y: e.y + Math.sign(pdy) }, { x: e.x + Math.sign(pdx), y: e.y }];
         const move = pSteps.find(p => (p.x !== e.x || p.y !== e.y) && p.x >= 0 && p.x < N && p.y >= 0 && p.y < N &&
-          !snake.some(s => s.x === p.x && s.y === p.y) &&
           !crates.some(cr => cr.x === p.x && cr.y === p.y) &&
           !golemPillars.some(pl => pl.x === p.x && pl.y === p.y) &&
           !enemies.some(o => o !== e && o.x === p.x && o.y === p.y));
         if (move) {
           e.facing = { x: Math.sign(move.x - e.x), y: Math.sign(move.y - e.y) };
           e.x = move.x; e.y = move.y;
+        }
+        if (cheb(other) <= 1 && other.hp > 0) {
+          strikeTarget(other);
         }
         return;
       }
@@ -8838,7 +8847,9 @@
       stepEnemyOnce(e);
       if(e.slowRemaining > 0) return;
       // Short burst movement for revealed Mimic, materializing Phantom Reaper, or loot-carrying Goblin Thief
-      if(e.burstTicks > 0) {
+      if(!e.isBoss && (e.charmedRemaining || 0) > 0) {
+        stepEnemyOnce(e);
+      } else if(e.burstTicks > 0) {
         e.burstTicks--;
         stepEnemyOnce(e);
       } else if(!e.isBoss && e.enraged && e.kind !== 'voidCultist') {
@@ -8850,7 +8861,7 @@
     });
     syncBloodHydras();
     const spikeKilled = enemies.filter(e => e.hp <= 0);
-    if(spikeKilled.length) handleKilledEnemies(spikeKilled, 'Iron Briars impaled a foe!');
+    if(spikeKilled.length) handleKilledEnemies(spikeKilled, enemies.some(e => e.charmedRemaining > 0) ? '🎭 Your puppet eliminated a foe!' : 'Iron Briars impaled a foe!');
   }
   function splitSlimeKing(boss) {
     let made=0;
@@ -12933,7 +12944,7 @@
       picks.forEach(e => {
         if (e.disguised) revealMimic(e);
         if (!e.isBoss) {
-          e.charmedRemaining = 5.0; charmed++;
+          e.charmedRemaining = 5.0; e.freezeRemaining = 0; charmed++;
           addFloatingText(e.x, e.y, 'CHARMED!', '#d0a8ff', 11);
         } else {
           const dmg = Math.ceil(heroDamage() * 2.5);
