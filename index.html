@@ -2335,7 +2335,7 @@
         <div class="reliquary-grid" id="lantern-themes-grid" style="max-height:none;overflow:visible;margin-bottom:4px"></div>
       </div>
     </div>
-      <div class="hub-version">v0.9.30</div>
+      <div class="hub-version">v0.9.33</div>
     </div>
   </div>
 </div>
@@ -2848,7 +2848,7 @@
     },
     weaver: {
       name:'Wick-Weaver', icon:'🕸️',
-      desc:'Lasso & snag wraith — no standard auto-attack! Your trailing Silk Wake snags & slows foes (priming them) without killing them. Close a loop to Cinch for 3× ATK (+50% vs Snagged, +25% per extra foe, executes <35% HP) & 0.5s i-frames! Skill: Flash-Spool phases through foes (+45% SPD) with a blazing trail.',
+      desc:'Lasso & root wraith — no standard auto-attack! Your trailing Silk Wake roots non-boss foes (1.2s) without killing them so you can cleanly circle them. Close a loop to Cinch for 3× ATK (+25% per extra foe) & recharge a 1-hit Silk Shroud! Skill: Flash-Spool phases through foes (+45% SPD).',
       color:'#ff8fab', scaleDark:'#591d38', scaleMid:'#b8456e', scaleHi:'#ffb3c6', eye:'#e6fbff',
       baseDamage:2,
       maxRange:4,
@@ -3692,10 +3692,10 @@
   let warriorRamGuardTime=0;
   let warriorRamFrenzyTime=0;
   let oilTurret = null;
-  let flashSpoolTime = 0, cinchCooldown = 0, loomAnchors = [], silkTrail = [];
+  let flashSpoolTime = 0, cinchCooldown = 0, silkShroud = false, loomAnchors = [], silkTrail = [];
   function maxSilkTrailLen() {
-    const tailBase = Math.max(3, snake.length);
-    return tailBase + 3 + (stats.range || 2) * 2;
+    const tailBase = Math.max(4, snake.length);
+    return tailBase + 10 + (stats.range || 2) * 3;
   }
   function pointInLoop(px, py, poly) {
     let inside = false;
@@ -3730,6 +3730,10 @@
     if (!trapped.length) return false;
     cinchCooldown = 0.65;
     invulnTime = Math.max(invulnTime, 0.5);
+    if (!silkShroud) {
+      silkShroud = true;
+      if (snake.length) addFloatingText(snake[0].x, snake[0].y, 'SILK SHROUD!', '#ffb3c6', 11);
+    }
     if (skillCooldown > 0) {
       skillCooldown = Math.max(0, skillCooldown - 2.5);
       updateSkillButton();
@@ -3741,11 +3745,8 @@
     sfx.slam(); triggerShake(4.2, 0.22); triggerHitStop(0.045);
     trapped.forEach(e => {
       if (e.disguised) revealMimic(e);
-      const wasSnagged = (e.snaggedRemaining || 0) > 0;
-      e.snaggedRemaining = 0;
-      const dmg = wasSnagged ? Math.ceil(baseDmg * 1.5) : baseDmg;
-      const execSnagged = wasSnagged && !e.isBoss && (e.hp - dmg) > 0 && ((e.hp - dmg) / Math.max(1, e.maxHp) <= 0.35);
-      e.hp = execSnagged ? 0 : (e.hp - dmg);
+      const dmg = baseDmg;
+      e.hp -= dmg;
       e.hitFlash = 0.18;
       // Yank non-boss foes 1 tile toward the center of the loop
       if (!e.isBoss && e.hp > 0) {
@@ -3757,7 +3758,7 @@
       if (currentJob === 'marionette') {
         if (!e.isBoss) {
           e.charmedRemaining = 5.0;
-          addFloatingText(e.x, e.y, execSnagged ? 'SNAG EXEC!' : `CHARMED -${dmg}!`, '#d0a8ff', 12);
+          addFloatingText(e.x, e.y, `CHARMED -${dmg}!`, '#d0a8ff', 12);
         } else {
           if (e.bossType !== 'voidWyrm') {
             const nx = e.x + Math.sign(cx - e.x), ny = e.y + Math.sign(cy - e.y);
@@ -3769,8 +3770,8 @@
       } else {
         if (!e.isBoss) e.freezeRemaining = Math.max(e.freezeRemaining || 0, 1.5);
         else if (!(e.controlImmune > 0)) { e.slowRemaining = Math.max(e.slowRemaining || 0, 2.0); e.controlImmune = 4; }
-        const txt = execSnagged ? 'SNAG EXEC!' : (wasSnagged ? `SNAG CINCH -${dmg}!` : (isBlazing ? `BLAZE CINCH -${dmg}!` : `CINCH -${dmg}!`));
-        const col = execSnagged ? '#ffd166' : (wasSnagged ? '#ff8fab' : (isBlazing ? '#ffd166' : '#ffb3c6'));
+        const txt = isBlazing ? `BLAZE CINCH -${dmg}!` : `CINCH -${dmg}!`;
+        const col = isBlazing ? '#ffd166' : '#ffb3c6';
         addFloatingText(e.x, e.y, txt, col, 12);
       }
       if (currentJob === 'razor') applyBurn(e, Math.max(2, Math.ceil(heroDamage() * 0.5)), 3.5);
@@ -5690,7 +5691,7 @@
         : (key === 'mage'
           ? `<div class="cd-feature passive mage"><strong>Passive · Mana Surge:</strong> Every ${MAGE_SURGE_CD.toFixed(0)}s, your next attack fires an overcharged orb for 2× DMG (with 1-tile splash) and shaves ${MAGE_SURGE_CDR.toFixed(0)}s off your Skill CD. Upgrades inside every Fumer job.</div>`
           : (key === 'weaver'
-            ? `<div class="cd-feature passive"><strong>Passive · Silk Snag & Cinch:</strong> Starts with +1 lantern & high SPD (9). Your trailing silk wake snags & slows foes to set up loops; closing a loop snaps shut for 3× ATK (+50% vs Snagged, +25% per foe), freezes, grants 0.5s i-frames & shaves 2.5s off Skill CD!</div>`
+            ? `<div class="cd-feature passive"><strong>Passive · Silk Root & Shroud:</strong> Starts with +1 lantern & high SPD (9). Your trailing silk wake roots foes (1.2s) to set up clean loops; closing a loop snaps shut for 3× ATK (+25% per foe), refreshes a 1-hit Silk Shroud, grants 0.5s i-frames & shaves 2.5s off Skill CD!</div>`
             : '')));
     box.style.borderColor = c.color + '88';
     box.innerHTML = `
@@ -6078,6 +6079,7 @@
     devourForm = 'tallow';
     flashSpoolTime = 0;
     cinchCooldown = 0;
+    silkShroud = false;
     loomAnchors = [];
     silkTrail = [];
     wardstoneTime=0; battleTonicTime=0; atkBoostTime=0; xpElixirTime=0;
@@ -6303,6 +6305,18 @@
     if(invulnTime>0) return false;
     if(chosen === 'warrior' && warriorRamGuardTime > 0) {
       addFloatingText(snake[0].x, snake[0].y, 'WARD FLAME!', '#9be8ff', 11);
+      return false;
+    }
+    if(chosen === 'weaver' && silkShroud) {
+      silkShroud = false;
+      invulnTime = 1.2;
+      sfx.relic();
+      if(snake.length) {
+        attackEffects.push({ cx: snake[0].x, cy: snake[0].y, r: 1.15, kind: 'shieldBreak', ttl: 0.42, maxTtl: 0.42 });
+        addFloatingText(snake[0].x, snake[0].y, 'SILK SHROUD!', '#ffb3c6', 12);
+      }
+      $('status').textContent = '🕸️ Silk Shroud absorbed the hit! Land another Cinch to recharge it.';
+      updateHud();
       return false;
     }
     if(wardstoneTime > 0) {
@@ -9037,6 +9051,9 @@
       }
     }
     if(chosen === 'weaver') {
+      if (silkShroud) {
+        badges.push(`<span class="relic-pill ward">🕸️ Silk Shroud</span>`);
+      }
       if (flashSpoolTime > 0.05) {
         const rem = Math.ceil(flashSpoolTime);
         badges.push(`<span class="relic-pill ram ${rem <= 1 ? 'job-ending' : ''}">🕸️ Spool ${rem}s</span>`);
@@ -9935,16 +9952,6 @@
         ctx.fillStyle = '#ffe082';
         ctx.fillRect(Math.round(ex + 5), Math.round(ey + 8 - flicker), 2, 3);
         ctx.fillRect(Math.round(ex + CELL - 7), Math.round(ey + 10 + flicker), 2, 3);
-      }
-      if((e.snaggedRemaining || 0) > 0) {
-        ctx.save();
-        ctx.strokeStyle = '#ff8fab';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([4, 2]);
-        ctx.beginPath();
-        ctx.arc(Math.round(ex + CELL / 2), Math.round(ey + CELL / 2), CELL * 0.46, -visualTime * 3.5, -visualTime * 3.5 + Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
       }
       if((e.fumeMarkRemaining || 0) > 0) {
         ctx.save();
@@ -11085,7 +11092,7 @@
       if (cinchCooldown > 0) cinchCooldown = Math.max(0, cinchCooldown - frameDt);
       enemies.forEach(e => {
         if (e.charmedRemaining > 0) e.charmedRemaining = Math.max(0, e.charmedRemaining - frameDt);
-        if (e.snaggedRemaining > 0) e.snaggedRemaining = Math.max(0, e.snaggedRemaining - frameDt);
+        if (e.snagRootImmune > 0) e.snagRootImmune = Math.max(0, e.snagRootImmune - frameDt);
       });
       if (chosen === 'weaver' && silkTrail.length > 1) {
         const sliceCd = Math.max(0.16, 0.52 - (stats.atkspd || 6) * 0.018);
@@ -11100,13 +11107,11 @@
             e.wireHitCd = sliceCd;
             if (e.disguised) revealMimic(e);
             const isBlaze = !!hitNode.blazing;
-            const wasSnagged = (e.snaggedRemaining || 0) > 0;
-            e.snaggedRemaining = 4.0;
-            if (!e.isBoss) {
-              e.slowRemaining = Math.max(e.slowRemaining || 0, 2.0);
-            } else if (!(e.controlImmune > 0)) {
-              e.slowRemaining = Math.max(e.slowRemaining || 0, 1.2);
-              e.controlImmune = 5;
+            let justRooted = false;
+            if (!e.isBoss && !(e.snagRootImmune > 0)) {
+              e.freezeRemaining = Math.max(e.freezeRemaining || 0, 1.2);
+              e.snagRootImmune = 4.5;
+              justRooted = true;
             }
             if (currentJob === 'razor') {
               const dmg = Math.max(1, Math.ceil(razorBase * (isBlaze ? 1.6 : 1.0)));
@@ -11117,9 +11122,9 @@
               const dmg = Math.max(1, Math.ceil(heroDamage() * 0.5));
               e.hp -= dmg; e.hitFlash = 0.08; wireHitAny = true;
               addFloatingText(e.x, e.y, `SEAR -${dmg}`, '#ffd166', 9);
-            } else if (!wasSnagged) {
-              e.hitFlash = 0.06;
-              addFloatingText(e.x, e.y, 'SNAGGED!', '#ffb3c6', 9);
+            } else if (justRooted) {
+              e.hitFlash = 0.08;
+              addFloatingText(e.x, e.y, 'ROOTED!', '#ff8fab', 9);
             }
           }
         });
