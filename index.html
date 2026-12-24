@@ -2335,7 +2335,7 @@
         <div class="reliquary-grid" id="lantern-themes-grid" style="max-height:none;overflow:visible;margin-bottom:4px"></div>
       </div>
     </div>
-      <div class="hub-version">v0.9.27</div>
+      <div class="hub-version">v0.9.28</div>
     </div>
   </div>
 </div>
@@ -3694,7 +3694,8 @@
   let oilTurret = null;
   let flashSpoolTime = 0, cinchCooldown = 0, loomAnchors = [], silkTrail = [];
   function maxSilkTrailLen() {
-    return 6 + (stats.range || 2) * 2;
+    const tailBase = Math.max(3, snake.length);
+    return tailBase + 3 + (stats.range || 2) * 2;
   }
   function pointInLoop(px, py, poly) {
     let inside = false;
@@ -5066,36 +5067,38 @@
     const eq = getEquippedSkin();
     if (getSkinLevel(eq.id) < 2) return;
     const styles = {
-      default:  { col:'#9be8ff', shape:'dot',    vy:-18, size:5 },
-      pumpkin:  { col:'#ff8c38', shape:'ember',  vy:-24, size:5 },
-      blackcat: { col:'#ffd166', shape:'star',   vy:-14, size:7 },
-      gilded:   { col:'#ffe294', shape:'glint',  vy:-16, size:6 },
-      cultist:  { col:'#ff5d73', shape:'ember',  vy:-20, size:5 },
-      moth:     { col:'#cba8ff', shape:'dot',    vy:-14, size:5 },
-      bones:    { col:'#dfe9ff', shape:'shard',  vy:12,  size:5 },
-      frost:    { col:'#b8f0ff', shape:'snow',   vy:16,  size:6 },
-      seraph:   { col:`hsl(${Math.floor((visualTime*140)%360)},95%,75%)`, shape:'star', vy:-15, size:7 },
-      astral:   { col:'#b59cff', shape:'star',   vy:-16, size:7 },
-      duck:     { col:'#c8f8ff', shape:'bubble', vy:-22, size:6 },
-      unicorn:  { col:['#ff9be8','#7ce8ff','#ffd166'][Math.floor(Math.random()*3)], shape:'star', vy:-18, size:7 },
-      scarab:   { col:Math.random()<0.65?'#ffd166':'#7ef59b', shape:'glint', vy:-15, size:6 },
-      storm:    { col:Math.random()<0.55?'#62e6ff':'#ffe082', shape:'spark', vy:-10, size:7 },
-      cinder_sov:    { col:Math.random()<0.5?'#ff6a2b':'#ffd166', shape:'ember', vy:-24, size:6 },
-      hollow_lich:   { col:Math.random()<0.5?'#6ef0be':'#9be8ff', shape:'shard', vy:-18, size:6 },
-      gilded_seraph: { col:`hsl(${Math.floor((visualTime*180)%360)},96%,74%)`, shape:'star', vy:-18, size:7 }
+      default:  { col:'#9be8ff', shape:'dot',    vy:-20, size:7 },
+      pumpkin:  { col:'#ff8c38', shape:'ember',  vy:-28, size:7 },
+      blackcat: { col:'#ffd166', shape:'star',   vy:-16, size:9 },
+      gilded:   { col:'#ffe294', shape:'glint',  vy:-18, size:9 },
+      cultist:  { col:'#ff5d73', shape:'ember',  vy:-24, size:7 },
+      moth:     { col:'#cba8ff', shape:'dot',    vy:-16, size:7 },
+      bones:    { col:'#dfe9ff', shape:'shard',  vy:14,  size:7 },
+      frost:    { col:'#b8f0ff', shape:'snow',   vy:18,  size:8 },
+      seraph:   { col:`hsl(${Math.floor((visualTime*140)%360)},95%,75%)`, shape:'star', vy:-18, size:10 },
+      astral:   { col:'#b59cff', shape:'star',   vy:-18, size:9 },
+      duck:     { col:'#c8f8ff', shape:'bubble', vy:-24, size:8 },
+      unicorn:  { col:['#ff9be8','#7ce8ff','#ffd166'][Math.floor(Math.random()*3)], shape:'star', vy:-20, size:10 },
+      scarab:   { col:Math.random()<0.65?'#ffd166':'#7ef59b', shape:'glint', vy:-18, size:9 },
+      storm:    { col:Math.random()<0.55?'#62e6ff':'#ffe082', shape:'spark', vy:-12, size:9 },
+      cinder_sov:    { col:Math.random()<0.5?'#ff6a2b':'#ffd166', shape:'ember', vy:-28, size:8 },
+      hollow_lich:   { col:Math.random()<0.5?'#6ef0be':'#9be8ff', shape:'shard', vy:-20, size:8 },
+      gilded_seraph: { col:`hsl(${Math.floor((visualTime*180)%360)},96%,74%)`, shape:'star', vy:-20, size:10 }
     };
     const st = styles[eq.id] || styles.default;
-    const ox = -dir.x * 8, oy = -dir.y * 8;
-    const px = gx * CELL + CELL / 2 + ox + (Math.random() * 20 - 10);
-    const py = gy * CELL + CELL / 2 + oy + (Math.random() * 20 - 10);
+    const perpX = -dir.y, perpY = dir.x;
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const spread = 8 + Math.random() * 10;
+    const px = gx * CELL + CELL / 2 - dir.x * 10 + perpX * side * spread;
+    const py = gy * CELL + CELL / 2 - dir.y * 10 + perpY * side * spread;
     skinParticles.push({
       x: px, y: py,
-      vx: -dir.x * 10 + (Math.random() * 24 - 12),
-      vy: st.vy - dir.y * 10 + (Math.random() * 12 - 6),
+      vx: -dir.x * 16 + perpX * side * (16 + Math.random() * 14),
+      vy: st.vy - dir.y * 16 + perpY * side * (16 + Math.random() * 14),
       col: st.col, shape: st.shape, size: st.size,
-      ttl: 0.9, maxTtl: 0.9
+      ttl: 1.05, maxTtl: 1.05
     });
-    if (skinParticles.length > 80) skinParticles.shift();
+    if (skinParticles.length > 110) skinParticles.shift();
   }
   let waxSlowTime=0, dimmedTime=0;
   let reviveUsed=false, earlyReviveUsed=false, reviveToastTimer=null, campfireTile=null, campfireOpen=false, campfireDiscountActive=false, victoryOpen=false, victoryBossSpawned=false, victoryClaimed=false, endlessMode=false, endlessTier=0, runEmbersEarned=0;
@@ -9431,21 +9434,29 @@
       }, p.x * CELL, p.y * CELL, 3);
     });
 
-    // Wick-Weaver Lingering Silk Trail
+    // Wick-Weaver Lingering Silk Trail (active lethal thread trails behind you)
     if (chosen === 'weaver' && silkTrail.length > 1) {
       const baseCol = currentJob === 'razor' ? '#ff5d73' : (currentJob === 'loom' ? '#ffd166' : (currentJob === 'marionette' ? '#d0a8ff' : '#ff8fab'));
       ctx.save();
       ctx.lineCap = 'round';
-      for (let si = 0; si < silkTrail.length - 1; si++) {
+      for (let si = 1; si < silkTrail.length; si++) {
+        const pt = silkTrail[si];
+        const fade = 1 - (si / silkTrail.length) * 0.6;
+        const col = pt.blazing ? '#ffd166' : baseCol;
+        ctx.globalAlpha = fade * (pt.blazing ? 0.28 : 0.16);
+        ctx.fillStyle = col;
+        ctx.fillRect(pt.x * CELL + 4, pt.y * CELL + 4, CELL - 8, CELL - 8);
+      }
+      for (let si = 1; si < silkTrail.length - 1; si++) {
         const a = silkTrail[si], b = silkTrail[si + 1];
         if (Math.abs(a.x - b.x) > 2 || Math.abs(a.y - b.y) > 2) continue;
-        const fade = 1 - (si / silkTrail.length) * 0.65;
+        const fade = 1 - (si / silkTrail.length) * 0.55;
         const col = a.blazing ? '#ffd166' : baseCol;
         ctx.globalAlpha = fade;
         ctx.strokeStyle = col;
-        ctx.lineWidth = a.blazing ? 5 : 3;
+        ctx.lineWidth = a.blazing ? 6 : 4;
         ctx.shadowColor = col;
-        ctx.shadowBlur = a.blazing ? 14 : 8;
+        ctx.shadowBlur = a.blazing ? 14 : 9;
         ctx.beginPath();
         ctx.moveTo(a.x * CELL + CELL / 2, a.y * CELL + CELL / 2);
         ctx.lineTo(b.x * CELL + CELL / 2, b.y * CELL + CELL / 2);
@@ -9986,45 +9997,7 @@
 
     });
 
-    // Skin Lv2 custom particle trails
-    skinParticles.forEach(p => {
-      const a = Math.max(0, p.ttl / p.maxTtl);
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, a * 1.05);
-      ctx.shadowColor = p.col;
-      ctx.shadowBlur = 8;
-      const x = Math.round(p.x), y = Math.round(p.y), s = p.size;
-      if (p.shape === 'bubble') {
-        ctx.strokeStyle = p.col;
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(x, y, s * 0.75, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(x - 2, y - 2, 2, 2);
-      } else if (p.shape === 'star' || p.shape === 'glint') {
-        ctx.fillStyle = p.col;
-        ctx.fillRect(x - Math.round(s / 2), y - 1, s, 3);
-        ctx.fillRect(x - 1, y - Math.round(s / 2), 3, s);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(x - 1, y - 1, 2, 2);
-      } else if (p.shape === 'snow') {
-        ctx.fillStyle = p.col;
-        ctx.fillRect(x - 3, y - 1, 7, 2);
-        ctx.fillRect(x - 1, y - 3, 2, 7);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(x - 1, y - 1, 2, 2);
-      } else if (p.shape === 'spark') {
-        ctx.strokeStyle = p.col; ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(x - 4, y - 3); ctx.lineTo(x, y); ctx.lineTo(x + 4, y + 3);
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = p.col;
-        ctx.fillRect(x - Math.round(s / 2), y - Math.round(s / 2), s, s);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(x - 1, y - 1, 2, 2);
-      }
-      ctx.restore();
-    });
+    // (Skin Lv2 particle trails rendered above snake below)
 
     ctx.save();
     if (typeof drawPartnerGhost === 'function') drawPartnerGhost();
@@ -10124,6 +10097,51 @@
       }
     }
     ctx.restore();
+
+    // Skin Lv2 custom particle trails (rendered above wraith & lanterns for clear visibility)
+    skinParticles.forEach(p => {
+      const a = Math.max(0, p.ttl / p.maxTtl);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, a * 1.15);
+      ctx.shadowColor = p.col;
+      ctx.shadowBlur = 12;
+      const x = Math.round(p.x), y = Math.round(p.y), s = Math.max(4, Math.round(p.size * (0.55 + a * 0.55)));
+      if (p.shape === 'bubble') {
+        ctx.fillStyle = p.col + '44';
+        ctx.beginPath(); ctx.arc(x, y, s * 0.65, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = p.col;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x - 2, y - 3, 2, 2);
+      } else if (p.shape === 'star' || p.shape === 'glint') {
+        ctx.fillStyle = p.col;
+        ctx.fillRect(x - Math.round(s / 2), y - 1, s, 3);
+        ctx.fillRect(x - 1, y - Math.round(s / 2), 3, s);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x - 1, y - 1, 3, 3);
+      } else if (p.shape === 'snow') {
+        ctx.fillStyle = p.col;
+        ctx.fillRect(x - Math.round(s / 2), y - 1, s, 2);
+        ctx.fillRect(x - 1, y - Math.round(s / 2), 2, s);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x - 1, y - 1, 2, 2);
+      } else if (p.shape === 'spark') {
+        ctx.strokeStyle = p.col; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(x - 5, y - 4); ctx.lineTo(x, y); ctx.lineTo(x + 5, y + 4);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x - 1, y - 1, 2, 2);
+      } else {
+        ctx.fillStyle = p.col;
+        ctx.fillRect(x - Math.round(s / 2), y - Math.round(s / 2), s, s);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x - 1, y - 1, 3, 3);
+      }
+      ctx.restore();
+    });
+
     drawWarriorRamReadyIcon(alpha);
     drawArcherVolleyReadyIcon(alpha);
     drawMageSurgeReadyIcon(alpha);
@@ -11042,7 +11060,8 @@
         enemies.forEach(e => {
           if (e.hp <= 0 || isUntargetable(e)) return;
           if (e.wireHitCd > 0) { e.wireHitCd = Math.max(0, e.wireHitCd - frameDt); return; }
-          const hitNode = silkTrail.find((pt, idx) => idx > 0 && Math.abs(pt.x - e.x) + Math.abs(pt.y - e.y) <= 1);
+          const onHead = !!(snake.length && e.x === snake[0].x && e.y === snake[0].y);
+          const hitNode = onHead ? null : silkTrail.find((pt, idx) => idx >= 1 && pt.x === e.x && pt.y === e.y);
           if (hitNode) {
             e.wireHitCd = sliceCd;
             if (e.disguised) revealMimic(e);
