@@ -1564,6 +1564,56 @@
   .hub-curr-pill.shards { border-color:#8a56cc; color:#e0b8ff; }
   .hub-curr-pill.embers { border-color:#e67e38; color:#ffd199; }
   .hub-curr-pill.torment { border-color:#ff5d73; color:#ffb3be; }
+  .daily-seed-box {
+    margin:0 0 11px;
+    padding:8px 10px;
+    background:linear-gradient(180deg, #161124, #0d0a18);
+    border:1.5px solid #9d74e6;
+    border-radius:6px;
+    text-align:left;
+    box-shadow:0 0 14px #9d74e626;
+  }
+  .daily-seed-head {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:6px;
+    flex-wrap:wrap;
+    font-family:'Silkscreen', ui-monospace, monospace;
+    font-size:8.5px;
+    color:#e0c4ff;
+    margin-bottom:5px;
+  }
+  .daily-seed-rules {
+    font-size:10px;
+    color:var(--bone);
+    line-height:1.35;
+    margin-bottom:7px;
+  }
+  .daily-seed-rules b { color:#ffd166; }
+  .daily-seed-foot {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .daily-seed-best {
+    font-family:'Silkscreen', ui-monospace, monospace;
+    font-size:8.5px;
+    color:var(--soul);
+  }
+  .daily-seed-btn {
+    flex:0 0 auto;
+    padding:6px 14px;
+    font-size:9.5px;
+    border-radius:999px;
+    border:1.5px solid #d28cff;
+    background:linear-gradient(180deg,#4c2a80,#2c164d);
+    color:#fff4ff;
+    font-family:'Silkscreen', ui-monospace, monospace;
+  }
+  .daily-seed-btn:hover { border-color:#f0c4ff; }
+  .relic-pill.daily { border-color:#d28cff; color:#f0d9ff; background:#211238; box-shadow:0 0 8px #d28cff44; }
   .torment-box {
     margin:0 0 11px;
     padding:8px 10px;
@@ -2090,6 +2140,17 @@
           <button type="button" class="torment-btn" data-torment="crucible" style="grid-column:1/-1"><b>👁️ Dread Crucible (+40%)</b>3× Elite Boss odds (15%) & Witching Surge starts at LV 6</button>
         </div>
       </div>
+      <div class="daily-seed-box" id="daily-seed-box">
+        <div class="daily-seed-head">
+          <span id="daily-seed-title">🎲 DAILY CURSED SEED</span>
+          <span id="daily-seed-aspect" style="color:var(--gold)">Aspect: —</span>
+        </div>
+        <div class="daily-seed-rules" id="daily-seed-rules">Loading today's seed...</div>
+        <div class="daily-seed-foot">
+          <span class="daily-seed-best" id="daily-seed-best">Today's Best: —</span>
+          <button type="button" class="daily-seed-btn" id="play-daily-btn">🎲 Play Daily Seed</button>
+        </div>
+      </div>
       <div class="class-actions">
         <button type="button" class="btn pill skin-btn" id="open-skin-screen-btn">
           <span>🎭 Skins</span>
@@ -2124,7 +2185,7 @@
       <div id="reliquary-slot-box" style="margin-bottom:8px"></div>
       <div class="reliquary-grid" id="reliquary-grid"></div>
     </div>
-      <div class="hub-version">v0.9.20</div>
+      <div class="hub-version">v0.9.22</div>
     </div>
   </div>
 </div>
@@ -2613,13 +2674,13 @@
     },
     weaver: {
       name:'Wick-Weaver', icon:'🕸️',
-      desc:'Trail & geometry wraith. Starts with +1 tethered lantern. A glowing taut wire connects your lanterns, slicing foes that touch it. Passive: Cinch — looping around foes snaps the wire shut for 3× ATK & freezes them. Skill: Flash-Spool grants 3s Spectral phasing & +40% SPD.',
+      desc:'Pure trail & lasso wraith — no standard auto-attack! Leaves a lingering Silk Trail (length scales with RANGE, slice speed with ATK SPD). Cross your own trail safely to snap loops shut for 3× ATK (+AOE bursts) & stun! Skill: Flash-Spool phases through foes (+45% SPD) with a 2× blazing trail.',
       color:'#ff8fab', scaleDark:'#591d38', scaleMid:'#b8456e', scaleHi:'#ffb3c6', eye:'#e6fbff',
       baseDamage:2,
       maxRange:4,
       aoeSteps:[1, 2, 3],
       skillName:'🕸️ Flash-Spool',
-      skillDesc:'3s Spectral phasing (pass through foes & tail) +40% SPD to loop foes (Key: E)',
+      skillDesc:'3s phase through foes (+45% SPD) & drop a 2× DMG blazing silk trail (Key: E)',
       stats:{atk:2, range:2, spd:7, atkspd:6, aoe:1, cdr:0, crit:5}
     }
   };
@@ -3367,6 +3428,84 @@
     phase: i * 0.7
   }));
 
+  // --- Daily Cursed Seed ---
+  const DAILY_BEST_KEY = 'plusQuestDailyBestV1';
+  const DAILY_RULES = [
+    { id:'fast',     name:'Hyper-Vigil',   desc:'+30% Move SPD & +30% ATK SPD, foes move faster' },
+    { id:'enraged',  name:'Blood Moon',    desc:'All regular foes spawn Enraged; +50% XP gain' },
+    { id:'market',   name:'Gilded Market', desc:'Crown Market -50% off; start with 0 Crowns, bosses drop 1.5× Crowns' },
+    { id:'glass',    name:'Glass Cannon',  desc:'+75% ATK damage, but max Tethered Lanterns capped at 1 (2 for Pyrebound/Weaver)' },
+    { id:'bossrush', name:'Boss Rush',     desc:'Bosses unlock at LV 2 & arrive 2× faster; +2× Warden Embers' },
+    { id:'relics',   name:'Relic Flood',   desc:'Start with Bell Lv1 & Hourglass Lv1; 2× boss relic odds' },
+    { id:'double',   name:'Double Trouble',desc:'Twin Bosses from Foe LV 1; +40% Soul Shards' },
+    { id:'crit',     name:'Crit Frenzy',   desc:'+35% Crit Rate & 2× Crit DMG, but Skill CD +5s' }
+  ];
+  let dailyModeActive = false;
+  let dailyConfig = null;
+  function todayDateKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+  function makeSeededRng(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return function() {
+      h += 0x6D2B79F5;
+      let t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function getTodayDailyConfig() {
+    const dateKey = todayDateKey();
+    const rng = makeSeededRng('LW-DAILY-' + dateKey);
+    const aspects = ['warrior', 'archer', 'mage', 'weaver'];
+    const aspect = aspects[Math.floor(rng() * aspects.length)];
+    const pool = DAILY_RULES.slice();
+    const r1 = pool.splice(Math.floor(rng() * pool.length), 1)[0];
+    const r2 = pool.splice(Math.floor(rng() * pool.length), 1)[0];
+    return { dateKey, aspect, rules: [r1, r2] };
+  }
+  function hasDailyRule(ruleId) {
+    return !!(dailyModeActive && dailyConfig && dailyConfig.rules.some(r => r.id === ruleId));
+  }
+  function loadDailyBest() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(DAILY_BEST_KEY)) || {};
+      return raw[todayDateKey()] || 0;
+    } catch (_) { return 0; }
+  }
+  function saveDailyBest(lvl) {
+    try {
+      const key = todayDateKey();
+      const raw = JSON.parse(localStorage.getItem(DAILY_BEST_KEY)) || {};
+      if (lvl > (raw[key] || 0)) {
+        raw[key] = lvl;
+        localStorage.setItem(DAILY_BEST_KEY, JSON.stringify(raw));
+      }
+    } catch (_) {}
+  }
+  function renderDailySeedCard() {
+    const cfg = getTodayDailyConfig();
+    const titleEl = $('daily-seed-title');
+    const aspEl = $('daily-seed-aspect');
+    const rulesEl = $('daily-seed-rules');
+    const bestEl = $('daily-seed-best');
+    if (!titleEl) return;
+    const c = classes[cfg.aspect] || classes.warrior;
+    titleEl.textContent = `🎲 DAILY SEED · ${cfg.dateKey}`;
+    aspEl.textContent = `${c.icon} ${c.name}`;
+    rulesEl.innerHTML = cfg.rules.map(r => `<div>• <b>${r.name}:</b> ${r.desc}</div>`).join('');
+    const dBest = loadDailyBest();
+    bestEl.textContent = dBest > 0 ? `Today's Best: LV ${dBest}` : `Today's Best: —`;
+  }
+
   let chosen='warrior', snake=[], prevSnake=[], dir={x:1,y:0}, dirQueue=[], food={x:13,y:10};
   let running=false, paused=false, pausePage=0, gameStarted=false, gameOver=false, awaitingDirection=false, shopOpen=false, cursedShopOpen=false, settingsOpen=false, settingsWasRunning=false, resetConfirmOpen=false, resetWasRunning=false;
   let level=1, xp=0, eaten=0, coins=0, bodyPartsBought=0, moltsBought=0, tomesBought=0, tomePurchasedLevel=-1, startingMaxBodies=2, invulnTime=0, playerStunTime=0, stats={}, aoeUpgradeLevel=0, best=Number(localStorage.getItem('plusQuestBestLevel')||0);
@@ -3379,7 +3518,10 @@
   let warriorRamGuardTime=0;
   let warriorRamFrenzyTime=0;
   let oilTurret = null;
-  let flashSpoolTime = 0, cinchCooldown = 0, loomAnchors = [];
+  let flashSpoolTime = 0, cinchCooldown = 0, loomAnchors = [], silkTrail = [];
+  function maxSilkTrailLen() {
+    return 6 + (stats.range || 2) * 2;
+  }
   function pointInLoop(px, py, poly) {
     let inside = false;
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -3390,48 +3532,82 @@
     }
     return inside;
   }
-  function checkWeaverCinch() {
-    if (chosen !== 'weaver' || cinchCooldown > 0.05 || snake.length < 4) return;
-    const h = snake[0];
-    let loopIdx = -1;
-    for (let i = 3; i < snake.length; i++) {
-      if (Math.abs(snake[i].x - h.x) + Math.abs(snake[i].y - h.y) <= 1) {
-        loopIdx = i;
-        break;
-      }
-    }
-    if (loopIdx === -1) return;
-    const poly = snake.slice(0, loopIdx + 1);
+  function snapWeaverPolygon(poly, isBlazing=false) {
+    if (!poly || poly.length < 3) return false;
     let minX = N, maxX = -1, minY = N, maxY = -1;
-    poly.forEach(p => { if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x; if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y; });
-    if (maxX - minX > N - 4 || maxY - minY > N - 4) return;
+    for (let i = 0; i < poly.length; i++) {
+      const p = poly[i];
+      if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+      if (i > 0 && (Math.abs(p.x - poly[i - 1].x) > 3 || Math.abs(p.y - poly[i - 1].y) > 3)) return false;
+    }
+    if (maxX - minX > N - 4 || maxY - minY > N - 4) return false;
+    const cx = Math.round((minX + maxX) / 2), cy = Math.round((minY + maxY) / 2);
     const trapped = enemies.filter(e => !isUntargetable(e) && e.hp > 0 && (
       pointInLoop(e.x, e.y, poly) ||
-      (e.x >= minX && e.x <= maxX && e.y >= minY && e.y <= maxY && Math.hypot(e.x - (minX + maxX) / 2, e.y - (minY + maxY) / 2) <= Math.max(1.2, (maxX - minX + maxY - minY) * 0.35))
+      poly.some(p => p.x === e.x && p.y === e.y)
     ));
-    if (!trapped.length) return;
-    cinchCooldown = 1.5;
-    const cinchMult = masteryLevel('weaver') >= 3 ? 3.5 : 3.0;
+    attackEffects.push({
+      poly: poly.map(p => ({ x: p.x, y: p.y })),
+      color: isBlazing ? '#ffd166' : (currentJob === 'razor' ? '#ff5d73' : (currentJob === 'marionette' ? '#d0a8ff' : '#ff8fab')),
+      kind: 'silkLoop', ttl: 0.42, maxTtl: 0.42
+    });
+    if (!trapped.length) return false;
+    cinchCooldown = 0.65;
+    const aoeBonus = 1 + Math.max(0, (stats.aoe || 1) - 1) * 0.30;
+    const cinchMult = (masteryLevel('weaver') >= 3 ? 3.5 : 3.0) * aoeBonus * (isBlazing ? 1.35 : 1.0);
     const dmg = Math.ceil(heroDamage() * cinchMult);
     sfx.slam(); triggerShake(4.2, 0.22); triggerHitStop(0.045);
     trapped.forEach(e => {
       if (e.disguised) revealMimic(e);
       e.hp -= dmg; e.hitFlash = 0.18;
-      if (currentJob === 'marionette' && !e.isBoss) {
-        e.charmedRemaining = 5.0;
-        addFloatingText(e.x, e.y, `CHARMED -${dmg}!`, '#d0a8ff', 12);
+      if (currentJob === 'marionette') {
+        if (!e.isBoss) {
+          e.charmedRemaining = 5.0;
+          addFloatingText(e.x, e.y, `CHARMED -${dmg}!`, '#d0a8ff', 12);
+        } else {
+          if (e.bossType !== 'voidWyrm') {
+            const nx = e.x + Math.sign(cx - e.x), ny = e.y + Math.sign(cy - e.y);
+            if (!snake.some(s => s.x === nx && s.y === ny)) { e.x = nx; e.y = ny; }
+          }
+          if (!(e.controlImmune > 0)) { e.slowRemaining = Math.max(e.slowRemaining || 0, 2.0); e.controlImmune = 4; }
+          addFloatingText(e.x, e.y, `YANKED -${dmg}!`, '#d0a8ff', 12);
+        }
       } else {
         if (!e.isBoss) e.freezeRemaining = Math.max(e.freezeRemaining || 0, 1.5);
         else if (!(e.controlImmune > 0)) { e.slowRemaining = Math.max(e.slowRemaining || 0, 2.0); e.controlImmune = 4; }
-        addFloatingText(e.x, e.y, `CINCH -${dmg}!`, '#ff8fab', 12);
+        addFloatingText(e.x, e.y, isBlazing ? `BLAZE CINCH -${dmg}!` : `CINCH -${dmg}!`, isBlazing ? '#ffd166' : '#ff8fab', 12);
       }
-      if (currentJob === 'razor') applyBurn(e, Math.max(2, Math.ceil(heroDamage() * 0.4)), 3.0);
+      if (currentJob === 'razor') applyBurn(e, Math.max(2, Math.ceil(heroDamage() * 0.5)), 3.5);
     });
-    attackEffects.push({ cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, r: Math.max(1.5, Math.hypot(maxX - minX, maxY - minY) * 0.5), kind: 'spinRing', ttl: 0.42, maxTtl: 0.42 });
     syncBloodHydras();
     const killed = enemies.filter(e => e.hp <= 0);
-    if (killed.length) handleKilledEnemies(killed, `🕸️ Cinch snapped shut & eliminated ${killed.length}!`);
-    else $('status').textContent = `🕸️ CINCH! Looped ${trapped.length} foe${trapped.length === 1 ? '' : 's'} for ${dmg} dmg!`;
+    if (killed.length) handleKilledEnemies(killed, `🕸️ Loop snapped shut & eliminated ${killed.length}!`);
+    else $('status').textContent = `🕸️ CINCH! Snapped loop around ${trapped.length} foe${trapped.length === 1 ? '' : 's'} for ${dmg} dmg!`;
+    return true;
+  }
+  function checkWeaverCinch() {
+    if (chosen !== 'weaver' || !snake.length) return;
+    const h = snake[0];
+    if (!silkTrail.length || silkTrail[0].x !== h.x || silkTrail[0].y !== h.y) {
+      silkTrail.unshift({ x: h.x, y: h.y, blazing: flashSpoolTime > 0 });
+      const maxLen = maxSilkTrailLen();
+      if (silkTrail.length > maxLen) silkTrail.length = maxLen;
+    }
+    if (cinchCooldown > 0.05 || silkTrail.length < 4) return;
+    let loopIdx = -1;
+    for (let i = 3; i < silkTrail.length; i++) {
+      if (silkTrail[i].x === h.x && silkTrail[i].y === h.y) {
+        loopIdx = i;
+        break;
+      }
+    }
+    if (loopIdx !== -1) {
+      const poly = silkTrail.slice(0, loopIdx + 1);
+      const isBlazing = poly.some(p => p.blazing);
+      snapWeaverPolygon(poly, isBlazing);
+      silkTrail = silkTrail.slice(0, 2);
+    }
   }
   let devourForm = 'tallow';
   const DEVOUR_FORMS = {
@@ -4027,6 +4203,7 @@
   $('close-skin-screen-btn').addEventListener('click', closeSkinScreen);
 
   function renderMetaUI() {
+    renderDailySeedCard();
     const mult = tormentRewardMult();
     if ($('hub-shards-pill')) $('hub-shards-pill').textContent = `✦ Shards: ${meta.shards}`;
     if ($('hub-embers-pill')) $('hub-embers-pill').textContent = `🔥 Embers: ${meta.embers}`;
@@ -4700,6 +4877,7 @@
     const swiftBonus = (meta.perks.swift || 0) * 1.5;
     let cd = Math.max(MIN_SKILL_CD, BASE_SKILL_CD - swiftBonus - (stats.cdr || 0) * CD_STEP);
     if (hasBloodPact) cd = Math.max(4.0, cd * 0.5);
+    if (hasDailyRule('crit')) cd += 5.0;
     return Number(cd.toFixed(1));
   }
   function isJobScreenOpen() {
@@ -4809,14 +4987,14 @@
   }
   function rollHeroHit(target, baseDmg = heroDamage()) {
     let dmg = baseDmg;
-    const effCrit = Math.min(100, (stats.crit || 1) + (hasBerserkerEye ? 30 : 0));
+    const effCrit = Math.min(100, (stats.crit || 1) + (hasBerserkerEye ? 30 : 0) + (hasDailyRule('crit') ? 35 : 0));
     const bossBonus = ((meta.emberUpgrades && meta.emberUpgrades.bossBane) || 0) * 0.15 + ((meta.pyre && meta.pyre.flame) || 0) * 0.05;
     if (target && target.isBoss && bossBonus > 0) {
       dmg = Math.ceil(dmg * (1 + bossBonus));
     }
     const isCrit = Math.random() * 100 < effCrit;
     const pyreCritBonus = ((meta.pyre && meta.pyre.edge) || 0) * 0.05;
-    if (isCrit) dmg = Math.ceil(dmg * (((hasBerserkerEye || currentJob === 'deadeye') ? 2.0 : 1.5) + (stats.overcrit || 0) * 0.15 + pyreCritBonus));
+    if (isCrit) dmg = Math.ceil(dmg * (((hasBerserkerEye || currentJob === 'deadeye' || hasDailyRule('crit')) ? 2.0 : 1.5) + (stats.overcrit || 0) * 0.15 + pyreCritBonus));
     let frontBlocked = false;
     if (target && !target.isBoss && target.kind === 'knight' && snake.length) {
       const h = snake[0];
@@ -4881,6 +5059,7 @@
     return 1 + overdriveStage * 0.16;
   }
   function enragedSpawnChance() {
+    if (hasDailyRule('enraged')) return 1.0;
     if (level < 10) return 0;
     if (level >= 35) return 0.80;
     return Math.min(0.80, 0.02 + Math.pow((level - 10) / 25, 1.25) * 0.78);
@@ -4963,8 +5142,8 @@
   }
   function enemyMoveInterval(tier = currentEnemyTier()) {
     // Slower enemy steps during Lv 1–5; decoupled from player SPD upgrades so leveling SPD purely improves kiting.
-    if (level <= 5) return 4;
-    return tier >= 3 ? 2 : 3;
+    const baseInt = level <= 5 ? 4 : (tier >= 3 ? 2 : 3);
+    return hasDailyRule('fast') ? Math.max(1.5, baseInt * 0.75) : baseInt;
   }
   function regularSpawnDelay(tier = currentEnemyTier()) {
     const earlyBonus = level <= 2 ? 18 : (level <= 5 ? 12 : (level <= 9 ? 6 : 0));
@@ -4976,6 +5155,7 @@
     const mightMult = 1 + (meta.perks.might || 0) * 0.10 + ((meta.pyre && meta.pyre.might) || 0) * 0.03;
     base *= mightMult;
     if (hasGlassFang) base *= 1.5;
+    if (hasDailyRule('glass')) base *= 1.75;
     if (atkBoostTime > 0) base *= 1.25;
     return Math.ceil(base);
   }
@@ -4992,6 +5172,7 @@
       ? 0.13 * Math.pow(1.16, s - 4)
       : 0.13 * Math.pow(1.16, 4) * Math.pow(1.10, s - 8);
     if (battleTonicTime > 0) rate *= 1.25;
+    if (hasDailyRule('fast')) rate *= 1.30;
     if (typeof coop !== 'undefined' && coop.resonanceTime > 0) rate *= 1.20;
     return rate;
   }
@@ -5057,6 +5238,7 @@
     let mult = Math.max(0.5, 1 - (meta.perks.merchant || 0) * 0.08);
     if (campfireDiscountActive) mult *= (meta.perks.campfire >= 1 ? 0.50 : 0.65);
     if (meta.torments && meta.torments.blighted) mult *= 1.5;
+    if (hasDailyRule('market')) mult *= 0.5;
     return Math.max(0.3, mult);
   }
   function consumableTierMult() {
@@ -5431,7 +5613,8 @@
     const upgrades = Math.min(MAX_SPD_UPGRADES, Math.max(0, (stats.spd || c.stats.spd) - c.stats.spd));
     let speedMult = 1 + upgrades * 0.2;
     if (spdBoostTime > 0) speedMult *= 1.1;
-    if (flashSpoolTime > 0) speedMult *= (currentJob === 'razor' ? 1.45 : 1.40);
+    if (hasDailyRule('fast')) speedMult *= 1.30;
+    if (flashSpoolTime > 0) speedMult *= (currentJob === 'razor' ? 1.50 : 1.45);
     if (waxSlowTime > 0 && !hasHeavyScales) speedMult *= 0.75;
     if (hasHeavyScales) speedMult *= 0.8;
     return Math.round(baseDelay / Math.max(0.4, speedMult));
@@ -5501,6 +5684,11 @@
     const totalBonusBodies = (meta.perks.body || 0) + startingBodyBonus() + masteryBody;
     for (let i = 0; i < totalBonusBodies; i++) appendBodyPart();
     if (meta.torments && meta.torments.thinwick && snake.length > 2) snake.pop();
+    if (hasDailyRule('glass')) {
+      const cap = (chosen === 'warrior' || chosen === 'weaver') ? 3 : 2;
+      while (snake.length > cap) snake.pop();
+    }
+    if (hasDailyRule('market')) coins = 0;
     startingMaxBodies = snake.length - 1;
     if (meta.emberUpgrades && meta.emberUpgrades.emberEdge > 0) stats.atk = (stats.atk || 1) + meta.emberUpgrades.emberEdge;
     if (meta.emberUpgrades && meta.emberUpgrades.emberQuick > 0) stats.atkspd = Math.min(MAX_ATK_SPD, (stats.atkspd || 4) + meta.emberUpgrades.emberQuick);
@@ -5513,6 +5701,7 @@
     victoryOpen = false; victoryBossSpawned = false; victoryClaimed = false; endlessMode = false; endlessTier = 0; runEmbersEarned = 0;
     enemies=[]; crates=[]; coinDrops=[]; relicDrops=[]; floatingTexts=[]; attackEffects=[]; attackCharge=0; enemyClock=0; enemyMoveCharge=0; defeated=0; bossesSlain=0; runLostLantern=false; achBanner=null; achQueue=[]; runStartTime=performance.now(); firstBossWarned=false;
     magnetLevel=0; chronoLevel=0; vampLevel=0; spikeLevel=0; vampKillCounter=0; chronoRefundedThisCast=0; aegisCharges=0;
+    if (hasDailyRule('relics')) { magnetLevel = Math.max(1, magnetLevel); chronoLevel = Math.max(1, chronoLevel); }
     if (meta.relicSlotUnlocked && meta.equippedStartRelic && meta.unlockedStartRelics && meta.unlockedStartRelics[meta.equippedStartRelic]) {
       const sr = meta.equippedStartRelic;
       if (sr === 'magnet') magnetLevel = 1;
@@ -5532,6 +5721,7 @@
     flashSpoolTime = 0;
     cinchCooldown = 0;
     loomAnchors = [];
+    silkTrail = [];
     wardstoneTime=0; battleTonicTime=0; atkBoostTime=0; xpElixirTime=0;
     hunterContractActive=false; luckyCharmActive=false;
     hasGlassFang=false; hasHeavyScales=false; hasBloodPact=false; hasBerserkerEye=false; hasMidasCurse=false; hasPhantomCoil=false;
@@ -5541,7 +5731,7 @@
     renderFloorForBiome(true);
     initBiomeHazards();
     skinParticles = []; skinTrailTimer = 0; smokeClouds = []; friendlyThralls = []; necroKillCounter = 0; necroBossTimer = 0;
-    bossSpawnAt=firstBossDelay();
+    bossSpawnAt = hasDailyRule('bossrush') ? Math.round(firstBossDelay() * 0.45) : firstBossDelay();
     enemySpawnAt=regularSpawnDelay(1);
     cursedBoughtThisVisit=false; lastBossBarKey='';
     pendingSkillPoints=0; levelUpTotalPoints=0; levelUpSpentPoints=0; selectedStat='atk'; pendingTierNotice=''; eliteBanner=null; fireTiles=[]; voidTiles=[]; golemPillars=[]; waxTiles=[]; prismTiles=[]; oilPuddles=[]; waxSlowTime=0; dimmedTime=0; currentJob=null; jobPrompted=false; coating='venom'; jobBuffUntil=0; guardianShield=true; guardianRefresh=0; jobClock=0;
@@ -5662,7 +5852,8 @@
       ? 0.30
       : (enemy.isElite ? 0.22 : 0.12);
     chance += (meta.perks.treasure || 0) * 0.03;
-    return Math.min(0.40, chance);
+    if (hasDailyRule('relics')) chance *= 2.0;
+    return Math.min(0.75, chance);
   }
 
   function resolveWarriorContactRam(target, pushDir = dir) {
@@ -6264,7 +6455,7 @@
       saveAchData();
       addEquippedSkinXp(realDeadBosses * 5, true);
       const eliteKills = deadBosses.filter(b => b.isElite && !b.isHydraClone).length;
-      const emberGain = Math.max(1, Math.round((realDeadBosses + eliteKills) * tormentRewardMult() * endlessRewardMult()));
+      const emberGain = Math.max(1, Math.round((realDeadBosses + eliteKills) * tormentRewardMult() * endlessRewardMult() * (hasDailyRule('bossrush') ? 2 : 1)));
       runEmbersEarned += emberGain;
       meta.embers += emberGain;
       saveMeta();
@@ -6371,6 +6562,7 @@
       const isLuckyBoss = !!(enemy.isBoss && (enemy.luckyCharm || (enemy.hydraState && enemy.hydraState.luckyCharm)));
       const isContractBoss = !!(enemy.isBoss && (enemy.hunterContract || (enemy.hydraState && enemy.hydraState.hunterContract)));
       if(enemy.enraged && dropCount > 0) dropCount += 1;
+      if(enemy.isBoss && dropCount > 0 && hasDailyRule('market')) dropCount = Math.round(dropCount * 1.5);
       if(enemy.isBoss && dropCount > 0 && meta.emberUpgrades && meta.emberUpgrades.bossHoard > 0) dropCount = Math.round(dropCount * (1 + meta.emberUpgrades.bossHoard * 0.20));
       if(isContractBoss && dropCount > 0) dropCount = Math.round(dropCount * 1.25);
       if(dropCount > 0 && meta.pyre && meta.pyre.tithe > 0) dropCount = Math.round(dropCount * (1 + meta.pyre.tithe * 0.05));
@@ -6691,7 +6883,7 @@
       }
       head = {x:(snake[0].x+dir.x+N)%N, y:(snake[0].y+dir.y+N)%N};
 
-      const hitSelf=!hasPhantomCoil && flashSpoolTime <= 0 && snake.some((s,i)=>i>0&&i<snake.length-1&&s.x===head.x&&s.y===head.y);
+      const hitSelf=!hasPhantomCoil && chosen !== 'weaver' && snake.some((s,i)=>i>0&&i<snake.length-1&&s.x===head.x&&s.y===head.y);
       const directEnemy = enemies.find(e=>!isBossPhased(e)&&!isBossAirborne(e)&&e.x===head.x&&e.y===head.y);
       const hitWyrmBody = enemies.some(e=>!isBossPhased(e)&&!isBossAirborne(e)&&e.wyrmBody&&e.wyrmBody.some(seg=>seg.x===head.x&&seg.y===head.y));
       const ramTarget = directEnemy || (hitWyrmBody ? enemies.find(e=>!isBossPhased(e)&&!isBossAirborne(e)&&e.wyrmBody&&e.wyrmBody.some(seg=>seg.x===head.x&&seg.y===head.y)) : null);
@@ -7169,7 +7361,8 @@
         spawnEnemy();
         enemySpawnAt = enemyClock + regularSpawnDelay(tier);
       }
-      if(level < BOSS_UNLOCK_LEVEL) {
+      const effBossUnlock = hasDailyRule('bossrush') ? 2 : BOSS_UNLOCK_LEVEL;
+      if(level < effBossUnlock) {
         // Keep bosses off the board until Level 6 (after Job Selection), with ~17–20s grace once unlocked.
         if(bossSpawnAt < enemyClock + 75) bossSpawnAt = enemyClock + 75;
       } else {
@@ -7179,7 +7372,7 @@
         }
         const coopGuestWait = (typeof coop !== 'undefined' && coop.active && coop.connected && !coop.isHost);
         if(!coopGuestWait && enemyClock >= bossSpawnAt) {
-        const twinFloor = (meta.torments && meta.torments.twin) ? 2 : 4;
+        const twinFloor = hasDailyRule('double') ? 1 : ((meta.torments && meta.torments.twin) ? 2 : 4);
         const maxBosses = tier >= twinFloor ? 2 : 1;
         const activeBosses = enemies.filter(e => e.isBoss && !e.isHydraClone).length;
         if(activeBosses < maxBosses) {
@@ -7201,7 +7394,7 @@
         }
         const odScale = Math.max(0.4, 1 - overdriveStage * 0.1);
         const tierScale = tier >= 4 ? 0.78 : 1;
-        bossSpawnAt = enemyClock + Math.round(randomBossDelay() * tierScale * odScale);
+        bossSpawnAt = enemyClock + Math.round(randomBossDelay() * tierScale * odScale * (hasDailyRule('bossrush') ? 0.5 : 1));
       }
     }
     }
@@ -7606,7 +7799,7 @@
   function gainXP(amount) {
     const scholarMult = 1 + (meta.perks.scholar || 0) * 0.15 + ((meta.pyre && meta.pyre.flame) || 0) * 0.04;
     const odXpMult = 1 + overdriveStage * 0.05;
-    const mult = (xpBoostTime > 0 ? 2 : 1) * (xpElixirTime > 0 ? 1.5 : 1) * scholarMult * odXpMult;
+    const mult = (xpBoostTime > 0 ? 2 : 1) * (xpElixirTime > 0 ? 1.5 : 1) * scholarMult * odXpMult * (hasDailyRule('enraged') ? 1.5 : 1);
     xp += Math.round(amount * mult);
     const prevTier = currentEnemyTier();
     let gainedLevels=0;
@@ -8509,6 +8702,9 @@
         badges.push(`<span class="relic-pill coop-res">✦ Resonance +20% ASPD ${Math.ceil(coop.resonanceTime)}s</span>`);
       }
     }
+    if(dailyModeActive && dailyConfig) {
+      badges.push(`<span class="relic-pill daily">🎲 DAILY ${dailyConfig.dateKey}</span>`);
+    }
     if(endlessMode) {
       badges.push(`<span class="relic-pill endless">∞ ENDLESS T${endlessTier} (${endlessRewardMult().toFixed(2)}×)</span>`);
     }
@@ -8662,7 +8858,7 @@
       ctx.fillRect(Math.round(mx), Math.round(my), d.size, d.size);
     });
 
-    if(snake.length) {
+    if(snake.length && chosen !== 'weaver') {
       const c=classes[chosen], h=snake[0], r=effectiveAttackRange();
       for(let y=0;y<N;y++) for(let x=0;x<N;x++) {
         if(isInAttackCircle(h.x, h.y, x, y, r)) {
@@ -8888,23 +9084,25 @@
       }, p.x * CELL, p.y * CELL, 3);
     });
 
-    // Wick-Weaver Glowing Taut Wire & Loom Tripwire Beams
-    if (chosen === 'weaver' && snake.length > 1) {
-      const wireCol = currentJob === 'razor' ? '#ff5d73' : (currentJob === 'loom' ? '#ffd166' : (currentJob === 'marionette' ? '#d0a8ff' : '#ffb3c6'));
+    // Wick-Weaver Lingering Silk Trail
+    if (chosen === 'weaver' && silkTrail.length > 1) {
+      const baseCol = currentJob === 'razor' ? '#ff5d73' : (currentJob === 'loom' ? '#ffd166' : (currentJob === 'marionette' ? '#d0a8ff' : '#ff8fab'));
       ctx.save();
-      ctx.strokeStyle = wireCol;
-      ctx.lineWidth = flashSpoolTime > 0 ? 4 : 2.5;
-      ctx.shadowColor = wireCol;
-      ctx.shadowBlur = flashSpoolTime > 0 ? 14 : 7;
-      for (let si = 0; si < snake.length - 1; si++) {
-        const a = snake[si], b = snake[si + 1];
+      ctx.lineCap = 'round';
+      for (let si = 0; si < silkTrail.length - 1; si++) {
+        const a = silkTrail[si], b = silkTrail[si + 1];
         if (Math.abs(a.x - b.x) > 2 || Math.abs(a.y - b.y) > 2) continue;
-        const pa = prevSnake[si] || a, pb = prevSnake[si + 1] || b;
-        const ax = lerpWrapped(pa.x, a.x, alpha) * CELL + CELL / 2;
-        const ay = lerpWrapped(pa.y, a.y, alpha) * CELL + CELL / 2;
-        const bx = lerpWrapped(pb.x, b.x, alpha) * CELL + CELL / 2;
-        const by = lerpWrapped(pb.y, b.y, alpha) * CELL + CELL / 2;
-        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+        const fade = 1 - (si / silkTrail.length) * 0.65;
+        const col = a.blazing ? '#ffd166' : baseCol;
+        ctx.globalAlpha = fade;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = a.blazing ? 5 : 3;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = a.blazing ? 14 : 8;
+        ctx.beginPath();
+        ctx.moveTo(a.x * CELL + CELL / 2, a.y * CELL + CELL / 2);
+        ctx.lineTo(b.x * CELL + CELL / 2, b.y * CELL + CELL / 2);
+        ctx.stroke();
       }
       ctx.restore();
     }
@@ -9576,7 +9774,21 @@
       const fade = Math.max(0, fx.ttl / fx.maxTtl);
       ctx.save();
       ctx.globalAlpha = fade;
-      if(fx.kind === 'spinRing') {
+      if(fx.kind === 'silkLoop' && fx.poly && fx.poly.length >= 3) {
+        ctx.globalAlpha = fade * 0.36;
+        ctx.fillStyle = fx.color || '#ff8fab';
+        ctx.beginPath();
+        fx.poly.forEach((p, pi) => {
+          const px = p.x * CELL + CELL / 2, py = p.y * CELL + CELL / 2;
+          if (pi === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = fade;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      } else if(fx.kind === 'spinRing') {
         const cx = fx.cx * CELL + CELL / 2, cy = fx.cy * CELL + CELL / 2;
         const rad = (0.45 + (fx.r + 0.1) * Math.min(1, progress * 1.4)) * CELL;
         const spinAngle = progress * Math.PI * 4;
@@ -10380,26 +10592,31 @@
       if (flashSpoolTime > 0) flashSpoolTime = Math.max(0, flashSpoolTime - frameDt);
       if (cinchCooldown > 0) cinchCooldown = Math.max(0, cinchCooldown - frameDt);
       enemies.forEach(e => { if (e.charmedRemaining > 0) e.charmedRemaining = Math.max(0, e.charmedRemaining - frameDt); });
-      if (chosen === 'weaver' && snake.length > 1) {
-        const wireBase = heroDamage() * (currentJob === 'razor' ? 1.1 : 0.75) * (masteryLevel('weaver') >= 2 ? 1.2 : 1.0);
+      if (chosen === 'weaver' && silkTrail.length > 1) {
+        const sliceCd = Math.max(0.16, 0.52 - (stats.atkspd || 6) * 0.018);
+        const wireBase = heroDamage() * (currentJob === 'razor' ? 1.15 : 0.85) * (masteryLevel('weaver') >= 2 ? 1.2 : 1.0);
         let wireHitAny = false;
         enemies.forEach(e => {
           if (e.hp <= 0 || isUntargetable(e)) return;
           if (e.wireHitCd > 0) { e.wireHitCd = Math.max(0, e.wireHitCd - frameDt); return; }
-          const touchesBody = snake.some((seg, si) => si > 0 && Math.abs(seg.x - e.x) + Math.abs(seg.y - e.y) <= 1);
-          if (touchesBody) {
-            e.wireHitCd = 0.45;
+          const hitNode = silkTrail.find((pt, idx) => idx > 0 && Math.abs(pt.x - e.x) + Math.abs(pt.y - e.y) <= 1);
+          if (hitNode) {
+            e.wireHitCd = sliceCd;
             if (e.disguised) revealMimic(e);
-            const dmg = Math.max(1, Math.ceil(wireBase));
+            const isBlaze = !!hitNode.blazing;
+            const dmg = Math.max(1, Math.ceil(wireBase * (isBlaze ? 2.0 : 1.0)));
             e.hp -= dmg; e.hitFlash = 0.1; wireHitAny = true;
-            if (currentJob === 'razor') applyBurn(e, Math.max(1, Math.ceil(heroDamage() * 0.35)), 3.0);
-            addFloatingText(e.x, e.y, `WIRE -${dmg}`, currentJob === 'razor' ? '#ff5d73' : '#ffb3c6', 9);
+            if (currentJob === 'razor') {
+              applyBurn(e, Math.max(2, Math.ceil(heroDamage() * 0.4)), 3.0);
+              if (!e.isBoss) e.slowRemaining = Math.max(e.slowRemaining || 0, 1.2);
+            }
+            addFloatingText(e.x, e.y, isBlaze ? `BLAZE -${dmg}` : `SILK -${dmg}`, isBlaze ? '#ffd166' : (currentJob === 'razor' ? '#ff5d73' : '#ffb3c6'), 9);
           }
         });
         if (wireHitAny) {
           syncBloodHydras();
           const wKilled = enemies.filter(e => e.hp <= 0);
-          if (wKilled.length) handleKilledEnemies(wKilled, '🕸️ Taut Wire sliced a foe!');
+          if (wKilled.length) handleKilledEnemies(wKilled, '🕸️ Silk Trail sliced a foe!');
         }
       }
       if (loomAnchors.length) {
@@ -10644,7 +10861,8 @@
 
   function endGame(reason='You were defeated!', isVictory=false){
     const inCoopNow = typeof coop !== 'undefined' && coop.active && coop.connected;
-    oilTurret = null; flashSpoolTime = 0; loomAnchors = [];
+    if (dailyModeActive) saveDailyBest(level);
+    oilTurret = null; flashSpoolTime = 0; loomAnchors = []; silkTrail = [];
     if (typeof coop !== 'undefined') {
       coop.emberState = false;
       coop.forceEnd = false;
@@ -11124,7 +11342,22 @@
   });
   $('reset-cancel-btn').addEventListener('click', closeResetConfirm);
   $('reset-confirm-btn').addEventListener('click', performFullReset);
-  $('choose-btn').addEventListener('click',start);
+  $('choose-btn').addEventListener('click', () => {
+    dailyModeActive = false;
+    dailyConfig = null;
+    start();
+  });
+  const playDailyBtn = $('play-daily-btn');
+  if (playDailyBtn) {
+    playDailyBtn.addEventListener('click', () => {
+      dailyConfig = getTodayDailyConfig();
+      dailyModeActive = true;
+      selectClass(dailyConfig.aspect);
+      start();
+      $('status').textContent = `🎲 Daily Seed (${dailyConfig.dateKey}): ${dailyConfig.rules.map(r => r.name).join(' + ')}!`;
+    });
+  }
+  renderDailySeedCard();
   $('again-btn').addEventListener('click',start);
   $('switch-class-btn').addEventListener('click',()=>{
     $('over-screen').style.display='none';
@@ -11367,6 +11600,7 @@
   }
 
   autoAttack=function(){
+    if(chosen==='weaver') return;
     if(!enemies.length) return;
     const h=snake[0], dist=e=>(e.x-h.x)**2+(e.y-h.y)**2;
     const inRange=enemies.filter(inAttackRange).sort((a,b)=>dist(a)-dist(b));
@@ -11843,6 +12077,7 @@
           }
         });
         attackEffects.push({ fromX: a1.x, fromY: a1.y, toX: a2.x, toY: a2.y, kind: 'pierceBeam', ttl: 0.4, maxTtl: 0.4 });
+        snapWeaverPolygon([a1, a2, { x: h.x, y: h.y }], false);
         loomAnchors = [];
         triggerHitStop(0.04);
         $('status').textContent = `🧵 Snapped Loom Tripwire! Blasted ${hitsCnt} foe${hitsCnt === 1 ? '' : 's'}!`;
