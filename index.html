@@ -2194,11 +2194,14 @@
   box-shadow:0 0 18px rgba(255, 132, 56, 0.5), 0 4px 14px rgba(0, 0, 0, 0.7);
  }
 
- /* === v0.9.64 Cathedral Sanctuary + Filigree + Aspect Color Shift + Slide-Over Drawers === */
+ /* === v0.9.66 Animated Cathedral Title Screen + Filigree + Aspect Color Shift + Slide-Up Drawers === */
  #class-screen {
   --aspect-color: #f0a56c;
-  --aspect-glow: rgba(240, 165, 108, 0.34);
-  background: radial-gradient(circle at 50% 18%, rgba(20, 28, 48, 0.86) 0%, rgba(5, 7, 14, 0.96) 72%);
+  --aspect-glow: rgba(240, 165, 108, 0.38);
+  background: radial-gradient(circle at 50% 34%, rgba(16, 22, 40, 0.65) 0%, rgba(4, 6, 12, 0.96) 78%);
+  padding: calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
   overflow-y: auto;
  }
  #sanctuary-bg-canvas {
@@ -2208,36 +2211,39 @@
   height: 100%;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.92;
  }
  .sanctuary-shell {
   position: relative;
   z-index: 1;
-  width: min(100%, 560px);
+  width: min(100%, 480px);
+  min-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
  }
  .sanctuary-modal {
-  background: linear-gradient(180deg, rgba(13, 19, 34, 0.88), rgba(7, 11, 20, 0.94));
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 55%, #33415c);
-  border-radius: 6px;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(8, 12, 22, 0.42) 0%, rgba(7, 10, 19, 0.22) 48%, rgba(6, 9, 17, 0.72) 100%);
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 42%, #2b3854);
+  border-radius: 8px;
   box-shadow:
-   inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-   inset 0 0 28px color-mix(in srgb, var(--aspect-color) 12%, transparent),
-   0 22px 60px rgba(0, 0, 0, 0.85),
-   0 0 28px var(--aspect-glow);
+   inset 0 0 36px color-mix(in srgb, var(--aspect-color) 10%, transparent),
+   0 18px 50px rgba(0, 0, 0, 0.75),
+   0 0 26px color-mix(in srgb, var(--aspect-color) 20%, transparent);
   transition: border-color .28s ease, box-shadow .28s ease;
-  padding: 18px 18px 24px;
+  padding: 14px 14px 20px;
   overflow: visible;
  }
  .filigree-corner {
   position: absolute;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   pointer-events: none;
   color: var(--aspect-color);
-  opacity: 0.9;
-  filter: drop-shadow(0 0 6px var(--aspect-glow));
+  opacity: 0.92;
+  filter: drop-shadow(0 0 7px var(--aspect-glow));
   transition: color .28s ease, filter .28s ease;
   z-index: 3;
  }
@@ -2246,23 +2252,26 @@
  .filigree-corner.bl { bottom: -3px; left: -3px; transform: scaleY(-1); }
  .filigree-corner.br { bottom: -3px; right: -3px; transform: scale(-1, -1); }
 
+ .sanctuary-top {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+ }
  .sanctuary-crest {
   position: relative;
   text-align: center;
-  margin: 0 0 10px;
-  padding: 2px 44px 10px;
-  border-bottom: 1px solid color-mix(in srgb, var(--aspect-color) 28%, #222e46);
-  transition: border-color .28s ease;
+  margin: 0;
+  padding: 2px 46px 6px;
  }
  .sanctuary-crest .crest-title {
   font-family: 'Cinzel', Georgia, serif;
-  font-size: clamp(22px, 5.6vw, 32px);
+  font-size: clamp(26px, 7.2vw, 38px);
   font-weight: 900;
-  letter-spacing: 3px;
+  letter-spacing: 3.5px;
   margin: 0;
-  color: #f3f7ff;
-  text-shadow: 0 2px 0 #000, 0 0 22px var(--aspect-glow);
-  line-height: 1.05;
+  color: #f4f8ff;
+  text-shadow: 0 3px 0 #000, 0 0 26px var(--aspect-glow);
+  line-height: 1.02;
   transition: text-shadow .28s ease;
  }
  .sanctuary-crest .crest-title span {
@@ -2272,71 +2281,167 @@
  .sanctuary-crest .crest-sub {
   font-family: 'Silkscreen', ui-monospace, monospace;
   font-size: 8.5px;
-  letter-spacing: 2px;
+  letter-spacing: 2.2px;
   text-transform: uppercase;
-  color: var(--muted);
-  margin-top: 3px;
+  color: color-mix(in srgb, var(--aspect-color) 45%, #b5c4de);
+  margin-top: 4px;
+  transition: color .28s ease;
+ }
+ .hub-currencies {
+  margin: 0;
+  gap: 6px;
+ }
+ .hub-curr-pill {
+  background: rgba(6, 10, 19, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+ }
+
+ /* Centerpiece Aspect Carousel */
+ .sanctuary-stage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0 8px;
+  touch-action: pan-y;
  }
  .aspect-carousel-row {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 4px 0 10px;
+  justify-content: space-between;
+  gap: 10px;
  }
  .aspect-nav-btn {
-  flex: 0 0 30px;
-  height: 76px;
-  border-radius: 5px;
-  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 35%, #2d3c59);
-  background: rgba(9, 14, 26, 0.78);
+  flex: 0 0 38px;
+  height: 54px;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 45%, #2d3c59);
+  background: rgba(8, 12, 24, 0.65);
   color: var(--aspect-color);
-  font-size: 14px;
+  font-size: 15px;
   display: grid;
   place-items: center;
-  transition: border-color .2s, background .2s, transform .12s;
+  box-shadow: 0 0 12px rgba(0,0,0,0.45);
+  transition: border-color .2s, background .2s, transform .12s, color .2s;
  }
  .aspect-nav-btn:hover {
   border-color: var(--aspect-color);
-  background: rgba(20, 30, 52, 0.9);
+  background: rgba(18, 28, 48, 0.88);
  }
- .aspect-nav-btn:active { transform: scale(0.95); }
+ .aspect-nav-btn:active { transform: scale(0.92); }
  #hub-pane-nave .classes {
   flex: 1 1 auto;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
   margin: 0 !important;
-  gap: 6px;
+  min-height: 176px;
  }
  #class-screen .class-card {
-  background: rgba(9, 13, 24, 0.78);
-  border: 1.5px solid #2a3752;
-  padding: 8px 5px;
+  display: none !important;
  }
  #class-screen .class-card.selected {
-  border-color: var(--aspect-color);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--aspect-color) 18%, #10182b), rgba(11, 16, 29, 0.92));
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06), 0 0 16px var(--aspect-glow);
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 4px 8px;
+  animation: aspectPop .22s ease-out;
  }
  #class-screen .class-card.selected .class-portrait {
-  border-color: var(--aspect-color);
-  box-shadow: inset 0 0 8px #000c, 0 0 14px var(--aspect-glow);
+  width: 118px;
+  height: 118px;
+  margin: 0;
+  border-radius: 14px;
+  border: 2px solid var(--aspect-color);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--aspect-color) 24%, #0a1020), rgba(5, 8, 16, 0.88));
+  box-shadow:
+   inset 0 0 18px color-mix(in srgb, var(--aspect-color) 28%, transparent),
+   0 0 28px var(--aspect-glow),
+   0 12px 24px rgba(0, 0, 0, 0.65);
+  animation: wraithHover 3.1s ease-in-out infinite;
+  transition: border-color .28s ease, box-shadow .28s ease;
  }
- #class-screen .class-detail-box {
-  background: rgba(8, 12, 22, 0.82);
-  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 45%, #2d3c59);
-  box-shadow: inset 0 0 18px color-mix(in srgb, var(--aspect-color) 8%, transparent);
-  margin: 0 0 12px;
+ #class-screen .class-card.selected b {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #f5f9ff;
+  text-shadow: 0 2px 0 #000, 0 0 16px var(--aspect-glow);
+ }
+ .aspect-tagline {
+  font-size: 11px;
+  color: var(--bone);
+  opacity: 0.86;
+  max-width: 310px;
+  line-height: 1.35;
+  margin: 2px 0 8px;
+  text-shadow: 0 1px 4px #000;
+ }
+ .aspect-dots-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+ }
+ .aspect-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1.5px solid #4c5f85;
+  background: rgba(12, 18, 32, 0.7);
+  transition: transform .18s, background .2s, border-color .2s, box-shadow .2s;
+ }
+ .aspect-dot.active {
+  background: var(--aspect-color);
+  border-color: #fff;
+  transform: scale(1.25);
+  box-shadow: 0 0 10px var(--aspect-glow);
+ }
+ .aspect-info-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--aspect-color) 48%, #3c4e72);
+  background: rgba(8, 13, 24, 0.72);
+  color: var(--aspect-color);
+  font-family: 'Silkscreen', ui-monospace, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.6px;
+  transition: border-color .2s, background .2s, color .2s;
+ }
+ .aspect-info-pill:hover {
+  border-color: var(--aspect-color);
+  background: rgba(20, 30, 52, 0.9);
+  color: #fff;
+ }
+
+ /* Bottom CTA + Dock */
+ .sanctuary-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
  }
  #choose-btn.sanctuary-enter-btn {
   width: 100%;
   flex: none;
-  padding: 12px 18px;
-  font-size: 13px;
-  letter-spacing: 1.2px;
+  padding: 13px 18px;
+  font-size: 13.5px;
+  letter-spacing: 1.6px;
   text-transform: uppercase;
-  color: #080c15;
+  color: #070b14;
   border-color: var(--aspect-color);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--aspect-color) 65%, #ffffff), var(--aspect-color));
-  box-shadow: inset 0 -2px 0 rgba(0,0,0,0.28), 0 0 20px var(--aspect-glow), 0 4px 0 #05070d;
-  margin-bottom: 10px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--aspect-color) 62%, #ffffff), var(--aspect-color));
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,0.3), 0 0 24px var(--aspect-glow), 0 4px 0 #05070d;
   transition: background .25s ease, border-color .25s ease, box-shadow .25s ease;
  }
  .sanctuary-dock {
@@ -2351,12 +2456,14 @@
   justify-content: center;
   gap: 5px;
   padding: 8px 6px;
-  border-radius: 5px;
-  border: 1.5px solid #2c3b59;
-  background: rgba(11, 17, 30, 0.84);
+  border-radius: 6px;
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 24%, #2c3b59);
+  background: rgba(9, 14, 26, 0.8);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   color: var(--bone);
   font-family: 'Silkscreen', ui-monospace, monospace;
-  font-size: 9px;
+  font-size: 8.5px;
   letter-spacing: 0.4px;
   transition: border-color .16s, background .16s, color .16s;
  }
@@ -2371,7 +2478,7 @@
   background: #070b14;
   border: 1px solid #445678;
   color: var(--aspect-color);
-  font-size: 8px;
+  font-size: 7.5px;
  }
  .dock-btn.torment-hot {
   border-color: #ff5d73;
@@ -2382,7 +2489,7 @@
   color: #ff8095;
  }
 
- /* Slide-over drawer for Shop / Mastery / Torment / Daily */
+ /* Slide-up Drawers (Shop / Mastery / Torment / Daily / Aspect Details + Skins & Twin Veils) */
  .sanctuary-drawer-backdrop {
   position: fixed;
   inset: 0;
@@ -2401,14 +2508,14 @@
  }
  .sanctuary-drawer-panel {
   position: relative;
-  width: min(100%, 560px);
+  width: min(100%, 540px);
   max-height: 82vh;
   overflow-y: auto;
   padding: 16px 16px 14px;
   background: linear-gradient(180deg, rgba(16, 23, 40, 0.97), rgba(9, 13, 24, 0.98));
   border: 1.5px solid color-mix(in srgb, var(--aspect-color) 55%, #33415c);
-  border-radius: 10px;
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.8), 0 0 24px var(--aspect-glow);
+  border-radius: 12px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.85), 0 0 24px var(--aspect-glow);
   animation: drawerSlideUp .22s cubic-bezier(.18,.89,.32,1.08);
  }
  .drawer-header {
@@ -2440,12 +2547,28 @@
  .drawer-close-btn:hover { border-color: var(--aspect-color); color: #fff; }
  .drawer-section { display: none; }
  .drawer-section.active { display: block; }
+ #skin-screen, #coop-screen {
+  align-items: flex-end;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+ }
+ #skin-screen .skin-modal, #coop-screen .coop-modal {
+  border-radius: 12px;
+  animation: drawerSlideUp .22s cubic-bezier(.18,.89,.32,1.08);
+ }
+ @keyframes wraithHover {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+ }
+ @keyframes aspectPop {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+ }
  @keyframes drawerFade { from { opacity: 0; } to { opacity: 1; } }
- @keyframes drawerSlideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+ @keyframes drawerSlideUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
  @media(max-width:480px) {
-  .sanctuary-modal { padding: 14px 12px 22px; }
-  .aspect-nav-btn { flex: 0 0 24px; height: 64px; font-size: 12px; }
-  .sanctuary-dock { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sanctuary-modal { padding: 12px 10px 18px; }
+  .aspect-nav-btn { flex: 0 0 34px; height: 48px; }
+  #class-screen .class-card.selected .class-portrait { width: 108px; height: 108px; }
  }
 
 </style>
@@ -2557,20 +2680,22 @@
  <div class="sanctuary-shell">
   <div class="panel modal sanctuary-modal">
    <svg class="filigree-corner tl" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg><svg class="filigree-corner tr" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg><svg class="filigree-corner bl" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg><svg class="filigree-corner br" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg>
-   <div class="sanctuary-crest">
-    <button type="button" class="guide-header-btn" id="hub-guide-btn" aria-label="Open tutorial guide">Guide</button>
-    <h1 class="crest-title">CINDER<span>COIL</span></h1>
-    <div class="crest-sub">The Sanctuary · Choose Your Aspect</div>
-    <button type="button" class="settings-gear-btn" id="hub-settings-btn" aria-label="Open settings" title="Settings & Updates"><svg class="pixel-gear-svg" viewBox="0 0 16 16" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M7 1h2v2H7zM7 13h2v2H7zM1 7h2v2H1zM13 7h2v2h-2zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2zM5 4h6v2H5zM5 10h6v2H5zM4 5h2v6H4zM10 5h2v6h-2z"/></svg></button>
-   </div>
-   <div class="hub-currencies">
-    <span class="hub-curr-pill shards" id="hub-shards-pill"><img class="px-ico px-emb" src="data:image/png;base64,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" alt="" aria-hidden="true">Shards: 0</span>
-    <span class="hub-curr-pill embers" id="hub-embers-pill"><img class="px-ico px-emb" src="data:image/png;base64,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" alt="" aria-hidden="true">Embers: 0</span>
-    <span class="hub-curr-pill torment" id="hub-mult-pill">Rewards: 1.0x</span>
+   <div class="sanctuary-top">
+    <div class="sanctuary-crest">
+     <button type="button" class="guide-header-btn" id="hub-guide-btn" aria-label="Open tutorial guide">Guide</button>
+     <h1 class="crest-title">CINDER<span>COIL</span></h1>
+     <div class="crest-sub">The Sanctuary</div>
+     <button type="button" class="settings-gear-btn" id="hub-settings-btn" aria-label="Open settings" title="Settings & Updates"><svg class="pixel-gear-svg" viewBox="0 0 16 16" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M7 1h2v2H7zM7 13h2v2H7zM1 7h2v2H1zM13 7h2v2h-2zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2zM5 4h6v2H5zM5 10h6v2H5zM4 5h2v6H4zM10 5h2v6h-2z"/></svg></button>
+    </div>
+    <div class="hub-currencies">
+     <span class="hub-curr-pill shards" id="hub-shards-pill"><img class="px-ico px-emb" src="data:image/png;base64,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" alt="" aria-hidden="true">Shards: 0</span>
+     <span class="hub-curr-pill embers" id="hub-embers-pill"><img class="px-ico px-emb" src="data:image/png;base64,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" alt="" aria-hidden="true">Embers: 0</span>
+     <span class="hub-curr-pill torment" id="hub-mult-pill">Rewards: 1.0x</span>
+    </div>
    </div>
 
-   <div class="hub-pane active" id="hub-pane-nave">
-    <div class="aspect-carousel-row">
+   <div class="sanctuary-stage" id="hub-pane-nave">
+    <div class="aspect-carousel-row" id="aspect-carousel-row">
      <button type="button" class="aspect-nav-btn" id="aspect-prev-btn" aria-label="Previous Aspect">◀</button>
      <div class="classes">
       <button type="button" class="class-card selected" data-class="warrior">
@@ -2592,7 +2717,17 @@
      </div>
      <button type="button" class="aspect-nav-btn" id="aspect-next-btn" aria-label="Next Aspect">▶</button>
     </div>
-    <div class="class-detail-box" id="class-detail-box"></div>
+    <div class="aspect-tagline" id="aspect-tagline">Armored melee wraith · Swipe or tap arrows to switch Aspect</div>
+    <div class="aspect-dots-row" id="aspect-dots-row" aria-label="Select Aspect">
+     <button type="button" class="aspect-dot active" data-aspect-dot="warrior" aria-label="Pyrebound"></button>
+     <button type="button" class="aspect-dot" data-aspect-dot="archer" aria-label="Oilmancer"></button>
+     <button type="button" class="aspect-dot" data-aspect-dot="mage" aria-label="Fumer"></button>
+     <button type="button" class="aspect-dot" data-aspect-dot="weaver" aria-label="Wick-Weaver"></button>
+    </div>
+    <button type="button" class="aspect-info-pill" data-open-drawer="details">Aspect Stats &amp; Skills ⓘ</button>
+   </div>
+
+   <div class="sanctuary-bottom">
     <button type="button" class="btn pill sanctuary-enter-btn" id="choose-btn">Enter the Nave</button>
     <div class="sanctuary-dock" aria-label="Sanctuary drawers">
      <button type="button" class="dock-btn" data-open-drawer="shop">Shop</button>
@@ -2604,7 +2739,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.65</div>
+   <div class="hub-version">v0.9.66</div>
   </div>
  </div>
 
@@ -2614,6 +2749,10 @@
    <div class="drawer-header">
     <h3 id="sanctuary-drawer-title">Sanctuary</h3>
     <button type="button" class="drawer-close-btn" id="sanctuary-drawer-close">✕ Close</button>
+   </div>
+
+   <div class="drawer-section" id="drawer-sec-details">
+    <div class="class-detail-box" id="class-detail-box" style="margin:0"></div>
    </div>
 
    <div class="drawer-section" id="drawer-sec-shop">
@@ -5289,6 +5428,7 @@
   }
  }
  const DRAWER_TITLES = {
+  details: 'Aspect Stats & Skills',
   shop: 'Sanctuary Market',
   mastery: 'Aspect Mastery',
   torment: 'Torment Modifiers',
@@ -5302,6 +5442,7 @@
   dr.classList.add('open');
   dr.setAttribute('aria-hidden', 'false');
   renderMetaUI();
+  renderClassDetails();
  }
  function closeSanctuaryDrawer() {
   const dr = $('sanctuary-drawer');
@@ -5332,20 +5473,52 @@
  }
  if ($('aspect-prev-btn')) $('aspect-prev-btn').addEventListener('click', () => cycleAspect(-1));
  if ($('aspect-next-btn')) $('aspect-next-btn').addEventListener('click', () => cycleAspect(1));
+ document.querySelectorAll('[data-aspect-dot]').forEach(dot => {
+  dot.addEventListener('click', () => {
+   const card = document.querySelector(`#class-screen .class-card[data-class="${dot.dataset.aspectDot}"]`);
+   if (card) card.click();
+  });
+ });
+ // Touch swipe left/right on the Aspect Carousel
+ (() => {
+  const stage = $('hub-pane-nave');
+  if (!stage) return;
+  let sx = 0, sy = 0;
+  stage.addEventListener('touchstart', e => {
+   if (!e.touches || !e.touches[0]) return;
+   sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, { passive: true });
+  stage.addEventListener('touchend', e => {
+   if (!e.changedTouches || !e.changedTouches[0]) return;
+   const dx = e.changedTouches[0].clientX - sx;
+   const dy = e.changedTouches[0].clientY - sy;
+   if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    cycleAspect(dx < 0 ? 1 : -1);
+   }
+  }, { passive: true });
+ })();
 
- // Animated Cathedral Title Backdrop (drifting soul-motes & embers tinted by selected Aspect)
+ // Animated Cathedral Title Backdrop: gothic arches, flickering left/right braziers, cyan soul-motes & central wraith aura
  (() => {
   const bgCv = $('sanctuary-bg-canvas');
   if (!bgCv) return;
   const bctx = bgCv.getContext('2d');
-  const motes = Array.from({ length: 46 }, () => ({
+  const motes = Array.from({ length: 42 }, () => ({
    x: Math.random(),
    y: Math.random(),
-   r: 1.2 + Math.random() * 2.4,
-   vy: 0.014 + Math.random() * 0.032,
+   r: 1.2 + Math.random() * 2.2,
+   vy: 0.015 + Math.random() * 0.03,
    vx: (Math.random() - 0.5) * 0.012,
    ph: Math.random() * Math.PI * 2,
-   cyan: Math.random() < 0.42
+   cyan: Math.random() < 0.65
+  }));
+  const brazierEmbers = Array.from({ length: 34 }, (_, i) => ({
+   side: i % 2 === 0 ? 0 : 1,
+   x: 0, y: 0,
+   vx: (Math.random() - 0.5) * 0.025,
+   vy: 0.045 + Math.random() * 0.07,
+   life: Math.random(),
+   r: 1.2 + Math.random() * 2.1
   }));
   let lastT = performance.now();
   function resizeBg() {
@@ -5364,34 +5537,93 @@
    const w = bgCv.width, h = bgCv.height;
    bctx.clearRect(0, 0, w, h);
    const ac = (typeof classes !== 'undefined' && classes[chosen] && classes[chosen].color) || '#f0a56c';
-   // Subtle cathedral arch radial glow
-   const rg = bctx.createRadialGradient(w * 0.5, h * 0.24, w * 0.02, w * 0.5, h * 0.34, Math.max(w, h) * 0.62);
-   rg.addColorStop(0, ac + '2a');
-   rg.addColorStop(0.5, ac + '0d');
+   const t = now * 0.001;
+
+   // Central cathedral aura behind hovering Wraith
+   const cy = h * 0.46;
+   const rg = bctx.createRadialGradient(w * 0.5, cy, w * 0.02, w * 0.5, cy, Math.max(w, h) * 0.52);
+   rg.addColorStop(0, ac + '38');
+   rg.addColorStop(0.45, ac + '12');
    rg.addColorStop(1, 'rgba(0,0,0,0)');
    bctx.fillStyle = rg;
    bctx.fillRect(0, 0, w, h);
-   // Subtle pointed gothic arch silhouette
+
+   // Pointed Gothic Cathedral Arch & Pillars
    bctx.save();
-   bctx.strokeStyle = ac + '22';
-   bctx.lineWidth = Math.max(1.5, w * 0.002);
-   bctx.beginPath();
-   bctx.moveTo(w * 0.16, h);
-   bctx.lineTo(w * 0.16, h * 0.38);
-   bctx.quadraticCurveTo(w * 0.18, h * 0.12, w * 0.5, h * 0.04);
-   bctx.quadraticCurveTo(w * 0.82, h * 0.12, w * 0.84, h * 0.38);
-   bctx.lineTo(w * 0.84, h);
-   bctx.stroke();
+   bctx.strokeStyle = ac + '2c';
+   bctx.lineWidth = Math.max(1.5, w * 0.0022);
+   for (const inset of [0.1, 0.17]) {
+    bctx.beginPath();
+    bctx.moveTo(w * inset, h);
+    bctx.lineTo(w * inset, h * 0.36);
+    bctx.quadraticCurveTo(w * (inset + 0.04), h * 0.1, w * 0.5, h * (inset === 0.1 ? 0.02 : 0.07));
+    bctx.quadraticCurveTo(w * (1 - inset - 0.04), h * 0.1, w * (1 - inset), h * 0.36);
+    bctx.lineTo(w * (1 - inset), h);
+    bctx.stroke();
+   }
    bctx.restore();
-   // Drifting embers & soul-motes
+
+   // Left & Right Flickering Cathedral Braziers
+   const bxL = w * 0.14, bxR = w * 0.86, by = h * 0.68;
+   for (const bx of [bxL, bxR]) {
+    const fl = 0.84 + 0.16 * Math.sin(t * 9.5 + bx);
+    const bglow = bctx.createRadialGradient(bx, by - h * 0.02, 2, bx, by - h * 0.02, w * 0.16 * fl);
+    bglow.addColorStop(0, 'rgba(255, 196, 102, 0.42)');
+    bglow.addColorStop(0.5, 'rgba(255, 118, 44, 0.14)');
+    bglow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    bctx.fillStyle = bglow;
+    bctx.beginPath();
+    bctx.arc(bx, by - h * 0.02, w * 0.16 * fl, 0, Math.PI * 2);
+    bctx.fill();
+    // Brazier bowl silhouette
+    bctx.fillStyle = '#0a0f1c';
+    bctx.strokeStyle = ac + '44';
+    bctx.lineWidth = 1.5;
+    bctx.beginPath();
+    bctx.moveTo(bx - 16, by);
+    bctx.lineTo(bx + 16, by);
+    bctx.lineTo(bx + 10, by + 11);
+    bctx.lineTo(bx - 10, by + 11);
+    bctx.closePath();
+    bctx.fill();
+    bctx.stroke();
+    // Flickering flame tongue
+    bctx.fillStyle = '#ff9842';
+    bctx.beginPath();
+    bctx.ellipse(bx, by - 5, 7 * fl, 12 * fl, 0, 0, Math.PI * 2);
+    bctx.fill();
+    bctx.fillStyle = '#ffe699';
+    bctx.beginPath();
+    bctx.ellipse(bx, by - 3, 3.5 * fl, 7 * fl, 0, 0, Math.PI * 2);
+    bctx.fill();
+   }
+
+   // Rising Brazier Embers
+   for (const em of brazierEmbers) {
+    em.life -= dt * 0.55;
+    if (em.life <= 0) {
+     em.life = 0.7 + Math.random() * 0.5;
+     em.x = (em.side === 0 ? bxL : bxR) / w + (Math.random() - 0.5) * 0.03;
+     em.y = (by - 6) / h;
+    }
+    em.y -= em.vy * dt;
+    em.x += (em.vx + Math.sin(t * 4 + em.life * 6) * 0.008) * dt;
+    bctx.globalAlpha = Math.max(0, Math.min(0.85, em.life));
+    bctx.fillStyle = em.life > 0.45 ? '#ffd166' : '#ff6b35';
+    bctx.beginPath();
+    bctx.arc(em.x * w, em.y * h, em.r, 0, Math.PI * 2);
+    bctx.fill();
+   }
+
+   // Drifting Cyan Soul-Motes & Aspect Sparks
    for (const m of motes) {
     m.y -= m.vy * dt;
-    m.x += (m.vx + Math.sin(now * 0.0012 + m.ph) * 0.006) * dt;
+    m.x += (m.vx + Math.sin(t * 1.3 + m.ph) * 0.007) * dt;
     if (m.y < -0.04) { m.y = 1.04; m.x = Math.random(); }
     if (m.x < -0.04) m.x = 1.04;
     if (m.x > 1.04) m.x = -0.04;
-    const pulse = 0.45 + 0.55 * Math.sin(now * 0.0028 + m.ph);
-    bctx.globalAlpha = 0.22 + 0.52 * pulse;
+    const pulse = 0.45 + 0.55 * Math.sin(t * 2.8 + m.ph);
+    bctx.globalAlpha = 0.25 + 0.55 * pulse;
     bctx.fillStyle = m.cyan ? '#9be8ff' : ac;
     bctx.beginPath();
     bctx.arc(m.x * w, m.y * h, m.r * (w > 900 ? 1.3 : 1), 0, Math.PI * 2);
@@ -6379,8 +6611,13 @@
   const csEl = $('class-screen');
   if (csEl) {
    csEl.style.setProperty('--aspect-color', c.color);
-   csEl.style.setProperty('--aspect-glow', c.color + '55');
+   csEl.style.setProperty('--aspect-glow', c.color + '66');
   }
+  const tagEl = $('aspect-tagline');
+  if (tagEl && c.desc) tagEl.textContent = c.desc;
+  document.querySelectorAll('[data-aspect-dot]').forEach(d => {
+   d.classList.toggle('active', d.dataset.aspectDot === chosen);
+  });
   const rngMeta = classStatMeta('range', key);
   const aoeMeta = classStatMeta('aoe', key);
   const spdMeta = classStatMeta('atkspd', key);
