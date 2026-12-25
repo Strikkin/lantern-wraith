@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cindercoil-v0.9.79';
+const CACHE_NAME = 'cindercoil-v0.9.80';
 const CORE_ASSETS = [
   './',
   './index.html',

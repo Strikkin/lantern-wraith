@@ -3121,7 +3121,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.79</div>
+   <div class="hub-version">v0.9.80</div>
   </div>
  </div>
 
@@ -4693,7 +4693,7 @@
   });
   if (!trapped.length) return false;
   cinchCooldown = weaverCinchCooldown();
-  invulnTime = Math.max(invulnTime, 0.25);
+  invulnTime = Math.max(invulnTime, 0.75);
   if (!silkShroud && (trapped.length >= 2 || trapped.some(e => e.isBoss))) {
    silkShroud = true;
    if (snake.length) addFloatingText(snake[0].x, snake[0].y, 'SILK SHROUD!', '#ffb3c6', 11);
@@ -4711,12 +4711,13 @@
    const dmg = baseDmg;
    e.hp -= dmg;
    e.hitFlash = 0.18;
-   // Yank non-boss foes 1 tile toward the center of the loop
+   // Yank non-boss foes 1 tile toward the center of the loop & briefly stun survivors
    if (!e.isBoss && e.hp > 0) {
     const nx = e.x + Math.sign(cx - e.x), ny = e.y + Math.sign(cy - e.y);
     if (nx >= 0 && nx < N && ny >= 0 && ny < N && !snake.some(s => s.x === nx && s.y === ny) && !enemies.some(o => o !== e && o.x === nx && o.y === ny)) {
      e.x = nx; e.y = ny;
     }
+    e.freezeRemaining = Math.max(e.freezeRemaining || 0, 0.8);
    }
    if (currentJob === 'marionette') {
     if (!e.isBoss) {
@@ -4791,7 +4792,7 @@
    const dx = Math.abs(silkTrail[i].x - h.x);
    const dy = Math.abs(silkTrail[i].y - h.y);
    const dist = Math.min(dx, N - dx) + Math.min(dy, N - dy);
-   if (dist === 0) {
+   if (dist === 0 || (i >= 4 && dist <= 1)) {
     loopIdx = i;
     break;
    }
