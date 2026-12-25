@@ -2595,6 +2595,84 @@
   #class-screen .class-card.selected .class-portrait { width: 108px; height: 108px; }
  }
 
+
+ /* Vertical subclass selection cards with animated pixel models */
+ #job-choices {
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 10px 0 12px;
+ }
+ #job-choices .class-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 6px;
+ }
+ .job-portrait-canvas {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 72px;
+  display: block;
+  border-radius: 6px;
+  background: radial-gradient(circle at 46% 52%, rgba(20, 28, 48, 0.72), rgba(6, 9, 17, 0.94));
+  border: 1.5px solid #2b3a56;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+ }
+ #job-choices .class-card.selected .job-portrait-canvas {
+  border-color: var(--soul);
+  box-shadow: 0 0 12px rgba(155, 232, 255, 0.35);
+ }
+ .job-card-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+ }
+ .job-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+ }
+ .job-card-head b {
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  margin: 0;
+ }
+ .job-card-role {
+  font-family: 'Silkscreen', ui-monospace, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.4px;
+  color: var(--soul);
+ }
+ .job-card-line {
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--bone);
+  opacity: 0.9;
+ }
+ .job-card-line b {
+  display: inline;
+  font-family: inherit;
+  font-size: inherit;
+  color: #fff;
+ }
+ #job-choices .stat-preview {
+  margin-top: 0;
+  font-size: 9px;
+  padding: 2px 7px;
+ }
+ @media(max-width:480px) {
+  #job-choices .class-card { gap: 9px; padding: 8px 9px; }
+  .job-portrait-canvas { width: 62px; height: 62px; flex-basis: 62px; }
+  .job-card-line { font-size: 9.8px; }
+ }
+
 </style>
 </head>
 <body>
@@ -2763,7 +2841,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.72</div>
+   <div class="hub-version">v0.9.73</div>
   </div>
  </div>
 
@@ -5531,7 +5609,7 @@
  })();
 
  // Higher-Definition Pixel-Art Gothic Cathedral Window + Bigger Pixel Torches + Floating Hi-Def Pixel Aspect Fire & Class Relics
- function drawAnimatedAspectModel(ctx, key, t) {
+ function drawAnimatedAspectModel(ctx, key, t, jobId = null) {
   const w = ctx.canvas.width, h = ctx.canvas.height;
   ctx.clearRect(0, 0, w, h);
   ctx.imageSmoothingEnabled = false;
@@ -5669,7 +5747,279 @@
   const rx = 53;
   const ry = 35 + rbob;
 
-  if (key === 'warrior') {
+  if (jobId === 'guardian') {
+   // Caldera: Volcanic Iron-Scaled Kite Shield with glowing magma crack
+   px(rx - 8, ry - 12, 18, 15, '#090d17');
+   px(rx - 7, ry + 3, 16, 5, '#090d17');
+   px(rx - 5, ry + 8, 12, 4, '#090d17');
+   px(rx - 3, ry + 12, 8, 3, '#090d17');
+   // Heavy iron rim & dark volcanic plate
+   px(rx - 7, ry - 11, 16, 14, '#7c8ca6');
+   px(rx - 6, ry + 3, 14, 4, '#7c8ca6');
+   px(rx - 4, ry + 7, 10, 4, '#7c8ca6');
+   px(rx - 2, ry + 11, 6, 3, '#7c8ca6');
+   px(rx - 6, ry - 10, 14, 12, '#3d2522');
+   px(rx - 5, ry + 2, 12, 4, '#3d2522');
+   px(rx - 3, ry + 6, 8, 4, '#3d2522');
+   px(rx - 1, ry + 10, 4, 2, '#3d2522');
+   // Steel highlight + brass rivets
+   px(rx - 7, ry - 11, 16, 1, '#cfd9ea');
+   dot(rx - 5, ry - 9, '#ffd166'); dot(rx + 6, ry - 9, '#ffd166');
+   // Glowing volcanic fissure down the center
+   const pulse = Math.sin(t * 6.0) > 0;
+   px(rx, ry - 8, 2, 16, '#e04f1e');
+   px(rx, ry - 6, 1, 12, '#ff8a38');
+   dot(rx + 1, ry - 3, pulse ? '#fff9e0' : '#ffd166');
+   dot(rx, ry + 2, pulse ? '#ffd166' : '#fff9e0');
+   px(rx - 3, ry - 1, 8, 2, '#e04f1e');
+   px(rx - 2, ry - 1, 6, 1, '#ffd166');
+  } else if (jobId === 'devourer') {
+   // Devourer: Obsidian & Ember Fanged Maw snapping subtly
+   const bite = Math.round(Math.abs(Math.sin(t * 4.2)) * 2);
+   // Upper jaw
+   px(rx - 9, ry - 12 - bite, 20, 9, '#090d17');
+   px(rx - 8, ry - 11 - bite, 18, 7, '#6e2c24');
+   px(rx - 7, ry - 10 - bite, 16, 3, '#c25238');
+   px(rx - 5, ry - 10 - bite, 12, 1, '#ff8a38');
+   // Upper fangs
+   for (const fxOff of [-6, -2, 2, 6]) {
+    px(rx + fxOff, ry - 4 - bite, 2, 4, '#e8eef8');
+    dot(rx + fxOff, ry - 1 - bite, '#ffd166');
+   }
+   // Glowing maw core inside
+   px(rx - 6, ry - 2, 14, 5, '#2b090d');
+   px(rx - 4, ry - 1, 10, 3, '#e04f1e');
+   px(rx - 2, ry, 6, 1, '#ffd166');
+   // Lower jaw
+   px(rx - 9, ry + 4 + bite, 20, 8, '#090d17');
+   px(rx - 8, ry + 5 + bite, 18, 6, '#6e2c24');
+   px(rx - 6, ry + 8 + bite, 14, 2, '#9e3824');
+   // Lower fangs
+   for (const fxOff of [-5, -1, 3, 7]) {
+    px(rx + fxOff, ry + 2 + bite, 2, 4, '#e8eef8');
+    dot(rx + fxOff, ry + 2 + bite, '#fff9e0');
+   }
+  } else if (jobId === 'berserker') {
+   // Pyroclast: Blazing Double-Bit Battle-Axe dripping sparks
+   // Haft
+   px(rx - 1, ry - 16, 4, 34, '#090d17');
+   px(rx, ry - 15, 2, 32, '#6b3e24');
+   px(rx, ry - 15, 1, 30, '#a8693e');
+   px(rx - 2, ry + 14, 6, 3, '#c98a24');
+   // Twin curved axe blades
+   px(rx - 10, ry - 12, 22, 14, '#090d17');
+   px(rx - 9, ry - 11, 8, 12, '#94a3b8');
+   px(rx + 3, ry - 11, 8, 12, '#94a3b8');
+   px(rx - 9, ry - 10, 2, 10, '#ff8a38');
+   px(rx + 9, ry - 10, 2, 10, '#ff8a38');
+   px(rx - 9, ry - 9, 1, 8, '#ffd166');
+   px(rx + 10, ry - 9, 1, 8, '#ffd166');
+   // Center collar & ember gem
+   px(rx - 2, ry - 8, 6, 6, '#c98a24');
+   px(rx - 1, ry - 7, 4, 4, '#e04f1e');
+   px(rx, ry - 6, 2, 2, '#fff9e0');
+   // Flying sparks
+   const sp = (t * 1.4) % 1;
+   dot(rx - 10, ry - 11 - Math.round(sp * 6), '#ffd166');
+   dot(rx + 11, ry - 10 - Math.round(((sp + 0.5) % 1) * 6), '#ff8a38');
+  } else if (jobId === 'deadeye') {
+   // Flashpoint: Brass Sniper Scope / Glowing Crosshair Reticle
+   // Outer brass ring
+   for (let dy = -10; dy <= 10; dy++) {
+    for (let dx = -10; dx <= 10; dx++) {
+     const d = Math.hypot(dx, dy);
+     if (d >= 7.5 && d <= 10.2) dot(rx + dx, ry + dy, d > 9.3 ? '#090d17' : (dy < 0 ? '#ffd166' : '#b8761e'));
+     else if (d < 7.5) dot(rx + dx, ry + dy, '#0a2420');
+    }
+   }
+   // Crosshair lines extending slightly outside ring
+   px(rx - 12, ry, 25, 1, '#7be6c4');
+   px(rx, ry - 12, 1, 25, '#7be6c4');
+   px(rx - 12, ry, 4, 1, '#ffd166'); px(rx + 9, ry, 4, 1, '#ffd166');
+   px(rx, ry - 12, 1, 4, '#ffd166'); px(rx, ry + 9, 1, 4, '#ffd166');
+   // Pulsing bullseye flashpoint
+   const lock = Math.sin(t * 7.5) > 0;
+   px(rx - 2, ry - 2, 5, 5, lock ? '#ff8a38' : '#38d9a9');
+   px(rx - 1, ry - 1, 3, 3, '#ffd166');
+   dot(rx, ry, '#ffffff');
+  } else if (jobId === 'coatings') {
+   // Oilburst: Trio of Alchemical Coating Vials (Bile Green, Arc Yellow, Pitch Orange)
+   const vials = [
+    { dx: -7, dy: 2, liq: '#4ed472', hi: '#a6ffb8' },
+    { dx: 0,  dy: -3, liq: '#ffd166', hi: '#fff5b8' },
+    { dx: 7,  dy: 2, liq: '#ff8438', hi: '#ffd199' }
+   ];
+   vials.forEach((v, idx) => {
+    const vx = rx + v.dx;
+    const vy = ry + v.dy + Math.round(Math.sin(t * 4.5 + idx * 2.0) * 1.2);
+    px(vx - 3, vy - 7, 7, 15, '#090d17');
+    px(vx - 2, vy - 6, 5, 2, '#a87c4f'); // cork
+    px(vx - 2, vy - 4, 5, 11, '#0d1f26'); // glass
+    px(vx - 2, vy, 5, 7, v.liq); // liquid
+    px(vx - 2, vy, 5, 1, v.hi);
+    px(vx - 1, vy - 3, 1, 4, '#ebfff8'); // specular
+   });
+  } else if (jobId === 'sapper') {
+   // Lantern-Sapper: Brass Tripod Oil Turret Censer with sparkling fuse
+   // Tripod legs
+   px(rx - 8, ry + 8, 3, 6, '#090d17'); px(rx - 7, ry + 8, 2, 5, '#b8761e');
+   px(rx + 6, ry + 8, 3, 6, '#090d17'); px(rx + 6, ry + 8, 2, 5, '#b8761e');
+   px(rx - 1, ry + 9, 4, 6, '#090d17'); px(rx, ry + 9, 2, 5, '#ffd166');
+   // Lantern turret body
+   px(rx - 7, ry - 6, 16, 15, '#090d17');
+   px(rx - 6, ry - 5, 14, 3, '#c98a24');
+   px(rx - 5, ry - 5, 12, 1, '#ffd166');
+   px(rx - 5, ry - 2, 12, 8, '#0b2622');
+   px(rx - 4, ry - 1, 10, 6, '#38d9a9');
+   px(rx - 2, ry, 6, 4, '#96f2d7');
+   px(rx - 1, ry + 1, 4, 2, '#ebfff8');
+   // Brass bars & base
+   px(rx - 2, ry - 2, 1, 8, '#c98a24'); px(rx + 3, ry - 2, 1, 8, '#c98a24');
+   px(rx - 6, ry + 6, 14, 2, '#c98a24');
+   // Top fuse & animated spark
+   px(rx, ry - 10, 2, 4, '#a87c4f');
+   const sp = Math.sin(t * 14) > 0;
+   px(rx - 1, ry - 12, 4, 3, sp ? '#ff8a38' : '#ffd166');
+   dot(rx, ry - 12, '#ffffff');
+   if (sp) { dot(rx - 3, ry - 13, '#ffd166'); dot(rx + 4, ry - 11, '#ff8a38'); }
+  } else if (jobId === 'fire') {
+   // Ash-Drifter: Swinging Ornate Brass Incense Censer puffing swirling ash-violet clouds
+   const swing = Math.round(Math.sin(t * 3.8) * 2);
+   // Rising smoke puffs
+   for (let i = 0; i < 4; i++) {
+    const mp = (t * 0.75 + i * 0.25) % 1;
+    const mx = Math.round(rx + swing + Math.sin(t * 3.2 + i * 1.7) * 5);
+    const my = Math.round(ry - 8 - mp * 14);
+    const rad = Math.round(2 + mp * 2.5);
+    for (let dy = -rad; dy <= rad; dy++) {
+     for (let dx = -rad; dx <= rad; dx++) {
+      if (dx * dx + dy * dy <= rad * rad && ((dx + dy + i) & 1) === 0) {
+       dot(mx + dx, my + dy, mp < 0.45 ? '#e4d4ff' : '#7448d6');
+      }
+     }
+    }
+   }
+   // Chain
+   px(rx, ry - 14, 2, 7, '#c98a24');
+   // Ornate censer bowl
+   px(rx - 7 + swing, ry - 7, 16, 16, '#090d17');
+   px(rx - 5 + swing, ry - 6, 12, 3, '#c98a24');
+   px(rx - 4 + swing, ry - 6, 10, 1, '#ffd166');
+   px(rx - 6 + swing, ry - 3, 14, 9, '#482394');
+   px(rx - 5 + swing, ry - 2, 12, 6, '#7448d6');
+   px(rx - 4 + swing, ry, 2, 3, '#e8fbff');
+   px(rx + swing, ry, 2, 3, '#e8fbff');
+   px(rx + 4 + swing, ry, 2, 3, '#e8fbff');
+   px(rx - 4 + swing, ry + 6, 10, 2, '#c98a24');
+   px(rx - 1 + swing, ry + 8, 4, 3, '#ffd166');
+  } else if (jobId === 'ice') {
+   // Soul-Linker: Glowing Arcane Chain Links crackling with cyan-violet lightning
+   // Top & bottom interlocked chain links
+   const drawLink = (lx, ly, col, hi) => {
+    px(lx - 5, ly - 7, 12, 14, '#090d17');
+    px(lx - 4, ly - 6, 10, 12, col);
+    px(lx - 3, ly - 6, 8, 2, hi);
+    px(lx - 2, ly - 3, 6, 6, '#090d17');
+   };
+   drawLink(rx - 3, ry - 5, '#6c54b8', '#d4c4ff');
+   drawLink(rx + 3, ry + 5, '#3898c2', '#9be8ff');
+   // Crackling soul-link arc
+   const z = Math.sin(t * 10) > 0 ? 1 : -1;
+   px(rx - 1, ry - 2, 4, 4, '#9be8ff');
+   dot(rx, ry, '#ffffff');
+   dot(rx - 6, ry - 2 + z, '#9be8ff');
+   dot(rx + 7, ry + 1 - z, '#d4c4ff');
+   dot(rx + 5, ry - 9, '#ffffff');
+  } else if (jobId === 'arcane') {
+   // Ossuary Caller: Horned Bone Skull-Chalice with bobbing ghostly wisp
+   // Floating ghostly wisp above skull
+   const wy = ry - 12 + Math.round(Math.sin(t * 6.0) * 1.5);
+   px(rx - 2, wy - 3, 6, 6, '#7448d6');
+   px(rx - 1, wy - 2, 4, 4, '#b59cff');
+   px(rx, wy - 1, 2, 2, '#e8fbff');
+   // Skull outline & bone cranium
+   px(rx - 8, ry - 5, 18, 15, '#090d17');
+   px(rx - 6, ry + 10, 14, 5, '#090d17');
+   px(rx - 7, ry - 4, 16, 13, '#cfd9ea');
+   px(rx - 6, ry - 4, 14, 2, '#ffffff');
+   px(rx - 5, ry + 9, 12, 5, '#9eb0cc');
+   // Glowing violet eye sockets
+   px(rx - 5, ry, 4, 4, '#1b1033');
+   px(rx + 3, ry, 4, 4, '#1b1033');
+   px(rx - 4, ry + 1, 2, 2, '#9be8ff');
+   px(rx + 4, ry + 1, 2, 2, '#9be8ff');
+   // Nose & teeth
+   px(rx, ry + 5, 2, 2, '#1b1033');
+   px(rx - 3, ry + 10, 1, 3, '#1b1033');
+   px(rx, ry + 10, 1, 3, '#1b1033');
+   px(rx + 3, ry + 10, 1, 3, '#1b1033');
+  } else if (jobId === 'razor') {
+   // Razor-Thread: Blazing Crimson Tailor Shears sparking with fire
+   // Crossed razor blades
+   for (let i = 0; i < 14; i++) {
+    px(rx - 7 + i, ry - 12 + i, 4, 3, '#090d17');
+    px(rx + 5 - i, ry - 12 + i, 4, 3, '#090d17');
+   }
+   for (let i = 0; i < 13; i++) {
+    px(rx - 6 + i, ry - 11 + i, 2, 2, i < 5 ? '#ffd166' : '#e8eef8');
+    px(rx + 5 - i, ry - 11 + i, 2, 2, i < 5 ? '#ff5d73' : '#cfd9ea');
+   }
+   // Pivot jewel
+   px(rx - 1, ry - 3, 4, 4, '#c98a24');
+   px(rx, ry - 2, 2, 2, '#ff5d73');
+   // Gold finger loops
+   for (const hx of [-5, 5]) {
+    px(rx + hx - 3, ry + 4, 7, 8, '#090d17');
+    px(rx + hx - 2, ry + 5, 5, 6, '#c98a24');
+    px(rx + hx - 1, ry + 5, 3, 1, '#ffd166');
+    px(rx + hx - 1, ry + 7, 3, 3, '#090d17');
+   }
+   // Animated ember spark off blade tips
+   const sp = Math.sin(t * 11) > 0;
+   dot(rx - 7, ry - 13, sp ? '#ffd166' : '#ff5d73');
+   dot(rx + 8, ry - 13, sp ? '#ff5d73' : '#ffd166');
+  } else if (jobId === 'loom') {
+   // Loom: Twin Brass Tripwire Anchors linked by pulsing rose-cyan laser wire
+   // Top & bottom anchors
+   for (const ay of [-10, 10]) {
+    px(rx - 6, ry + ay - 3, 14, 7, '#090d17');
+    px(rx - 5, ry + ay - 2, 12, 5, '#c98a24');
+    px(rx - 4, ry + ay - 2, 10, 1, '#ffd166');
+    px(rx - 2, ry + ay - 1, 6, 3, '#ff5d73');
+    px(rx - 1, ry + ay, 4, 1, '#fff2f7');
+   }
+   // Pulsing taut laser-wire between anchors
+   const pulse = Math.sin(t * 9.0) > 0;
+   px(rx - 1, ry - 6, 4, 13, pulse ? '#ff6b9d' : '#9be8ff');
+   px(rx, ry - 6, 2, 13, '#ffffff');
+   for (let ly = -5; ly <= 5; ly += 3) {
+    dot(rx - 3 + ((ly + Math.round(t * 8)) & 1), ry + ly, '#ffc2d4');
+    dot(rx + 4 - ((ly + Math.round(t * 8)) & 1), ry + ly, '#9be8ff');
+   }
+  } else if (jobId === 'marionette') {
+   // Marionette: Ornate Puppet Control Cross with dangling glowing violet strings
+   const tilt = Math.round(Math.sin(t * 3.5) * 1.5);
+   // Control crossbars
+   px(rx - 9, ry - 9 + tilt, 20, 4, '#090d17');
+   px(rx - 8, ry - 8 + tilt, 18, 2, '#c98a24');
+   px(rx - 7, ry - 8 + tilt, 16, 1, '#ffd166');
+   px(rx - 2, ry - 13, 6, 12, '#090d17');
+   px(rx - 1, ry - 12, 4, 10, '#8f5228');
+   px(rx, ry - 11, 2, 8, '#c98a24');
+   // Center jewel
+   px(rx - 1, ry - 9 + tilt, 4, 4, '#9d4edd');
+   px(rx, ry - 8 + tilt, 2, 2, '#e0c4ff');
+   // 4 dangling glowing puppet strings swaying
+   const sxOffs = [-7, -2, 3, 8];
+   sxOffs.forEach((sx, idx) => {
+    for (let y = 0; y < 14; y++) {
+     const wave = Math.round(Math.sin(t * 4.5 + idx * 1.4 + y * 0.35) * (y * 0.14));
+     dot(rx + sx + wave, ry - 5 + tilt + y, y % 3 === 0 ? '#e8fbff' : '#d0a8ff');
+    }
+    px(rx + sx - 1, ry + 9 + tilt, 3, 3, '#ff8fab');
+    dot(rx + sx, ry + 10 + tilt, '#fff2f7');
+   });
+  } else if (key === 'warrior') {
    // Pyrebound: Detailed Hi-Def Pixel Ember Greatsword
    // Dark pixel outline
    px(rx - 1, ry - 20, 4, 2, '#090d17');
@@ -13733,25 +14083,39 @@
  // --- Level 6 Job System -------------------------------------------------
  const JOBS={
   warrior:[
-   ['guardian',' Caldera','Iron Scales: a free shield absorbs one hit and refreshes every 45s. 50% chance shop body purchase grants +2. Bulwark Charge damages, pushes & stuns nearby foes, resets Ram, and grants 2s Guard. ATK SPD upgrades grant +0.75.'],
-   ['devourer',' Devourer','Skill (E): Devour any foe in REACH below 20% HP (marked EAT) to execute it, reset Ram, and permanently morph your normal attack into its power (Siege Bash, 3×3 Void Pulse, Ember Lash, Moth Barrage, or Crypt Snap).'],
-   ['berserker',' Pyroclast','Blood Rush: +30% damage below 4 lanterns. +1 CLEAVE target on melee. Ram splashes nearby foes. Rampage grants 3× ATK SPD, +10% Ram DMG, and removes Ram CD for 5s; shorter post-hit i-frames.']
+   ['guardian',' Caldera','Armored tank. 45s Iron Scales shield & 50% double shop lanterns; Bulwark Charge stuns, resets Ram & grants 2s Guard.'],
+   ['devourer',' Devourer','Adaptive executioner. Devour foes below 20% HP in REACH to execute, reset Ram & morph your attacks.'],
+   ['berserker',' Pyroclast','Low-lantern berserker. +30% DMG (<4 lanterns), +1 CLEAVE & Ram splash; Rampage gives 3× ATK SPD & free Rams (5s).']
   ],
   archer:[
-   ['deadeye',' Flashpoint','Oils auto-target enemies as focused 1×1 splashes. Critical hits deal 2× damage and damage increases with distance. Piercing Shot auto-targets the nearest foe and pierces all in line.'],
-   ['coatings',' Oilburst','Imbues your 2×2 oil puddles with Bile Oil, Arc Tallow, or Pitch Oil (switch with Q or the Oil button). Enemies hit or standing in the 2×2 slick suffer status effects scaling with ATK.'],
-   ['sapper',' Lantern-Sapper','Detach Censer (E): Drop your tail lantern as a stationary Oil Turret (12s) that auto-lobs 2×2 flasks & syncs with Heavy Cask (3×3). Slither over it to re-tether (-50% CD), or press E again to remote-detonate!']
+   ['deadeye',' Flashpoint','Sniper. Focused 1×1 oil splashes, 2× crits & distance DMG scaling; Piercing Shot slices all foes in line.'],
+   ['coatings',' Oilburst','Alchemical oil-slinger. Swap Bile, Arc & Pitch oils (Q) to inflict scaling statuses in 2×2 puddles & Flashfire.'],
+   ['sapper',' Lantern-Sapper','Turret engineer. Drop tail lantern as an auto-lobbing Oil Turret (12s) synced with Heavy Cask, or remote-detonate.']
   ],
   mage:[
-   ['fire',' Ash-Drifter','Attacks spawn drifting 2×2 smoke clouds (scaled by PLUME & DRIFT) ticking smoke DMG. Ember Surge spawns a 3×3 Choking Plume that pulls mobs inward. Skill: Backdraft collapses all clouds for 2.5× ATK & 1s stun.'],
-   ['ice',' Soul-Linker','Attacks chain to up to PLUME foes within 3 tiles, applying Fume Mark (5s). Marked foes pop in a 3×3 burst on death. Surge chains +2 & deals 2× to marked. Skill: Suffocate detonates all marks (+20%/mark).'],
-   ['arcane',' Ossuary Caller','Every 3 kills (or 8s vs solo boss) raises a friendly Wax-Wisp Thrall (max 3; 4 at max PLUME) that chases & explodes for 1.5× ATK. Surge raises a burning Cinder Thrall (2×). Skill: Grave Detonation raises 2 & detonates all.']
+   ['fire',' Ash-Drifter','Smoke controller. Spawns drifting 2×2 clouds & pulling 3×3 Plumes; Backdraft collapses all clouds (2.5× ATK + stun).'],
+   ['ice',' Soul-Linker','Chain caster. Links Fume Marks (3×3 pop on death); Suffocate detonates all marks (+20% DMG per mark).'],
+   ['arcane',' Ossuary Caller','Thrall summoner. Raises chasing Wisp & Cinder Thralls; Grave Detonation raises 2 & blasts all Thralls.']
   ],
   weaver:[
-   ['razor',' Razor-Thread','Your Cinch loops leave a burning field that ticks burn damage twice before fading. Skill: Crimson Spool grants 3.5s Spectral phasing (+50% SPD) and ignites every foe you pass through.'],
-   ['loom',' Loom','Skill: Anchor Tripwire drops a glowing anchor (max 2, 14s). Two anchors stretch a laser-wire slicing foes for 1.5× ATK; press E again to snap it for 3× ATK!'],
-   ['marionette',' Marionette','Cinch loops charm non-bosses for 5s so they attack other foes. Skill: Puppet Strings grants 3s Spectral phasing and charms up to 3 nearby foes (2.5× ATK vs bosses).']
+   ['razor',' Razor-Thread','Blazing loop weaver. Cinch leaves a 2-tick burning field; Crimson Spool phases 3.5s (+50% SPD) & ignites foes.'],
+   ['loom',' Loom','Tripwire trapper. Drop 2 anchors to stretch a slicing 1.5× laser-wire; press E again to snap for 3× ATK.'],
+   ['marionette',' Marionette','Puppet master. Cinch charms non-bosses (5s); Puppet Strings phases 3s & charms up to 3 foes (2.5× vs bosses).']
   ]
+ };
+ const JOB_SUMMARIES = {
+  guardian:  { role:'Armored Tank · 45s Shield',   line:'<b>Passive:</b> Free hit shield &amp; 50% double shop lanterns · <b>Skill:</b> Stun blast, resets Ram &amp; 2s Guard' },
+  devourer:  { role:'Adaptive Executioner',        line:'<b>Passive:</b> Absorbed foes morph your attack · <b>Skill:</b> Execute foes &lt;20% HP in REACH &amp; reset Ram' },
+  berserker: { role:'Low-Lantern Berserker',       line:'<b>Passive:</b> +30% DMG (&lt;4 lanterns), +1 CLEAVE, Ram splash · <b>Skill:</b> 3× ATK SPD &amp; free Rams (5s)' },
+  deadeye:   { role:'Sniper · 2× Crits',           line:'<b>Passive:</b> 1×1 oil splashes &amp; distance DMG · <b>Skill:</b> Auto-aim Piercing Shot through all foes' },
+  coatings:  { role:'Alchemical Flasks (Q)',       line:'<b>Passive:</b> Swap Bile, Arc &amp; Pitch oil slicks · <b>Skill:</b> Detonate oil &amp; spread active status' },
+  sapper:    { role:'Deployable Oil Turret',       line:'<b>Passive:</b> Turret auto-lobs oil &amp; syncs Heavy Cask · <b>Skill:</b> Drop tail turret (12s) or remote-blast' },
+  fire:      { role:'Drifting Smoke &amp; Pull',   line:'<b>Passive:</b> 2×2 drifting clouds; Surge pulls mobs · <b>Skill:</b> Collapse clouds (2.5× ATK + 1s stun)' },
+  ice:       { role:'Chain Marks &amp; Detonation',line:'<b>Passive:</b> Chains Fume Mark (3×3 death pop) · <b>Skill:</b> Detonate all marks (+20% DMG/mark)' },
+  arcane:    { role:'Thrall Necromancer',          line:'<b>Passive:</b> Raises chasing Wisp/Cinder Thralls · <b>Skill:</b> Raise 2 &amp; detonate all Thralls' },
+  razor:     { role:'Blazing Burn Loops',          line:'<b>Passive:</b> Cinch leaves a 2-tick burn field · <b>Skill:</b> 3.5s phase (+50% SPD) &amp; ignites foes' },
+  loom:      { role:'Laser Tripwire Traps',        line:'<b>Passive:</b> 2 anchors stretch a 1.5× laser-wire · <b>Skill:</b> Drop anchor (max 2) or snap for 3× ATK' },
+  marionette:{ role:'Puppet Master &amp; Charm',   line:'<b>Passive:</b> Cinch charms mobs (5s) to fight foes · <b>Skill:</b> 3s phase &amp; charm 3 foes (2.5× vs bosses)' }
  };
  const jobOverlay=document.createElement('div');
  jobOverlay.className='overlay'; jobOverlay.id='job-screen'; jobOverlay.style.display='none';
@@ -13767,24 +14131,31 @@
    const firstUnl = options.find(j => isSubclassUnlocked(j[0]));
    selectedJob = firstUnl ? firstUnl[0] : options[0][0];
   }
+  const aspectCol = (classes[chosen] && classes[chosen].color) || '#9be8ff';
   $('job-choices').innerHTML = options.map(j => {
    const jId = j[0];
    const unl = isSubclassUnlocked(jId);
    const def = getSubclassUnlockDef(jId);
    const aff = !unl && canAffordSubclass(jId);
-   const icon = j[1].split(' ')[0];
-   const title = j[1].slice(j[1].indexOf(' ') + 1);
+   const title = j[1].trim();
+   const sum = JOB_SUMMARIES[jId] || { role: '', line: j[2] };
    const currIcon = def && def.curr === 'embers' ? emberIco() : shardIco();
    const badge = unl
     ? ''
-    : `<span class="stat-preview${aff ? '' : ' maxed'}" style="margin-top:6px">${aff ? `Unlock · ${def.cost} ${currIcon}` : `Locked · ${def.cost} ${currIcon}`}</span>`;
+    : `<span class="stat-preview${aff ? '' : ' maxed'}">${aff ? `Unlock · ${def.cost} ${currIcon}` : `Locked · ${def.cost} ${currIcon}`}</span>`;
    return `<button type="button" class="class-card${unl && selectedJob === jId ? ' selected' : ''}" data-job="${jId}" ${(!unl && !aff) ? 'disabled' : ''}>
-    <span class="emoji">${icon}</span>
-    <b>${title}</b>
-    <small>${j[2]}</small>
-    ${badge}
+    <canvas class="job-portrait-canvas" width="144" height="144" data-job-cv="${jId}" aria-hidden="true"></canvas>
+    <div class="job-card-body">
+     <div class="job-card-head">
+      <b>${title}</b>
+      ${badge}
+     </div>
+     <span class="job-card-role" style="color:${aspectCol}">${sum.role}</span>
+     <span class="job-card-line">${sum.line}</span>
+    </div>
    </button>`;
   }).join('');
+  renderJobPortraitsOnce();
   document.querySelectorAll('#job-choices [data-job]').forEach(b => {
    b.onclick = () => {
     const jId = b.dataset.job;
@@ -13801,6 +14172,23 @@
    };
   });
  }
+ let jobPortraitRaf = 0;
+ function renderJobPortraitsOnce(tSec = performance.now() * 0.001) {
+  if (typeof drawAnimatedAspectModel !== 'function') return;
+  document.querySelectorAll('#job-choices canvas[data-job-cv]').forEach(cv => {
+   const jctx = cv.getContext('2d');
+   if (jctx) drawAnimatedAspectModel(jctx, chosen, tSec, cv.dataset.jobCv);
+  });
+ }
+ function startJobPortraitAnim() {
+  if (jobPortraitRaf) return;
+  const tick = (now) => {
+   if (!isJobScreenOpen()) { jobPortraitRaf = 0; return; }
+   renderJobPortraitsOnce(now * 0.001);
+   jobPortraitRaf = requestAnimationFrame(tick);
+  };
+  jobPortraitRaf = requestAnimationFrame(tick);
+ }
  function openJobSelect(){
   if(jobPrompted||currentJob) return; jobPrompted=true; paused=false; pausePage=0; updatePauseOverlay(); stop(); awaitingDirection=false; dirQueue=[]; syncPrevPositions();
   const options=JOBS[chosen];
@@ -13808,6 +14196,7 @@
   selectedJob = firstUnl ? firstUnl[0] : options[0][0];
   renderJobChoices();
   $('job-screen').style.display='grid'; $('status').textContent=`Level ${level} Ascension — choose your subclass!`;
+  startJobPortraitAnim();
   updateSkillButton(true);
  }
  function chooseJob(){
