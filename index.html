@@ -2604,7 +2604,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.64</div>
+   <div class="hub-version">v0.9.65</div>
   </div>
  </div>
 
@@ -5325,7 +5325,7 @@
  }
  const ASPECT_ORDER = ['warrior', 'archer', 'mage', 'weaver'];
  function cycleAspect(dir) {
-  const idx = ASPECT_ORDER.indexOf(selectedClass);
+  const idx = ASPECT_ORDER.indexOf(chosen);
   const next = ASPECT_ORDER[(idx + dir + ASPECT_ORDER.length) % ASPECT_ORDER.length];
   const card = document.querySelector(`#class-screen .class-card[data-class="${next}"]`);
   if (card) card.click();
@@ -5363,7 +5363,7 @@
    lastT = now;
    const w = bgCv.width, h = bgCv.height;
    bctx.clearRect(0, 0, w, h);
-   const ac = (classes[selectedClass] && classes[selectedClass].color) || '#f0a56c';
+   const ac = (typeof classes !== 'undefined' && classes[chosen] && classes[chosen].color) || '#f0a56c';
    // Subtle cathedral arch radial glow
    const rg = bctx.createRadialGradient(w * 0.5, h * 0.24, w * 0.02, w * 0.5, h * 0.34, Math.max(w, h) * 0.62);
    rg.addColorStop(0, ac + '2a');
