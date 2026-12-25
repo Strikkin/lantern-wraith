@@ -2363,8 +2363,9 @@
   border: none;
   background: transparent;
   box-shadow: none;
-  image-rendering: auto;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 16px var(--aspect-glow));
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 18px var(--aspect-glow));
   transition: filter .28s ease;
  }
  #class-screen .class-card.selected b {
@@ -2737,7 +2738,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.67</div>
+   <div class="hub-version">v0.9.68</div>
   </div>
  </div>
 
@@ -5496,356 +5497,328 @@
   }, { passive: true });
  })();
 
- // Animated Gothic Cathedral Window Backdrop + Live Animated Aspect Models
+ // Pixel-Art Gothic Cathedral Window Backdrop + Bigger Pixel Torches + Animated Pixel Aspect Flames & Class Relics
  function drawAnimatedAspectModel(ctx, key, t) {
   const w = ctx.canvas.width, h = ctx.canvas.height;
   ctx.clearRect(0, 0, w, h);
-  const cx = w * 0.5, cy = h * 0.54;
-  const bob = Math.sin(t * 2.7) * 5;
-  const sway = Math.sin(t * 1.8) * 2.5;
+  ctx.imageSmoothingEnabled = false;
+
+  // Logical 36x36 pixel art grid scaled cleanly to 144x144 (px = 4)
+  const S = Math.max(2, Math.floor(w / 36));
+  const ox = Math.floor((w - 36 * S) / 2);
+  const oy = Math.floor((h - 36 * S) / 2);
+  const px = (x, y, pw, ph, col) => {
+   ctx.fillStyle = col;
+   ctx.fillRect(ox + Math.round(x) * S, oy + Math.round(y) * S, Math.round(pw) * S, Math.round(ph) * S);
+  };
 
   const palettes = {
-   warrior: { main: '#f0a56c', glow: 'rgba(255, 132, 56, 0.42)', robe: '#2b1817', trim: '#ff944d', eye: '#ffe699' },
-   archer:  { main: '#7be6c4', glow: 'rgba(123, 230, 196, 0.40)', robe: '#112926', trim: '#5eead4', eye: '#c4fff0' },
-   mage:    { main: '#b59cff', glow: 'rgba(181, 156, 255, 0.42)', robe: '#1d1533', trim: '#c4b5fd', eye: '#9be8ff' },
-   weaver:  { main: '#ff8fab', glow: 'rgba(255, 143, 171, 0.42)', robe: '#2d1324', trim: '#ffb3c6', eye: '#ffe3ec' }
+   warrior: { outer: '#c9431d', mid: '#ff8438', inner: '#ffd166', core: '#fff7d6', glow: 'rgba(255, 132, 56, 0.40)', accent: '#f0a56c' },
+   archer:  { outer: '#147a63', mid: '#38d9a9', inner: '#96f2d7', core: '#e6fcf5', glow: 'rgba(123, 230, 196, 0.38)', accent: '#7be6c4' },
+   mage:    { outer: '#5b36b8', mid: '#9775fa', inner: '#d0bfff', core: '#e6fbff', glow: 'rgba(181, 156, 255, 0.40)', accent: '#b59cff' },
+   weaver:  { outer: '#b8255f', mid: '#ff6b9d', inner: '#ffc2d4', core: '#fff0f6', glow: 'rgba(255, 143, 171, 0.40)', accent: '#ff8fab' }
   };
   const pal = palettes[key] || palettes.warrior;
 
-  // Soft magical aura behind model
-  const aura = ctx.createRadialGradient(cx, cy + bob, 6, cx, cy + bob, w * 0.46);
+  // Soft pixel-stepped aura behind flame
+  const aura = ctx.createRadialGradient(w * 0.44, h * 0.56, 4, w * 0.44, h * 0.56, w * 0.44);
   aura.addColorStop(0, pal.glow);
-  aura.addColorStop(0.6, pal.main + '18');
   aura.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = aura;
   ctx.fillRect(0, 0, w, h);
 
-  // Ground shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.45)';
-  ctx.beginPath();
-  ctx.ellipse(cx, h * 0.87, 26 - bob * 0.6, 7, 0, 0, Math.PI * 2);
-  ctx.fill();
+  // Pedestal shadow & small iron brazier dish under the Aspect Flame (centered slightly left at x=14)
+  const fx = 14;
+  px(fx - 6, 30, 13, 2, 'rgba(0,0,0,0.55)');
+  px(fx - 5, 27, 11, 2, '#1f293d');
+  px(fx - 4, 29, 9, 1, '#0f1624');
+  px(fx - 5, 27, 11, 1, '#4a5d82');
 
-  ctx.save();
-  ctx.translate(cx, cy + bob);
+  // Animated multi-layered pixel flame
+  const f1 = Math.round(Math.sin(t * 7.5));
+  const f2 = Math.round(Math.cos(t * 10.2));
+  const f3 = Math.round(Math.sin(t * 13.0));
+  // Outer flame silhouette
+  px(fx - 4, 21, 9, 6, pal.outer);
+  px(fx - 5, 23, 11, 3, pal.outer);
+  px(fx - 3 + f1 * 0.5, 16, 7, 5, pal.outer);
+  px(fx - 2 + f1, 12 + (f2 > 0 ? 1 : 0), 5, 4, pal.outer);
+  px(fx - 1 + f2, 9 + (f3 > 0 ? 1 : 0), 3, 3, pal.outer);
+  px(fx + f1, 7 + (f2 < 0 ? 1 : 0), 1, 2, pal.mid);
+  // Mid flame
+  px(fx - 3, 22, 7, 5, pal.mid);
+  px(fx - 2 + f1 * 0.5, 17, 5, 5, pal.mid);
+  px(fx - 1 + f2 * 0.5, 13, 3, 4, pal.mid);
+  // Inner flame
+  px(fx - 2, 23, 5, 4, pal.inner);
+  px(fx - 1, 19, 3, 4, pal.inner);
+  // Bright core + subtle wraith eyes inside the fire
+  px(fx - 1, 24, 3, 3, pal.core);
+  px(fx - 2, 22, 1, 1, '#080c15');
+  px(fx + 2, 22, 1, 1, '#080c15');
 
-  // Back class effects
-  if (key === 'warrior') {
-   // Blazing ember halo & greatsword behind shoulder
-   ctx.save();
-   ctx.rotate(-0.42 + Math.sin(t * 2.2) * 0.06);
-   ctx.fillStyle = '#5a667d';
-   ctx.fillRect(14, -46, 8, 56);
-   ctx.fillStyle = '#ff944d';
-   ctx.fillRect(16, -42, 4, 42);
-   ctx.fillStyle = '#ffd166';
-   ctx.fillRect(8, 6, 20, 5);
-   ctx.restore();
-  } else if (key === 'mage') {
-   // Swirling miasma cloud behind Fumer
-   for (let i = 0; i < 6; i++) {
-    const a = t * 1.4 + i * (Math.PI / 3);
-    const rx = Math.cos(a) * 34, ry = Math.sin(a) * 14 - 4;
-    ctx.fillStyle = i % 2 ? 'rgba(181,156,255,0.26)' : 'rgba(155,232,255,0.20)';
-    ctx.beginPath();
-    ctx.arc(rx, ry, 11 + Math.sin(t * 3 + i) * 3, 0, Math.PI * 2);
-    ctx.fill();
-   }
-  } else if (key === 'weaver') {
-   // Weaving glowing silk figure-8 behind Wick-Weaver
-   ctx.strokeStyle = 'rgba(255, 179, 198, 0.55)';
-   ctx.lineWidth = 2;
-   ctx.beginPath();
-   for (let i = 0; i <= 32; i++) {
-    const p = (i / 32) * Math.PI * 2 + t * 1.6;
-    const x = Math.sin(p) * 42;
-    const y = Math.sin(p * 2) * 16 - 4;
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-   }
-   ctx.stroke();
+  // Rising pixel sparks from the flame
+  for (let i = 0; i < 4; i++) {
+   const sp = (t * 0.85 + i * 0.25) % 1;
+   const sx = fx + Math.round(Math.sin(t * 4 + i * 2.1) * 4);
+   const sy = 15 - Math.round(sp * 11);
+   if (sp < 0.85) px(sx, sy, 1, 1, i % 2 ? pal.core : pal.inner);
   }
 
-  // Flowing tattered wraith robe
-  ctx.fillStyle = pal.robe;
-  ctx.strokeStyle = pal.trim;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(-22, -6);
-  ctx.quadraticCurveTo(-28, 16, -24 + sway, 34);
-  ctx.lineTo(-12 + sway * 0.6, 26 + Math.sin(t * 5) * 3);
-  ctx.lineTo(0 + sway * 0.4, 37 + Math.cos(t * 4.5) * 3);
-  ctx.lineTo(12 + sway * 0.6, 26 + Math.sin(t * 5 + 1) * 3);
-  ctx.lineTo(24 + sway, 34);
-  ctx.quadraticCurveTo(28, 16, 22, -6);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
+  // Class-representing animated pixel relic floating next to the flame (right side, around x=26)
+  const bob = Math.round(Math.sin(t * 3.2) * 1.6);
+  const rx = 26, ry = 17 + bob;
 
-  // Inner mantle highlight
-  ctx.fillStyle = pal.main + '30';
-  ctx.beginPath();
-  ctx.moveTo(-10, -2);
-  ctx.lineTo(10, -2);
-  ctx.lineTo(6 + sway * 0.4, 28);
-  ctx.lineTo(-6 + sway * 0.4, 28);
-  ctx.closePath();
-  ctx.fill();
-
-  // Hood / Head
-  ctx.fillStyle = pal.robe;
-  ctx.strokeStyle = pal.trim;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, -18, 20, Math.PI * 0.85, Math.PI * 2.15);
-  ctx.lineTo(22, -4);
-  ctx.quadraticCurveTo(0, 4, -22, -4);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // Dark face void inside hood
-  ctx.fillStyle = '#070a14';
-  ctx.beginPath();
-  ctx.ellipse(0, -15, 13, 12, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Glowing eyes (or Fumer respirator lenses)
-  const eyePulse = 0.8 + 0.2 * Math.sin(t * 6);
-  ctx.save();
-  ctx.shadowColor = pal.eye;
-  ctx.shadowBlur = 10;
-  ctx.fillStyle = pal.eye;
-  if (key === 'mage') {
-   // Brass plague respirator + twin glowing cyan/violet lenses
-   ctx.strokeStyle = '#d4af37';
-   ctx.lineWidth = 1.6;
-   ctx.beginPath(); ctx.arc(-5.5, -16, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-   ctx.beginPath(); ctx.arc(5.5, -16, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-   ctx.fillStyle = '#475569';
-   ctx.beginPath(); ctx.ellipse(0, -9, 5, 4, 0, 0, Math.PI * 2); ctx.fill();
-  } else {
-   ctx.beginPath(); ctx.ellipse(-5.5, -16, 3.2, 2.2 * eyePulse, 0.15, 0, Math.PI * 2); ctx.fill();
-   ctx.beginPath(); ctx.ellipse(5.5, -16, 3.2, 2.2 * eyePulse, -0.15, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.restore();
-
-  // Class-specific foreground animated details
   if (key === 'warrior') {
-   // Horned iron crown + flickering flame crest
-   ctx.strokeStyle = '#ff944d';
-   ctx.lineWidth = 2.4;
-   ctx.beginPath();
-   ctx.moveTo(-16, -24); ctx.quadraticCurveTo(-26, -34, -18, -42);
-   ctx.moveTo(16, -24); ctx.quadraticCurveTo(26, -34, 18, -42);
-   ctx.stroke();
-   // Orbiting cinder sparks
-   for (let i = 0; i < 4; i++) {
-    const a = t * 3 + i * 1.57;
-    ctx.fillStyle = i % 2 ? '#ffd166' : '#ff6b35';
-    ctx.beginPath();
-    ctx.arc(Math.cos(a) * 32, Math.sin(a) * 12 + 4, 2.5, 0, Math.PI * 2);
-    ctx.fill();
-   }
+   // Pyrebound: Pixel Greatsword with heated ember edge
+   px(rx, ry - 9, 2, 13, '#8fa3bf');       // blade
+   px(rx + 1, ry - 8, 1, 11, '#e8eef8');   // bright edge
+   px(rx, ry - 10, 2, 1, '#ffd166');       // glowing tip
+   if (Math.sin(t * 8) > 0) px(rx - 1, ry - 6, 1, 3, '#ff8438'); // heat shimmer
+   px(rx - 3, ry + 4, 8, 2, '#d4af37');    // crossguard
+   px(rx, ry + 6, 2, 4, '#5c3a21');        // hilt
+   px(rx - 1, ry + 10, 4, 2, '#f0a56c');   // pommel
   } else if (key === 'archer') {
-   // Floating glowing green Oil Flask on right + dripping slick
-   const fy = 4 + Math.sin(t * 3.4) * 3;
-   ctx.save();
-   ctx.translate(25, fy);
-   ctx.rotate(Math.sin(t * 2.1) * 0.18);
-   ctx.fillStyle = '#0e2923';
-   ctx.strokeStyle = '#7be6c4';
-   ctx.lineWidth = 1.8;
-   ctx.beginPath(); ctx.arc(0, 6, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-   ctx.fillStyle = '#5eead4';
-   ctx.beginPath(); ctx.arc(0, 8, 7, 0.2, Math.PI - 0.2); ctx.fill();
-   ctx.fillRect(-3, -7, 6, 5);
-   ctx.restore();
-   // Drip droplet
-   const dropP = (t * 0.9) % 1;
-   ctx.fillStyle = '#7be6c4';
-   ctx.globalAlpha = 1 - dropP;
-   ctx.beginPath();
-   ctx.arc(25, fy + 16 + dropP * 22, 2.4, 0, Math.PI * 2);
-   ctx.fill();
-   ctx.globalAlpha = 1;
+   // Oilmancer: Pixel Glass Oil Flask dripping luminous oil
+   px(rx - 1, ry - 6, 4, 2, '#94a3b8');    // cork/neck
+   px(rx - 2, ry - 4, 6, 2, '#475569');    // collar
+   px(rx - 4, ry - 2, 10, 7, '#0f2e26');   // flask body
+   px(rx - 3, ry - 1, 8, 5, '#38d9a9');    // glowing oil
+   px(rx - 2, ry, 3, 2, '#96f2d7');        // oil highlight
+   px(rx - 4, ry - 2, 10, 1, '#7be6c4');   // rim
+   px(rx - 3, ry + 5, 8, 1, '#7be6c4');    // base
+   // Animated oil drop falling
+   const dp = (t * 1.1) % 1;
+   px(rx, ry + 6 + Math.round(dp * 6), 2, 2, dp < 0.7 ? '#7be6c4' : '#38d9a9');
   } else if (key === 'mage') {
-   // Rising toxic fume puffs from shoulders
-   for (let i = 0; i < 3; i++) {
-    const p = (t * 0.65 + i * 0.33) % 1;
-    ctx.fillStyle = '#c4b5fd';
-    ctx.globalAlpha = (1 - p) * 0.65;
-    ctx.beginPath();
-    ctx.arc(-20 + Math.sin(t * 3 + i) * 4, -8 - p * 30, 3 + p * 6, 0, Math.PI * 2);
-    ctx.arc(20 + Math.cos(t * 3 + i) * 4, -8 - p * 30, 3 + p * 6, 0, Math.PI * 2);
-    ctx.fill();
+   // Fumer: Pixel Brass Plague Mask / Respirator puffing miasma
+   px(rx - 4, ry - 4, 10, 8, '#2d2347');   // hood/mask base
+   px(rx - 3, ry - 5, 8, 1, '#b59cff');    // top rim
+   px(rx - 3, ry - 2, 3, 3, '#d4af37');    // left brass goggle
+   px(rx + 2, ry - 2, 3, 3, '#d4af37');    // right brass goggle
+   px(rx - 2, ry - 1, 1, 1, '#9be8ff');    // glowing cyan lens
+   px(rx + 3, ry - 1, 1, 1, '#9be8ff');    // glowing cyan lens
+   px(rx - 1, ry + 2, 4, 3, '#64748b');    // respirator snout
+   px(rx, ry + 5, 2, 1, '#9775fa');        // filter vent
+   // Rising pixel miasma puffs
+   for (let i = 0; i < 2; i++) {
+    const mp = (t * 0.7 + i * 0.5) % 1;
+    px(rx - 1 + Math.round(Math.sin(t * 3 + i) * 2), ry - 6 - Math.round(mp * 6), 2, 2, mp < 0.5 ? '#c4b5fd' : '#7c5cdb');
    }
-   ctx.globalAlpha = 1;
   } else if (key === 'weaver') {
-   // Orbiting golden silk spool
-   const sx = Math.cos(t * 2.4) * 32;
-   const sy = Math.sin(t * 2.4) * 10 + 4;
-   ctx.fillStyle = '#ffd166';
-   ctx.strokeStyle = '#ff8fab';
-   ctx.lineWidth = 1.6;
-   ctx.beginPath(); ctx.roundRect(sx - 6, sy - 8, 12, 16, 3); ctx.fill(); ctx.stroke();
-   ctx.strokeStyle = '#ffe3ec';
-   ctx.beginPath(); ctx.moveTo(sx - 5, sy - 3); ctx.lineTo(sx + 5, sy - 3); ctx.moveTo(sx - 5, sy + 3); ctx.lineTo(sx + 5, sy + 3); ctx.stroke();
+   // Wick-Weaver: Pixel Golden Silk Spool with glowing trailing thread
+   px(rx - 4, ry - 5, 10, 2, '#d4af37');   // top flange
+   px(rx - 4, ry + 5, 10, 2, '#d4af37');   // bottom flange
+   px(rx - 3, ry - 3, 8, 8, '#ff6b9d');    // wound rose silk
+   px(rx - 2, ry - 2, 6, 1, '#ffc2d4');    // silk sheen
+   px(rx - 2, ry + 1, 6, 1, '#ffc2d4');    // silk sheen
+   px(rx - 2, ry + 3, 6, 1, '#b8255f');    // silk shade
+   // Animated pixel silk thread looping toward the flame
+   for (let i = 0; i < 6; i++) {
+    const tx = rx - 4 - i * 2;
+    const ty = ry + Math.round(Math.sin(t * 5 + i * 0.9) * 2);
+    px(tx, ty, 2, 1, i % 2 ? '#ffd166' : '#ffb3c6');
+   }
   }
-
-  ctx.restore();
  }
 
  (() => {
   const bgCv = $('sanctuary-bg-canvas');
   if (!bgCv) return;
   const bctx = bgCv.getContext('2d');
-  const motes = Array.from({ length: 42 }, () => ({
+  // Offscreen low-res pixel canvas for authentic pixel-art cathedral window & torches
+  const pxCv = document.createElement('canvas');
+  const pctx = pxCv.getContext('2d');
+
+  const motes = Array.from({ length: 38 }, () => ({
    x: Math.random(),
    y: Math.random(),
-   r: 1.2 + Math.random() * 2.2,
-   vy: 0.015 + Math.random() * 0.03,
-   vx: (Math.random() - 0.5) * 0.012,
+   vy: 0.014 + Math.random() * 0.026,
+   vx: (Math.random() - 0.5) * 0.01,
    ph: Math.random() * Math.PI * 2,
    cyan: Math.random() < 0.65
   }));
-  const brazierEmbers = Array.from({ length: 34 }, (_, i) => ({
+  const torchEmbers = Array.from({ length: 44 }, (_, i) => ({
    side: i % 2 === 0 ? 0 : 1,
    x: 0, y: 0,
-   vx: (Math.random() - 0.5) * 0.025,
-   vy: 0.045 + Math.random() * 0.07,
-   life: Math.random(),
-   r: 1.2 + Math.random() * 2.1
+   vx: (Math.random() - 0.5) * 0.028,
+   vy: 0.05 + Math.random() * 0.075,
+   life: Math.random()
   }));
+
   let lastT = performance.now();
   function resizeBg() {
    const dpr = Math.min(window.devicePixelRatio || 1, 2);
    bgCv.width = Math.max(1, Math.floor(window.innerWidth * dpr));
    bgCv.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+   // Low-res pixel grid (~180px wide) scaled up with nearest-neighbor
+   const targetW = 180;
+   const targetH = Math.max(120, Math.round(targetW * (window.innerHeight / Math.max(1, window.innerWidth))));
+   pxCv.width = targetW;
+   pxCv.height = targetH;
   }
   resizeBg();
   window.addEventListener('resize', resizeBg);
 
-  function drawGothicWindow(w, h, ac, t) {
-   const cx = w * 0.5;
-   const winW = Math.min(w * 0.78, h * 0.58);
-   const winTop = h * 0.05;
-   const winBot = h * 0.86;
-   const springY = h * 0.34;
-   const leftX = cx - winW * 0.5;
-   const rightX = cx + winW * 0.5;
+  function drawPixelCathedralWindow(pw, ph, ac, t) {
+   const cx = Math.floor(pw * 0.5);
+   const winW = Math.min(Math.floor(pw * 0.72), Math.floor(ph * 0.56));
+   const halfW = Math.floor(winW * 0.5);
+   const leftX = cx - halfW;
+   const rightX = cx + halfW;
+   const winTop = Math.floor(ph * 0.06);
+   const springY = Math.floor(ph * 0.34);
+   const winBot = Math.floor(ph * 0.86);
 
-   bctx.save();
-   // Clip to pointed Gothic arch
-   bctx.beginPath();
-   bctx.moveTo(leftX, winBot);
-   bctx.lineTo(leftX, springY);
-   bctx.quadraticCurveTo(leftX + winW * 0.08, winTop + (springY - winTop) * 0.25, cx, winTop);
-   bctx.quadraticCurveTo(rightX - winW * 0.08, winTop + (springY - winTop) * 0.25, rightX, springY);
-   bctx.lineTo(rightX, winBot);
-   bctx.closePath();
+   // Pixel-stepped arch bounds helper
+   const archHalfAt = (y) => {
+    if (y >= springY) return halfW;
+    const u = Math.max(0, (y - winTop) / Math.max(1, springY - winTop));
+    return Math.floor(halfW * Math.pow(u, 0.58));
+   };
 
-   // Stained glass luminous backdrop gradient
-   const glassGrad = bctx.createLinearGradient(cx, winTop, cx, winBot);
-   glassGrad.addColorStop(0, ac + '36');
-   glassGrad.addColorStop(0.32, 'rgba(30, 56, 102, 0.34)');
-   glassGrad.addColorStop(0.68, ac + '1a');
-   glassGrad.addColorStop(1, 'rgba(7, 10, 20, 0.15)');
-   bctx.fillStyle = glassGrad;
-   bctx.fill();
+   // Fill stained-glass pixel panes row by row
+   for (let y = winTop; y <= winBot; y++) {
+    const hw = archHalfAt(y);
+    if (hw <= 0) continue;
+    const x0 = cx - hw, x1 = cx + hw;
+    const frac = (y - winTop) / Math.max(1, winBot - winTop);
+    // Base stained-glass tint
+    pctx.fillStyle = frac < 0.36 ? '#1b2c52' : (frac < 0.72 ? '#121d38' : '#0b1224');
+    pctx.fillRect(x0, y, x1 - x0 + 1, 1);
 
-   bctx.save();
-   bctx.clip();
+    // Pixel diamond lead-came lattice + aspect stained-glass accents
+    for (let x = x0 + 2; x <= x1 - 2; x++) {
+     const d1 = (x + y) % 10 === 0;
+     const d2 = ((x - y) % 10 + 10) % 10 === 0;
+     if (d1 || d2) {
+      pctx.fillStyle = '#070b14';
+      pctx.fillRect(x, y, 1, 1);
+     } else if (((x + y) % 20 === 5) && y > springY + 6) {
+      pctx.fillStyle = ac + '44';
+      pctx.fillRect(x, y, 1, 1);
+     }
+    }
 
-   // Subtle diamond lead-came lattice inside stained glass
-   bctx.strokeStyle = 'rgba(155, 232, 255, 0.07)';
-   bctx.lineWidth = 1;
-   const step = Math.max(22, winW * 0.085);
-   bctx.beginPath();
-   for (let d = -winW; d < winW * 2; d += step) {
-    bctx.moveTo(leftX + d, winTop);
-    bctx.lineTo(leftX + d + (winBot - winTop) * 0.55, winBot);
-    bctx.moveTo(rightX - d, winTop);
-    bctx.lineTo(rightX - d - (winBot - winTop) * 0.55, winBot);
-   }
-   bctx.stroke();
-
-   // Rose Window at upper gothic arch
-   const roseY = winTop + (springY - winTop) * 0.62;
-   const roseR = winW * 0.23;
-   const roseGlow = bctx.createRadialGradient(cx, roseY, 2, cx, roseY, roseR * 1.25);
-   roseGlow.addColorStop(0, ac + '55');
-   roseGlow.addColorStop(0.55, 'rgba(155, 232, 255, 0.18)');
-   roseGlow.addColorStop(1, 'rgba(0,0,0,0)');
-   bctx.fillStyle = roseGlow;
-   bctx.beginPath();
-   bctx.arc(cx, roseY, roseR * 1.25, 0, Math.PI * 2);
-   bctx.fill();
-
-   bctx.strokeStyle = ac + '58';
-   bctx.lineWidth = Math.max(1.6, w * 0.0024);
-   bctx.beginPath(); bctx.arc(cx, roseY, roseR, 0, Math.PI * 2); bctx.stroke();
-   bctx.beginPath(); bctx.arc(cx, roseY, roseR * 0.58, 0, Math.PI * 2); bctx.stroke();
-   bctx.beginPath(); bctx.arc(cx, roseY, roseR * 0.2, 0, Math.PI * 2); bctx.stroke();
-
-   // 12 radial stained-glass spokes + trefoil petals
-   for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2 + Math.sin(t * 0.15) * 0.02;
-    bctx.beginPath();
-    bctx.moveTo(cx + Math.cos(a) * roseR * 0.2, roseY + Math.sin(a) * roseR * 0.2);
-    bctx.lineTo(cx + Math.cos(a) * roseR, roseY + Math.sin(a) * roseR);
-    bctx.stroke();
-    const px = cx + Math.cos(a + Math.PI / 12) * roseR * 0.78;
-    const py = roseY + Math.sin(a + Math.PI / 12) * roseR * 0.78;
-    bctx.beginPath();
-    bctx.arc(px, py, roseR * 0.13, 0, Math.PI * 2);
-    bctx.stroke();
+    // Outer pixel stone arch border (3px thick)
+    pctx.fillStyle = '#24314d';
+    pctx.fillRect(x0 - 2, y, 3, 1);
+    pctx.fillRect(x1, y, 3, 1);
+    pctx.fillStyle = ac + '77';
+    pctx.fillRect(x0, y, 1, 1);
+    pctx.fillRect(x1, y, 1, 1);
    }
 
-   // Three tall lancet mullions & pointed sub-arches below the rose window
-   const mullionTop = roseY + roseR + 8;
-   const colW = winW / 3;
-   bctx.strokeStyle = ac + '44';
-   bctx.lineWidth = Math.max(2, w * 0.003);
+   // Pixel stone sill at bottom of window
+   pctx.fillStyle = '#24314d';
+   pctx.fillRect(leftX - 4, winBot, winW + 9, 4);
+   pctx.fillStyle = ac + '66';
+   pctx.fillRect(leftX - 3, winBot, winW + 7, 1);
+
+   // Pixel Rose Window in upper arch
+   const roseY = Math.floor(winTop + (springY - winTop) * 0.65);
+   const roseR = Math.max(12, Math.floor(winW * 0.22));
+   for (let dy = -roseR; dy <= roseR; dy++) {
+    for (let dx = -roseR; dx <= roseR; dx++) {
+     const dist = Math.hypot(dx, dy);
+     if (dist > roseR) continue;
+     if (Math.abs(dist - roseR) < 1.3 || Math.abs(dist - roseR * 0.56) < 1.1 || Math.abs(dist - roseR * 0.22) < 1.0) {
+      pctx.fillStyle = '#080c15';
+      pctx.fillRect(cx + dx, roseY + dy, 1, 1);
+     } else {
+      const ang = Math.atan2(dy, dx);
+      const spoke = Math.abs(Math.sin(ang * 6)) < 0.14;
+      if (spoke) {
+       pctx.fillStyle = '#080c15';
+       pctx.fillRect(cx + dx, roseY + dy, 1, 1);
+      } else if (dist < roseR * 0.22) {
+       pctx.fillStyle = ac;
+       pctx.fillRect(cx + dx, roseY + dy, 1, 1);
+      } else if (dist < roseR * 0.56) {
+       pctx.fillStyle = ac + '88';
+       pctx.fillRect(cx + dx, roseY + dy, 1, 1);
+      } else {
+       pctx.fillStyle = (Math.floor((ang + Math.PI) / (Math.PI / 6)) % 2 === 0) ? (ac + '55') : 'rgba(155,232,255,0.28)';
+       pctx.fillRect(cx + dx, roseY + dy, 1, 1);
+      }
+     }
+    }
+   }
+
+   // Three tall pixel lancet mullions & horizontal transoms below Rose Window
+   const mullTop = roseY + roseR + 3;
+   const colW = Math.floor(winW / 3);
+   pctx.fillStyle = '#080c15';
    for (let c = 1; c < 3; c++) {
-    const mx = leftX + colW * c;
-    bctx.beginPath();
-    bctx.moveTo(mx, mullionTop);
-    bctx.lineTo(mx, winBot);
-    bctx.stroke();
+    pctx.fillRect(leftX + colW * c - 1, mullTop, 3, winBot - mullTop);
    }
-   for (let c = 0; c < 3; c++) {
-    const lx = leftX + colW * c;
-    const rx = lx + colW;
-    const mid = (lx + rx) * 0.5;
-    bctx.beginPath();
-    bctx.moveTo(lx, mullionTop + colW * 0.55);
-    bctx.quadraticCurveTo(lx + colW * 0.15, mullionTop + 6, mid, mullionTop);
-    bctx.quadraticCurveTo(rx - colW * 0.15, mullionTop + 6, rx, mullionTop + colW * 0.55);
-    bctx.stroke();
+   pctx.fillStyle = '#2d3d5e';
+   for (let c = 1; c < 3; c++) {
+    pctx.fillRect(leftX + colW * c, mullTop, 1, winBot - mullTop);
+   }
+   // Horizontal stone transoms
+   for (const ty of [mullTop, Math.floor((mullTop + winBot) * 0.5)]) {
+    pctx.fillStyle = '#080c15';
+    pctx.fillRect(leftX + 1, ty, winW - 1, 2);
+    pctx.fillStyle = '#2d3d5e';
+    pctx.fillRect(leftX + 1, ty, winW - 1, 1);
    }
 
-   // Diagonal moonlight / stained-glass light shafts streaming across the window
-   const shaftAlpha = 0.06 + 0.02 * Math.sin(t * 0.9);
-   bctx.fillStyle = ac;
-   bctx.globalAlpha = shaftAlpha;
-   for (let s = 0; s < 3; s++) {
-    const sx = leftX + winW * (0.18 + s * 0.28);
-    bctx.beginPath();
-    bctx.moveTo(sx, winTop);
-    bctx.lineTo(sx + winW * 0.14, winTop);
-    bctx.lineTo(sx - winW * 0.12, winBot);
-    bctx.lineTo(sx - winW * 0.28, winBot);
-    bctx.closePath();
-    bctx.fill();
+   // Subtle diagonal moonlight shimmer through stained glass
+   const shimmer = 0.06 + 0.02 * Math.sin(t * 1.1);
+   pctx.fillStyle = ac;
+   pctx.globalAlpha = shimmer;
+   for (let y = winTop + 4; y < winBot; y += 2) {
+    const hw = archHalfAt(y);
+    const sx = cx - hw + Math.floor((y - winTop) * 0.35);
+    if (sx < cx + hw - 10) pctx.fillRect(sx, y, 12, 2);
    }
-   bctx.globalAlpha = 1;
-   bctx.restore();
+   pctx.globalAlpha = 1;
+  }
 
-   // Outer stone arch frame border
-   bctx.strokeStyle = ac + '62';
-   bctx.lineWidth = Math.max(2.4, w * 0.0036);
-   bctx.stroke();
-   bctx.restore();
+  function drawBigPixelTorch(tx, ty, ac, t, phase) {
+   const fl1 = Math.round(Math.sin(t * 9.5 + phase));
+   const fl2 = Math.round(Math.cos(t * 12.2 + phase));
+   const tall = Math.round(Math.sin(t * 7.8 + phase) * 1.5);
+
+   // Warm pixel glow halo
+   const glow = pctx.createRadialGradient(tx, ty - 10, 2, tx, ty - 10, 34);
+   glow.addColorStop(0, 'rgba(255, 200, 100, 0.45)');
+   glow.addColorStop(0.5, 'rgba(255, 110, 36, 0.16)');
+   glow.addColorStop(1, 'rgba(0,0,0,0)');
+   pctx.fillStyle = glow;
+   pctx.fillRect(tx - 34, ty - 44, 68, 68);
+
+   // Tall iron wall sconce / torch post
+   pctx.fillStyle = '#070a12';
+   pctx.fillRect(tx - 4, ty + 3, 9, 26);
+   pctx.fillStyle = '#2a3650';
+   pctx.fillRect(tx - 3, ty + 4, 7, 24);
+   pctx.fillStyle = '#53688f';
+   pctx.fillRect(tx - 2, ty + 5, 2, 22);
+   // Wide iron brazier cup
+   pctx.fillStyle = '#070a12';
+   pctx.fillRect(tx - 10, ty - 2, 21, 7);
+   pctx.fillStyle = '#334263';
+   pctx.fillRect(tx - 9, ty - 1, 19, 5);
+   pctx.fillStyle = ac + 'aa';
+   pctx.fillRect(tx - 9, ty - 1, 19, 1);
+
+   // Big flickering multi-layered pixel torch flame
+   pctx.fillStyle = '#c9431d';
+   pctx.fillRect(tx - 7, ty - 8, 15, 7);
+   pctx.fillRect(tx - 6 + fl1, ty - 14, 13, 6);
+   pctx.fillRect(tx - 4 + fl2, ty - 19 - tall, 9, 5 + tall);
+   pctx.fillRect(tx - 2 + fl1, ty - 23 - tall, 5, 4);
+   pctx.fillStyle = '#ff8c38';
+   pctx.fillRect(tx - 5, ty - 7, 11, 6);
+   pctx.fillRect(tx - 4 + fl1, ty - 13, 9, 6);
+   pctx.fillRect(tx - 2 + fl2, ty - 18 - tall, 5, 5);
+   pctx.fillStyle = '#ffd166';
+   pctx.fillRect(tx - 3, ty - 6, 7, 5);
+   pctx.fillRect(tx - 2 + fl1, ty - 11, 5, 5);
+   pctx.fillStyle = '#fff7d6';
+   pctx.fillRect(tx - 1, ty - 5, 3, 4);
   }
 
   function drawBg(now) {
@@ -5854,65 +5827,37 @@
    if (!cs || cs.style.display === 'none') { lastT = now; return; }
    const dt = Math.min(0.05, (now - lastT) / 1000);
    lastT = now;
-   const w = bgCv.width, h = bgCv.height;
-   bctx.clearRect(0, 0, w, h);
+   const pw = pxCv.width, ph = pxCv.height;
+   pctx.clearRect(0, 0, pw, ph);
    const ac = (typeof classes !== 'undefined' && classes[chosen] && classes[chosen].color) || '#f0a56c';
    const t = now * 0.001;
 
-   // Draw Gothic Cathedral Stained-Glass Window
-   drawGothicWindow(w, h, ac, t);
+   // 1. Pixel-Art Gothic Cathedral Window
+   drawPixelCathedralWindow(pw, ph, ac, t);
 
-   // Left & Right Flickering Cathedral Braziers
-   const bxL = w * 0.12, bxR = w * 0.88, by = h * 0.7;
-   for (const bx of [bxL, bxR]) {
-    const fl = 0.84 + 0.16 * Math.sin(t * 9.5 + bx);
-    const bglow = bctx.createRadialGradient(bx, by - h * 0.02, 2, bx, by - h * 0.02, w * 0.15 * fl);
-    bglow.addColorStop(0, 'rgba(255, 196, 102, 0.42)');
-    bglow.addColorStop(0.5, 'rgba(255, 118, 44, 0.14)');
-    bglow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    bctx.fillStyle = bglow;
-    bctx.beginPath();
-    bctx.arc(bx, by - h * 0.02, w * 0.15 * fl, 0, Math.PI * 2);
-    bctx.fill();
-    bctx.fillStyle = '#0a0f1c';
-    bctx.strokeStyle = ac + '55';
-    bctx.lineWidth = 1.5;
-    bctx.beginPath();
-    bctx.moveTo(bx - 15, by);
-    bctx.lineTo(bx + 15, by);
-    bctx.lineTo(bx + 9, by + 11);
-    bctx.lineTo(bx - 9, by + 11);
-    bctx.closePath();
-    bctx.fill();
-    bctx.stroke();
-    bctx.fillStyle = '#ff9842';
-    bctx.beginPath();
-    bctx.ellipse(bx, by - 5, 6.5 * fl, 11.5 * fl, 0, 0, Math.PI * 2);
-    bctx.fill();
-    bctx.fillStyle = '#ffe699';
-    bctx.beginPath();
-    bctx.ellipse(bx, by - 3, 3.2 * fl, 6.5 * fl, 0, 0, Math.PI * 2);
-    bctx.fill();
-   }
+   // 2. Bigger Left & Right Pixel Wall Torches
+   const txL = Math.max(15, Math.floor(pw * 0.11));
+   const txR = Math.min(pw - 16, Math.floor(pw * 0.89));
+   const ty = Math.floor(ph * 0.67);
+   drawBigPixelTorch(txL, ty, ac, t, 0);
+   drawBigPixelTorch(txR, ty, ac, t, 2.3);
 
-   // Rising Brazier Embers
-   for (const em of brazierEmbers) {
+   // 3. Rising Pixel Torch Embers
+   for (const em of torchEmbers) {
     em.life -= dt * 0.55;
     if (em.life <= 0) {
      em.life = 0.7 + Math.random() * 0.5;
-     em.x = (em.side === 0 ? bxL : bxR) / w + (Math.random() - 0.5) * 0.03;
-     em.y = (by - 6) / h;
+     em.x = (em.side === 0 ? txL : txR) / pw + (Math.random() - 0.5) * 0.05;
+     em.y = (ty - 14) / ph;
     }
     em.y -= em.vy * dt;
-    em.x += (em.vx + Math.sin(t * 4 + em.life * 6) * 0.008) * dt;
-    bctx.globalAlpha = Math.max(0, Math.min(0.85, em.life));
-    bctx.fillStyle = em.life > 0.45 ? '#ffd166' : '#ff6b35';
-    bctx.beginPath();
-    bctx.arc(em.x * w, em.y * h, em.r, 0, Math.PI * 2);
-    bctx.fill();
+    em.x += (em.vx + Math.sin(t * 4 + em.life * 6) * 0.01) * dt;
+    pctx.globalAlpha = Math.max(0, Math.min(0.9, em.life));
+    pctx.fillStyle = em.life > 0.45 ? '#ffd166' : '#ff6b35';
+    pctx.fillRect(Math.round(em.x * pw), Math.round(em.y * ph), 2, 2);
    }
 
-   // Drifting Cyan Soul-Motes & Aspect Sparks
+   // 4. Drifting Pixel Cyan Soul-Motes & Aspect Sparks
    for (const m of motes) {
     m.y -= m.vy * dt;
     m.x += (m.vx + Math.sin(t * 1.3 + m.ph) * 0.007) * dt;
@@ -5920,15 +5865,18 @@
     if (m.x < -0.04) m.x = 1.04;
     if (m.x > 1.04) m.x = -0.04;
     const pulse = 0.45 + 0.55 * Math.sin(t * 2.8 + m.ph);
-    bctx.globalAlpha = 0.25 + 0.55 * pulse;
-    bctx.fillStyle = m.cyan ? '#9be8ff' : ac;
-    bctx.beginPath();
-    bctx.arc(m.x * w, m.y * h, m.r * (w > 900 ? 1.3 : 1), 0, Math.PI * 2);
-    bctx.fill();
+    pctx.globalAlpha = 0.3 + 0.55 * pulse;
+    pctx.fillStyle = m.cyan ? '#9be8ff' : ac;
+    pctx.fillRect(Math.round(m.x * pw), Math.round(m.y * ph), 2, 2);
    }
-   bctx.globalAlpha = 1;
+   pctx.globalAlpha = 1;
 
-   // Render live animated model for the currently selected Aspect
+   // Blit crisp pixel-art backdrop to full-screen canvas
+   bctx.clearRect(0, 0, bgCv.width, bgCv.height);
+   bctx.imageSmoothingEnabled = false;
+   bctx.drawImage(pxCv, 0, 0, bgCv.width, bgCv.height);
+
+   // 5. Render live animated pixel flame + class relic for the active Aspect
    const activeCv = document.querySelector(`#class-screen .class-portrait[data-class-cv="${chosen}"]`);
    if (activeCv) {
     const actx = activeCv.getContext('2d');
