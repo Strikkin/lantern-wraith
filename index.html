@@ -2193,6 +2193,261 @@
   color:#ffe0c2;
   box-shadow:0 0 18px rgba(255, 132, 56, 0.5), 0 4px 14px rgba(0, 0, 0, 0.7);
  }
+
+ /* === v0.9.64 Cathedral Sanctuary + Filigree + Aspect Color Shift + Slide-Over Drawers === */
+ #class-screen {
+  --aspect-color: #f0a56c;
+  --aspect-glow: rgba(240, 165, 108, 0.34);
+  background: radial-gradient(circle at 50% 18%, rgba(20, 28, 48, 0.86) 0%, rgba(5, 7, 14, 0.96) 72%);
+  overflow-y: auto;
+ }
+ #sanctuary-bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.92;
+ }
+ .sanctuary-shell {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 560px);
+ }
+ .sanctuary-modal {
+  background: linear-gradient(180deg, rgba(13, 19, 34, 0.88), rgba(7, 11, 20, 0.94));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 55%, #33415c);
+  border-radius: 6px;
+  box-shadow:
+   inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+   inset 0 0 28px color-mix(in srgb, var(--aspect-color) 12%, transparent),
+   0 22px 60px rgba(0, 0, 0, 0.85),
+   0 0 28px var(--aspect-glow);
+  transition: border-color .28s ease, box-shadow .28s ease;
+  padding: 18px 18px 24px;
+  overflow: visible;
+ }
+ .filigree-corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  color: var(--aspect-color);
+  opacity: 0.9;
+  filter: drop-shadow(0 0 6px var(--aspect-glow));
+  transition: color .28s ease, filter .28s ease;
+  z-index: 3;
+ }
+ .filigree-corner.tl { top: -3px; left: -3px; }
+ .filigree-corner.tr { top: -3px; right: -3px; transform: scaleX(-1); }
+ .filigree-corner.bl { bottom: -3px; left: -3px; transform: scaleY(-1); }
+ .filigree-corner.br { bottom: -3px; right: -3px; transform: scale(-1, -1); }
+
+ .sanctuary-crest {
+  position: relative;
+  text-align: center;
+  margin: 0 0 10px;
+  padding: 2px 44px 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--aspect-color) 28%, #222e46);
+  transition: border-color .28s ease;
+ }
+ .sanctuary-crest .crest-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(22px, 5.6vw, 32px);
+  font-weight: 900;
+  letter-spacing: 3px;
+  margin: 0;
+  color: #f3f7ff;
+  text-shadow: 0 2px 0 #000, 0 0 22px var(--aspect-glow);
+  line-height: 1.05;
+  transition: text-shadow .28s ease;
+ }
+ .sanctuary-crest .crest-title span {
+  color: var(--aspect-color);
+  transition: color .28s ease;
+ }
+ .sanctuary-crest .crest-sub {
+  font-family: 'Silkscreen', ui-monospace, monospace;
+  font-size: 8.5px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 3px;
+ }
+ .aspect-carousel-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 10px;
+ }
+ .aspect-nav-btn {
+  flex: 0 0 30px;
+  height: 76px;
+  border-radius: 5px;
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 35%, #2d3c59);
+  background: rgba(9, 14, 26, 0.78);
+  color: var(--aspect-color);
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  transition: border-color .2s, background .2s, transform .12s;
+ }
+ .aspect-nav-btn:hover {
+  border-color: var(--aspect-color);
+  background: rgba(20, 30, 52, 0.9);
+ }
+ .aspect-nav-btn:active { transform: scale(0.95); }
+ #hub-pane-nave .classes {
+  flex: 1 1 auto;
+  margin: 0 !important;
+  gap: 6px;
+ }
+ #class-screen .class-card {
+  background: rgba(9, 13, 24, 0.78);
+  border: 1.5px solid #2a3752;
+  padding: 8px 5px;
+ }
+ #class-screen .class-card.selected {
+  border-color: var(--aspect-color);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--aspect-color) 18%, #10182b), rgba(11, 16, 29, 0.92));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06), 0 0 16px var(--aspect-glow);
+ }
+ #class-screen .class-card.selected .class-portrait {
+  border-color: var(--aspect-color);
+  box-shadow: inset 0 0 8px #000c, 0 0 14px var(--aspect-glow);
+ }
+ #class-screen .class-detail-box {
+  background: rgba(8, 12, 22, 0.82);
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 45%, #2d3c59);
+  box-shadow: inset 0 0 18px color-mix(in srgb, var(--aspect-color) 8%, transparent);
+  margin: 0 0 12px;
+ }
+ #choose-btn.sanctuary-enter-btn {
+  width: 100%;
+  flex: none;
+  padding: 12px 18px;
+  font-size: 13px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #080c15;
+  border-color: var(--aspect-color);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--aspect-color) 65%, #ffffff), var(--aspect-color));
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,0.28), 0 0 20px var(--aspect-glow), 0 4px 0 #05070d;
+  margin-bottom: 10px;
+  transition: background .25s ease, border-color .25s ease, box-shadow .25s ease;
+ }
+ .sanctuary-dock {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+ }
+ .dock-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 6px;
+  border-radius: 5px;
+  border: 1.5px solid #2c3b59;
+  background: rgba(11, 17, 30, 0.84);
+  color: var(--bone);
+  font-family: 'Silkscreen', ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.4px;
+  transition: border-color .16s, background .16s, color .16s;
+ }
+ .dock-btn:hover {
+  border-color: var(--aspect-color);
+  background: rgba(20, 30, 50, 0.94);
+  color: #fff;
+ }
+ .dock-badge {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #070b14;
+  border: 1px solid #445678;
+  color: var(--aspect-color);
+  font-size: 8px;
+ }
+ .dock-btn.torment-hot {
+  border-color: #ff5d73;
+  color: #ffd0d8;
+ }
+ .dock-btn.torment-hot .dock-badge {
+  border-color: #ff5d73;
+  color: #ff8095;
+ }
+
+ /* Slide-over drawer for Shop / Mastery / Torment / Daily */
+ .sanctuary-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: rgba(3, 5, 11, 0.72);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+ }
+ .sanctuary-drawer-backdrop.open {
+  display: flex;
+  animation: drawerFade .18s ease-out;
+ }
+ .sanctuary-drawer-panel {
+  position: relative;
+  width: min(100%, 560px);
+  max-height: 82vh;
+  overflow-y: auto;
+  padding: 16px 16px 14px;
+  background: linear-gradient(180deg, rgba(16, 23, 40, 0.97), rgba(9, 13, 24, 0.98));
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 55%, #33415c);
+  border-radius: 10px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.8), 0 0 24px var(--aspect-glow);
+  animation: drawerSlideUp .22s cubic-bezier(.18,.89,.32,1.08);
+ }
+ .drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #24314a;
+ }
+ .drawer-header h3 {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  margin: 0;
+  color: var(--bone);
+ }
+ .drawer-close-btn {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid #445678;
+  background: #0d1424;
+  color: var(--bone);
+  font-family: 'Silkscreen', ui-monospace, monospace;
+  font-size: 9px;
+ }
+ .drawer-close-btn:hover { border-color: var(--aspect-color); color: #fff; }
+ .drawer-section { display: none; }
+ .drawer-section.active { display: block; }
+ @keyframes drawerFade { from { opacity: 0; } to { opacity: 1; } }
+ @keyframes drawerSlideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+ @media(max-width:480px) {
+  .sanctuary-modal { padding: 14px 12px 22px; }
+  .aspect-nav-btn { flex: 0 0 24px; height: 64px; font-size: 12px; }
+  .sanctuary-dock { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ }
+
 </style>
 </head>
 <body>
@@ -2298,11 +2553,14 @@
 </div>
 
 <div class="overlay" id="class-screen">
+ <canvas id="sanctuary-bg-canvas" aria-hidden="true"></canvas>
  <div class="sanctuary-shell">
   <div class="panel modal sanctuary-modal">
-   <div class="class-title-block">
+   <svg class="filigree-corner tl" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg><svg class="filigree-corner tr" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg><svg class="filigree-corner bl" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg><svg class="filigree-corner br" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg>
+   <div class="sanctuary-crest">
     <button type="button" class="guide-header-btn" id="hub-guide-btn" aria-label="Open tutorial guide">Guide</button>
-    <h2>The Sanctuary</h2>
+    <h1 class="crest-title">CINDER<span>COIL</span></h1>
+    <div class="crest-sub">The Sanctuary · Choose Your Aspect</div>
     <button type="button" class="settings-gear-btn" id="hub-settings-btn" aria-label="Open settings" title="Settings & Updates"><svg class="pixel-gear-svg" viewBox="0 0 16 16" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M7 1h2v2H7zM7 13h2v2H7zM1 7h2v2H1zM13 7h2v2h-2zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2zM5 4h6v2H5zM5 10h6v2H5zM4 5h2v6H4zM10 5h2v6h-2z"/></svg></button>
    </div>
    <div class="hub-currencies">
@@ -2310,104 +2568,120 @@
     <span class="hub-curr-pill embers" id="hub-embers-pill"><img class="px-ico px-emb" src="data:image/png;base64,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" alt="" aria-hidden="true">Embers: 0</span>
     <span class="hub-curr-pill torment" id="hub-mult-pill">Rewards: 1.0x</span>
    </div>
-   <div class="hub-tabs" role="tablist" aria-label="Sanctuary tabs">
-    <button type="button" class="hub-tab active" data-hub-tab="nave">Nave</button>
-    <button type="button" class="hub-tab" data-hub-tab="shop">Shop</button>
-    <button type="button" class="hub-tab" data-hub-tab="mastery">Mastery</button>
+
+   <div class="hub-pane active" id="hub-pane-nave">
+    <div class="aspect-carousel-row">
+     <button type="button" class="aspect-nav-btn" id="aspect-prev-btn" aria-label="Previous Aspect">◀</button>
+     <div class="classes">
+      <button type="button" class="class-card selected" data-class="warrior">
+       <canvas class="class-portrait" width="72" height="72" data-class-cv="warrior" aria-label="Pyrebound charging portrait"></canvas>
+       <b>Pyrebound</b>
+      </button>
+      <button type="button" class="class-card" data-class="archer">
+       <canvas class="class-portrait" width="72" height="72" data-class-cv="archer" aria-label="Oilmancer holding oil vial portrait"></canvas>
+       <b>Oilmancer</b>
+      </button>
+      <button type="button" class="class-card" data-class="mage">
+       <canvas class="class-portrait" width="72" height="72" data-class-cv="mage" aria-label="Fumer wearing gas mask portrait"></canvas>
+       <b>Fumer</b>
+      </button>
+      <button type="button" class="class-card" data-class="weaver">
+       <canvas class="class-portrait" width="72" height="72" data-class-cv="weaver" aria-label="Wick-Weaver holding glowing silk spool portrait"></canvas>
+       <b>Wick-Weaver</b>
+      </button>
+     </div>
+     <button type="button" class="aspect-nav-btn" id="aspect-next-btn" aria-label="Next Aspect">▶</button>
+    </div>
+    <div class="class-detail-box" id="class-detail-box"></div>
+    <button type="button" class="btn pill sanctuary-enter-btn" id="choose-btn">Enter the Nave</button>
+    <div class="sanctuary-dock" aria-label="Sanctuary drawers">
+     <button type="button" class="dock-btn" data-open-drawer="shop">Shop</button>
+     <button type="button" class="dock-btn" data-open-drawer="mastery">Mastery</button>
+     <button type="button" class="dock-btn" id="dock-torment-btn" data-open-drawer="torment">Torment <span class="dock-badge" id="dock-torment-count">0</span></button>
+     <button type="button" class="dock-btn" data-open-drawer="daily">Daily Seed</button>
+     <button type="button" class="dock-btn" id="open-skin-screen-btn">Skins <span class="dock-badge" id="class-skin-summary">1/12</span></button>
+     <button type="button" class="dock-btn" id="open-coop-btn">Twin Veils</button>
+    </div>
    </div>
 
-  <div class="hub-pane active" id="hub-pane-nave">
-   <div class="classes" style="margin:6px 0 10px">
-    <button type="button" class="class-card selected" data-class="warrior">
-     <canvas class="class-portrait" width="72" height="72" data-class-cv="warrior" aria-label="Pyrebound charging portrait"></canvas>
-     <b>Pyrebound</b>
-    </button>
-    <button type="button" class="class-card" data-class="archer">
-     <canvas class="class-portrait" width="72" height="72" data-class-cv="archer" aria-label="Oilmancer holding oil vial portrait"></canvas>
-     <b>Oilmancer</b>
-    </button>
-    <button type="button" class="class-card" data-class="mage">
-     <canvas class="class-portrait" width="72" height="72" data-class-cv="mage" aria-label="Fumer wearing gas mask portrait"></canvas>
-     <b>Fumer</b>
-    </button>
-    <button type="button" class="class-card" data-class="weaver">
-     <canvas class="class-portrait" width="72" height="72" data-class-cv="weaver" aria-label="Wick-Weaver holding glowing silk spool portrait"></canvas>
-     <b>Wick-Weaver</b>
-    </button>
-   </div>
-   <div class="class-detail-box" id="class-detail-box"></div>
-   <div class="torment-box">
-    <div class="torment-head">
-     <span> TORMENT MODIFIERS (OPTIONAL)</span>
-     <span id="torment-mult-label">1.00× Shards & Embers</span>
-    </div>
-    <div class="torment-grid" id="torment-grid">
-     <button type="button" class="torment-btn" data-torment="restless"><b>Restless Dead (+25%)</b>Foes enrage 30% faster</button>
-     <button type="button" class="torment-btn" data-torment="twin"><b>Twin Wardens (+35%)</b>Double Bosses at Foe LV 2+</button>
-     <button type="button" class="torment-btn" data-torment="ironclad"><b>Ironclad Foes (+30%)</b>All foes & bosses +35% HP</button>
-     <button type="button" class="torment-btn" data-torment="thinwick"><b>Thin Wick (+40%)</b>-1 Starting Lantern (min 1)</button>
-     <button type="button" class="torment-btn" data-torment="blighted"><b>Blighted Market (+30%)</b>Crown Market prices +50%</button>
-     <button type="button" class="torment-btn" data-torment="wrath"><b>Sovereign's Wrath (+35%)</b>Bosses spawn 30% sooner</button>
-     <button type="button" class="torment-btn" data-torment="crucible" style="grid-column:1/-1"><b>Dread Crucible (+40%)</b>3× Elite Boss odds (15%) & Witching Surge starts at LV 6</button>
-    </div>
-   </div>
-   <div class="daily-seed-box" id="daily-seed-box">
-    <div class="daily-seed-head">
-     <span id="daily-seed-title"> DAILY CURSED SEED</span>
-     <span id="daily-seed-aspect" style="color:var(--gold)">Aspect: —</span>
-    </div>
-    <div class="daily-seed-rules" id="daily-seed-rules">Loading today's seed...</div>
-    <div class="daily-seed-foot">
-     <span class="daily-seed-best" id="daily-seed-best">Today's Best: —</span>
-     <button type="button" class="daily-seed-btn" id="play-daily-btn"> Play Daily Seed</button>
-    </div>
-   </div>
-   <div class="class-actions">
-    <button type="button" class="btn pill skin-btn" id="open-skin-screen-btn">
-     <span>Skins</span>
-     <span class="shard-chip" id="class-skin-summary" style="border-color:#a87a32;color:#ffe294">1/12</span>
-    </button>
-    <button type="button" class="btn pill coop-btn" id="open-coop-btn">Twin Veils</button>
-    <button type="button" class="btn pill" id="choose-btn">Enter the Nave</button>
-   </div>
-
+   <div class="hub-version">v0.9.64</div>
   </div>
+ </div>
 
-  <div class="hub-pane" id="hub-pane-shop">
-   <div class="shop-subtabs" role="tablist" aria-label="Sanctuary shop sections">
-    <button type="button" class="shop-subtab active" data-shop-sub="shards"><img class="px-ico px-emb" src="data:image/png;base64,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" alt="" aria-hidden="true">Shard Shop</button>
-    <button type="button" class="shop-subtab" data-shop-sub="embers"><img class="px-ico px-emb" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAYAAAByDd+UAAAIUElEQVR42n2WS2xd13WGv7Uf55x7Ly/Fl0jqZUqkrJdTybVsq0xi0E7qAk4QB07MQYAgToIMgraTFs0kHbQdBpllECDIxAWCAC2L1i7agQEXiBw4sRPJBpqGkOXoFcuWSEkkpct7zz3n7L1XB5IaN3C7Jwt78n9Yez32L/w/59ixY9nq6mo9N3/ihx3nv+FTE0IM7tmxDneS8PKdPqfGWro4uUO+d+nGzQNjY0dPn53ehBUF0kdpyv/BMvdiWlj4o4PW1K97DVMak3x1pCPzXcP3N/rcVEPbCB7V9UAK1j5+4dzZt+7pykdB7f++/o2B0wKkF5ZeyHVi8vki998unDnRsegjeWa+Pj1KH/hZNOQ+JyAMVDDWJeuKrbrYIdXtqatwI3xUQr8HnDawmhYWTjx1sbf+YmqqvyicPRjrSrspmj+bGOUP5sepmop3bm1zs6nxKSKaJGoyScwT+138ysRE/iW7Y7ruba6dufda+lFAA6vpwIGHv4ORH8xHHvAalMJrQTJ5ijyWeQ7Nj9DKh0xvw2+HkU0imdxNpdIUn5/ItRIz9UGtT++b2PP3NzY/uPNhqP1QzdL8/MMPZt78OC8r+dulTipTMlf7TromkKfIjFh2VYHOwT579ysT71vWA/REsc7i8pZ5f1iZzNmmHyQbpnRhc/PaL2DZwKr+T3MsLy8LgPfyp7EO5oUTLj7xTNfGAmxoMCmChdeGA969WdJsC/kfWh79hOErk6NMimXWW5Y8NGq41m9splHR9K3x+ZM7YCXdr+fdblyB5eVlm/t8xhivC+MFZ14d8O5lYV/Hs7/TYaooEC9cBbQ0mLEu7VNtDj0Q+cL4CG3neKLrWPSG6K1x3pJlbnYsMzMfnghzl7eiKysrMcFEkRv597ON/OhsCQUsFpZTU12MCBPGMYkiRFKtWJvYsVBzbCThm4YS+OJIzmQV0JRiLuQyHC4CurS0ZO4DzcmTJ+2DRxf/yhj3uI0hvZOSuVAF5oPwdNtz6eYGoak5lTkenfOIHxJ3TpGyFk4D6hLjw8CYKMfGcj5uoamGRptas1bxwtGji3OnTz+ZADGA3toKX8ut+W5hzVhhjSm8kX3GsjxZMDvZMNpEjgfDH+/NGT+aKD45jenmpNDQRCVvEs9kGSf21LT2wlyrTWaNGXUmjbdaTzWpeQn+7ndAVAuDpkI1ZEbISDyU5Zw8mNGdq3h2j/LstKU1VSGjFdlD+2CjpBnbQZidoaDk4Cll9FDDYFDhRSiM4eRYbj/WcUHFPHzw4MPPA8kdPvzxbqL+pDfG5IImIjkwjInKwsi0ZaGbiCRsV2BbCefeQyy4tYqwHhl7xNKai6RrwpW1wJmyYsI5zvcbyjzIiPf0YvhLlpZeMpKbXbnPn/POUWTOjlhhV95mIwQuXy8xLUs8vBOOTGEmMlJUyDy6w5HWtzF1TfGxEeLunYTbjvXScl0TswFG1BOdo/AZmXPnOH06mKZf+aYqY1OVNHXNeBBs05A7iJuRpjDoVIfm8gBdC0jhSFN7sMeOwq4MySxpIyCZJajhgRHHPoSHWp7doUa3t001uENdV5+ZPHy469Q0x43YnKSpqWvzRN6hR2DcwfyeQFyYQa8NkSt3qMcsZnEf/vBhlISdnsTcuoVWEdvrEbLIeKfhRO6YzQyTmvHWdiXiRK2YmXaVf8ZoMhOiglHFhkQXw9Joh+OjMPn5KXxhSec2YNRgjnZxD05ipMR6i3lwgTQu+L0ecqH7JxPokZxHxzOOjXkyEpmCQZIVgzXmiFPVRdWEqiBArcr8dI3ONcSD46QzH2AzizxzHL9nDDShZgQ1s9jxq5jDo6S6QYYVZv8CnWoLe/03cMOBCLkxOBERFFG54LKs/U5uVdu5l7YGDNAQGHlsFK5dR9c2sIuH8PPzUEfUKtJ6BFQhDNDMwt5D6KXLmF6D22nxU0qzBioWlzuKwlFWQaNLu03S+mKIIcUYqENDWTYMNxw6iNgPtpGuwx2ah2wOpYL2SSQ/irgptDgAM/uwO/egrktavUjq9xDJGDaWXp1ImqiahhiCNDH0TWqiDykyqGsNSXlz0ONXG4nqjYhuCVK0UddG/W6i241pH0O0Qfw0jH4Cmf4saAEmUK/eIq2u4UpY3RzyynDAMDdaNcHUMaxrHf/N1HX2D3VIb0YM0Zl4tQhsG2V43tGU93ZR7yKU1/ATzwEFiiApYrMDmNYRNDYgDW7KIzdqfvufJRd6gTVRelFjFJsi+pPLl9++Yq5efaOMyj8lsabESvSZvh1KbtuM4RWQEJHNLXT4HuAQKe5+3poAh8YtaHoYW4G33DqnvLcO/7E9oC/CMEZXJTUx6ouAWMDc3rr+86nZuaH3/tM2JdlMQXQAh5oOLq+JJmB3edRF8NN3oaJoc4M0eA3deJfqzBrNW4kbFyz/2o+8bdFGnAaxW2XdfOvyxbd/fB/I0tKSO3vm9Z9Ozux/RGM6YqyLN0nGRNiTxsjvCLJ+G7IraHEdREjhKunmy8jqf8HrG5hfOc5dFl5Z7/GGyyh9FiuMHSJ/feH8L7/H8rJldTW5++ZGU5LNrZs/GvX55xRNmon9l3Kba5ca9l7LkDdLPvXrPrOPrRPkNQyKKxOXfjbkzSuBrOjwVm/IL5KhiiGVATcIqSzL3j/CkmNlJX3YCAvA8eNPt8vhxqW28TszGm0ZkRExUA8YCcKnd7SZmYSEQAhQR96/bXm1PyAWntTqcruudKDIIOnWEH3uyjtnf3JPXwHcPaAC4v1GvV2mb/Zj8+e18OQwxRTbhcm9AU38c79GeorznhCVKgSMjchIQW0sddK0HVVq5XwDX75y/uwv7zvC+170vwFqqx7ZDs1UtgAAAABJRU5ErkJggg==" alt="" aria-hidden="true">Ember Shop</button>
+ <div class="sanctuary-drawer-backdrop" id="sanctuary-drawer" aria-hidden="true">
+  <div class="sanctuary-drawer-panel">
+   <svg class="filigree-corner tl" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg><svg class="filigree-corner tr" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg><svg class="filigree-corner bl" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg><svg class="filigree-corner br" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg>
+   <div class="drawer-header">
+    <h3 id="sanctuary-drawer-title">Sanctuary</h3>
+    <button type="button" class="drawer-close-btn" id="sanctuary-drawer-close">✕ Close</button>
    </div>
-   <div class="shop-subpane active" id="shop-sub-shards">
-    <p style="margin:0 0 8px;font-size:11.5px">Permanent Soul Shard upgrades for deep runs and Endless mode. Never wiped on death.</p>
-    <div class="brazier-grid" id="brazier-grid"></div>
-    <div class="pyre-box" id="eternal-pyre-box"></div>
-    <div class="meta-io-row">
-     <button type="button" class="meta-io-btn" id="meta-export-btn">Export Save</button>
-     <button type="button" class="meta-io-btn" id="meta-import-btn">Import Save</button>
-    </div>
-    <textarea class="meta-io-input" id="meta-io-box" style="display:none" placeholder="Paste exported JSON save here, then click Import Save again..."></textarea>
-   </div>
-   <div class="shop-subpane" id="shop-sub-embers">
-    <div class="ember-scroll-wrap">
-     <div class="ember-sec-title" style="margin-top:0"> 1-Run Ember Offerings (Consumed on Run Start)</div>
-     <div class="reliquary-grid" id="ember-offerings-grid" style="max-height:none;overflow:visible;margin-bottom:8px"></div>
-     <div class="ember-sec-title"> Permanent Ember Forgings &amp; Build Unlocks</div>
-     <div class="reliquary-grid" id="ember-upgrades-grid" style="max-height:none;overflow:visible;margin-bottom:8px"></div>
-     <div class="ember-sec-title"> Starting Reliquary &amp; Lv 2 Mastery</div>
-     <div id="reliquary-slot-box" style="margin-bottom:6px"></div>
-     <div class="reliquary-grid" id="reliquary-grid" style="max-height:none;overflow:visible;margin-bottom:8px"></div>
-     <div class="ember-sec-title"> Custom Tethered Lantern Themes (Prestige)</div>
-     <div class="reliquary-grid" id="lantern-themes-grid" style="max-height:none;overflow:visible;margin-bottom:4px"></div>
-    </div>
-   </div>
-  </div>
 
-  <div class="hub-pane" id="hub-pane-mastery">
-   <p style="margin:0 0 8px;font-size:11.5px">Play each Aspect to earn permanent Mastery XP (Ranks 1–5) and unlock class-specific perks.</p>
-   <div class="mastery-list" id="mastery-list"></div>
-  </div>
-   <div class="hub-version">v0.9.62</div>
+   <div class="drawer-section" id="drawer-sec-shop">
+    <div class="shop-subtabs" role="tablist" aria-label="Sanctuary shop sections">
+     <button type="button" class="shop-subtab active" data-shop-sub="shards"><img class="px-ico px-emb" src="data:image/png;base64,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" alt="" aria-hidden="true">Shard Shop</button>
+     <button type="button" class="shop-subtab" data-shop-sub="embers"><img class="px-ico px-emb" src="data:image/png;base64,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" alt="" aria-hidden="true">Ember Shop</button>
+    </div>
+    <div class="shop-subpane active" id="shop-sub-shards">
+     <p style="margin:0 0 8px;font-size:11.5px;color:var(--muted)">Permanent Soul Shard upgrades for deep runs and Endless mode. Never wiped on death.</p>
+     <div class="brazier-grid" id="brazier-grid"></div>
+     <div class="pyre-box" id="eternal-pyre-box"></div>
+     <div class="meta-io-row">
+      <button type="button" class="meta-io-btn" id="meta-export-btn">Export Save</button>
+      <button type="button" class="meta-io-btn" id="meta-import-btn">Import Save</button>
+     </div>
+     <textarea class="meta-io-input" id="meta-io-box" style="display:none" placeholder="Paste exported JSON save here, then click Import Save again..."></textarea>
+    </div>
+    <div class="shop-subpane" id="shop-sub-embers">
+     <div class="ember-scroll-wrap">
+      <div class="ember-sec-title" style="margin-top:0"> 1-Run Ember Offerings (Consumed on Run Start)</div>
+      <div class="reliquary-grid" id="ember-offerings-grid" style="max-height:none;overflow:visible;margin-bottom:8px"></div>
+      <div class="ember-sec-title"> Permanent Ember Forgings &amp; Build Unlocks</div>
+      <div class="reliquary-grid" id="ember-upgrades-grid" style="max-height:none;overflow:visible;margin-bottom:8px"></div>
+      <div class="ember-sec-title"> Starting Reliquary &amp; Lv 2 Mastery</div>
+      <div id="reliquary-slot-box" style="margin-bottom:6px"></div>
+      <div class="reliquary-grid" id="reliquary-grid" style="max-height:none;overflow:visible;margin-bottom:8px"></div>
+      <div class="ember-sec-title"> Custom Tethered Lantern Themes (Prestige)</div>
+      <div class="reliquary-grid" id="lantern-themes-grid" style="max-height:none;overflow:visible;margin-bottom:4px"></div>
+     </div>
+    </div>
+   </div>
+
+   <div class="drawer-section" id="drawer-sec-mastery">
+    <p style="margin:0 0 8px;font-size:11.5px;color:var(--muted)">Play each Aspect to earn permanent Mastery XP (Ranks 1–5) and unlock class-specific perks &amp; subclasses.</p>
+    <div class="mastery-list" id="mastery-list"></div>
+   </div>
+
+   <div class="drawer-section" id="drawer-sec-torment">
+    <div class="torment-box" style="margin:0">
+     <div class="torment-head">
+      <span> TORMENT MODIFIERS (OPTIONAL)</span>
+      <span id="torment-mult-label">1.00× Shards &amp; Embers</span>
+     </div>
+     <div class="torment-grid" id="torment-grid">
+      <button type="button" class="torment-btn" data-torment="restless"><b>Restless Dead (+25%)</b>Foes enrage 30% faster</button>
+      <button type="button" class="torment-btn" data-torment="twin"><b>Twin Wardens (+35%)</b>Double Bosses at Foe LV 2+</button>
+      <button type="button" class="torment-btn" data-torment="ironclad"><b>Ironclad Foes (+30%)</b>All foes &amp; bosses +35% HP</button>
+      <button type="button" class="torment-btn" data-torment="thinwick"><b>Thin Wick (+40%)</b>-1 Starting Lantern (min 1)</button>
+      <button type="button" class="torment-btn" data-torment="blighted"><b>Blighted Market (+30%)</b>Crown Market prices +50%</button>
+      <button type="button" class="torment-btn" data-torment="wrath"><b>Sovereign's Wrath (+35%)</b>Bosses spawn 30% sooner</button>
+      <button type="button" class="torment-btn" data-torment="crucible" style="grid-column:1/-1"><b>Dread Crucible (+40%)</b>3× Elite Boss odds (15%) &amp; Witching Surge starts at LV 6</button>
+     </div>
+    </div>
+   </div>
+
+   <div class="drawer-section" id="drawer-sec-daily">
+    <div class="daily-seed-box" id="daily-seed-box" style="margin:0">
+     <div class="daily-seed-head">
+      <span id="daily-seed-title"> DAILY CURSED SEED</span>
+      <span id="daily-seed-aspect" style="color:var(--gold)">Aspect: —</span>
+     </div>
+     <div class="daily-seed-rules" id="daily-seed-rules">Loading today's seed...</div>
+     <div class="daily-seed-foot">
+      <span class="daily-seed-best" id="daily-seed-best">Today's Best: —</span>
+      <button type="button" class="daily-seed-btn" id="play-daily-btn"> Play Daily Seed</button>
+     </div>
+    </div>
+   </div>
   </div>
  </div>
 </div>
@@ -4059,9 +4333,9 @@
   return (j && JOB_DISPLAY_NAMES[j]) || (j ? j[0].toUpperCase() + j.slice(1) : '');
  }
  const JOB_SKILLS = {
-  guardian:  { name:' Bulwark Charge', desc:'Deal 2× DMG, push & stun foes in range, reset Ram & 2s Guard (Key: E)' },
+  guardian:  { name:' Bulwark Charge', desc:'Deal 2× DMG, push & stun foes in REACH, reset Ram & 2s Guard (Key: E)' },
   berserker: { name:' Rampage',    desc:'3× attack speed; +10% Ram damage; no Ram cooldown for 5s (Key: E)' },
-  devourer:  { name:' Devour',    desc:'Eat a foe in range below 20% HP to execute it & steal its basic attack (Key: E)' },
+  devourer:  { name:' Devour',    desc:'Eat a foe in REACH below 20% HP to execute it & steal its basic attack (Key: E)' },
   deadeye:  { name:' Piercing Shot', desc:'Auto-aim nearest foe & pierce all in line: instakill / 50% boss HP (Key: E)' },
   sapper:   { name:' Detach Censer', desc:'Drop tail lantern as an Oil Turret (12s); press E again to detonate (Key: E)' },
   fire:    { name:' Backdraft',    desc:'Collapse all smoke clouds for 2.5× ATK (+1 tile) & 1s stun (Key: E)' },
@@ -4724,7 +4998,7 @@
  $('open-skin-screen-btn').addEventListener('click', openSkinScreen);
  $('close-skin-screen-btn').addEventListener('click', closeSkinScreen);
 
- function renderMetaUI() {
+ function renderMetaUI() { if (typeof syncTormentDockBadge === 'function') syncTormentDockBadge();
   renderDailySeedCard();
   const mult = tormentRewardMult();
   if ($('hub-shards-pill')) $('hub-shards-pill').innerHTML = `${shardIco()}Shards: ${meta.shards}`;
@@ -5014,14 +5288,119 @@
    });
   }
  }
- document.querySelectorAll('[data-hub-tab]').forEach(tab => {
-  tab.addEventListener('click', () => {
-   const target = tab.dataset.hubTab;
-   document.querySelectorAll('[data-hub-tab]').forEach(t => t.classList.toggle('active', t === tab));
-   document.querySelectorAll('.hub-pane').forEach(p => p.classList.toggle('active', p.id === `hub-pane-${target}`));
-   renderMetaUI();
-  });
+ const DRAWER_TITLES = {
+  shop: 'Sanctuary Market',
+  mastery: 'Aspect Mastery',
+  torment: 'Torment Modifiers',
+  daily: 'Daily Cursed Seed'
+ };
+ function openSanctuaryDrawer(sec) {
+  const dr = $('sanctuary-drawer');
+  if (!dr) return;
+  document.querySelectorAll('.drawer-section').forEach(s => s.classList.toggle('active', s.id === 'drawer-sec-' + sec));
+  if ($('sanctuary-drawer-title')) $('sanctuary-drawer-title').textContent = DRAWER_TITLES[sec] || 'Sanctuary';
+  dr.classList.add('open');
+  dr.setAttribute('aria-hidden', 'false');
+  renderMetaUI();
+ }
+ function closeSanctuaryDrawer() {
+  const dr = $('sanctuary-drawer');
+  if (!dr) return;
+  dr.classList.remove('open');
+  dr.setAttribute('aria-hidden', 'true');
+ }
+ document.querySelectorAll('[data-open-drawer]').forEach(btn => {
+  btn.addEventListener('click', () => { sfx.coin(); openSanctuaryDrawer(btn.dataset.openDrawer); });
  });
+ if ($('sanctuary-drawer-close')) $('sanctuary-drawer-close').addEventListener('click', closeSanctuaryDrawer);
+ if ($('sanctuary-drawer')) {
+  $('sanctuary-drawer').addEventListener('click', e => {
+   if (e.target === $('sanctuary-drawer')) closeSanctuaryDrawer();
+  });
+ }
+ function syncTormentDockBadge() {
+  const cnt = Object.values(meta.torments || {}).filter(Boolean).length;
+  if ($('dock-torment-count')) $('dock-torment-count').textContent = String(cnt);
+  if ($('dock-torment-btn')) $('dock-torment-btn').classList.toggle('torment-hot', cnt > 0);
+ }
+ const ASPECT_ORDER = ['warrior', 'archer', 'mage', 'weaver'];
+ function cycleAspect(dir) {
+  const idx = ASPECT_ORDER.indexOf(selectedClass);
+  const next = ASPECT_ORDER[(idx + dir + ASPECT_ORDER.length) % ASPECT_ORDER.length];
+  const card = document.querySelector(`#class-screen .class-card[data-class="${next}"]`);
+  if (card) card.click();
+ }
+ if ($('aspect-prev-btn')) $('aspect-prev-btn').addEventListener('click', () => cycleAspect(-1));
+ if ($('aspect-next-btn')) $('aspect-next-btn').addEventListener('click', () => cycleAspect(1));
+
+ // Animated Cathedral Title Backdrop (drifting soul-motes & embers tinted by selected Aspect)
+ (() => {
+  const bgCv = $('sanctuary-bg-canvas');
+  if (!bgCv) return;
+  const bctx = bgCv.getContext('2d');
+  const motes = Array.from({ length: 46 }, () => ({
+   x: Math.random(),
+   y: Math.random(),
+   r: 1.2 + Math.random() * 2.4,
+   vy: 0.014 + Math.random() * 0.032,
+   vx: (Math.random() - 0.5) * 0.012,
+   ph: Math.random() * Math.PI * 2,
+   cyan: Math.random() < 0.42
+  }));
+  let lastT = performance.now();
+  function resizeBg() {
+   const dpr = Math.min(window.devicePixelRatio || 1, 2);
+   bgCv.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+   bgCv.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+  }
+  resizeBg();
+  window.addEventListener('resize', resizeBg);
+  function drawBg(now) {
+   requestAnimationFrame(drawBg);
+   const cs = $('class-screen');
+   if (!cs || cs.style.display === 'none') { lastT = now; return; }
+   const dt = Math.min(0.05, (now - lastT) / 1000);
+   lastT = now;
+   const w = bgCv.width, h = bgCv.height;
+   bctx.clearRect(0, 0, w, h);
+   const ac = (classes[selectedClass] && classes[selectedClass].color) || '#f0a56c';
+   // Subtle cathedral arch radial glow
+   const rg = bctx.createRadialGradient(w * 0.5, h * 0.24, w * 0.02, w * 0.5, h * 0.34, Math.max(w, h) * 0.62);
+   rg.addColorStop(0, ac + '2a');
+   rg.addColorStop(0.5, ac + '0d');
+   rg.addColorStop(1, 'rgba(0,0,0,0)');
+   bctx.fillStyle = rg;
+   bctx.fillRect(0, 0, w, h);
+   // Subtle pointed gothic arch silhouette
+   bctx.save();
+   bctx.strokeStyle = ac + '22';
+   bctx.lineWidth = Math.max(1.5, w * 0.002);
+   bctx.beginPath();
+   bctx.moveTo(w * 0.16, h);
+   bctx.lineTo(w * 0.16, h * 0.38);
+   bctx.quadraticCurveTo(w * 0.18, h * 0.12, w * 0.5, h * 0.04);
+   bctx.quadraticCurveTo(w * 0.82, h * 0.12, w * 0.84, h * 0.38);
+   bctx.lineTo(w * 0.84, h);
+   bctx.stroke();
+   bctx.restore();
+   // Drifting embers & soul-motes
+   for (const m of motes) {
+    m.y -= m.vy * dt;
+    m.x += (m.vx + Math.sin(now * 0.0012 + m.ph) * 0.006) * dt;
+    if (m.y < -0.04) { m.y = 1.04; m.x = Math.random(); }
+    if (m.x < -0.04) m.x = 1.04;
+    if (m.x > 1.04) m.x = -0.04;
+    const pulse = 0.45 + 0.55 * Math.sin(now * 0.0028 + m.ph);
+    bctx.globalAlpha = 0.22 + 0.52 * pulse;
+    bctx.fillStyle = m.cyan ? '#9be8ff' : ac;
+    bctx.beginPath();
+    bctx.arc(m.x * w, m.y * h, m.r * (w > 900 ? 1.3 : 1), 0, Math.PI * 2);
+    bctx.fill();
+   }
+   bctx.globalAlpha = 1;
+  }
+  requestAnimationFrame(drawBg);
+ })();
  document.querySelectorAll('[data-shop-sub]').forEach(sub => {
   sub.addEventListener('click', () => {
    const target = sub.dataset.shopSub;
@@ -5036,6 +5415,7 @@
    meta.torments[k] = !meta.torments[k];
    saveMeta();
    sfx.coin();
+   syncTormentDockBadge();
    renderMetaUI();
    renderClassDetails();
   });
@@ -5996,6 +6376,11 @@
       ? `<div class="cd-feature passive"><strong>Passive · Silk Root & Shroud:</strong> Starts with +1 lantern & high SPD (9). Your trailing silk wake roots foes (1.2s) to set up clean loops; closing a loop snaps shut for 3× ATK (+25% per foe), refreshes a 1-hit Silk Shroud, grants 0.5s i-frames & shaves 2.5s off Skill CD!</div>`
       : '')));
   box.style.borderColor = c.color + '88';
+  const csEl = $('class-screen');
+  if (csEl) {
+   csEl.style.setProperty('--aspect-color', c.color);
+   csEl.style.setProperty('--aspect-glow', c.color + '55');
+  }
   const rngMeta = classStatMeta('range', key);
   const aoeMeta = classStatMeta('aoe', key);
   const spdMeta = classStatMeta('atkspd', key);
@@ -12609,8 +12994,8 @@
  const JOBS={
   warrior:[
    ['guardian',' Caldera','Iron Scales: a free shield absorbs one hit and refreshes every 45s. 50% chance shop body purchase grants +2. Bulwark Charge damages, pushes & stuns nearby foes, resets Ram, and grants 2s Guard. ATK SPD upgrades grant +0.75.'],
-   ['devourer',' Devourer','Skill (E): Devour any foe in range below 20% HP (marked EAT) to execute it, reset Ram, and permanently morph your normal attack into its power (Siege Bash, 3×3 Void Pulse, Ember Lash, Moth Barrage, or Crypt Snap).'],
-   ['berserker',' Pyroclast','Blood Rush: +30% damage below 4 body segments. Melee hits one extra foe. Ram splashes nearby foes. Rampage grants 3× ATK SPD, +10% Ram DMG, and removes Ram CD for 5s; shorter post-hit i-frames.']
+   ['devourer',' Devourer','Skill (E): Devour any foe in REACH below 20% HP (marked EAT) to execute it, reset Ram, and permanently morph your normal attack into its power (Siege Bash, 3×3 Void Pulse, Ember Lash, Moth Barrage, or Crypt Snap).'],
+   ['berserker',' Pyroclast','Blood Rush: +30% damage below 4 lanterns. +1 CLEAVE target on melee. Ram splashes nearby foes. Rampage grants 3× ATK SPD, +10% Ram DMG, and removes Ram CD for 5s; shorter post-hit i-frames.']
   ],
   archer:[
    ['deadeye',' Flashpoint','Oils auto-target enemies as focused 1×1 splashes. Critical hits deal 2× damage and damage increases with distance. Piercing Shot auto-targets the nearest foe and pierces all in line.'],
@@ -12618,9 +13003,9 @@
    ['sapper',' Lantern-Sapper','Detach Censer (E): Drop your tail lantern as a stationary Oil Turret (12s) that auto-lobs 2×2 flasks & syncs with Heavy Cask (3×3). Slither over it to re-tether (-50% CD), or press E again to remote-detonate!']
   ],
   mage:[
-   ['fire',' Ash-Drifter','Attacks spawn drifting 2×2 smoke clouds (3s) ticking AOE DMG. Ember Surge spawns a 3×3 Choking Plume that pulls mobs inward. Skill: Backdraft collapses all clouds for 2.5× ATK & 1s stun.'],
-   ['ice',' Soul-Linker','Attacks chain to up to AOE foes within 3 tiles, applying Fume Mark (5s). Marked foes pop in a 3×3 burst on death. Surge chains +2 & deals 2× to marked. Skill: Suffocate detonates all marks (+20%/mark).'],
-   ['arcane',' Ossuary Caller','Every 3 kills (or 8s vs solo boss) raises a friendly Wax-Wisp Thrall (max 3; 4 at max AOE) that chases & explodes for 1.5× ATK. Surge raises a burning Cinder Thrall (2×). Skill: Grave Detonation raises 2 & detonates all.']
+   ['fire',' Ash-Drifter','Attacks spawn drifting 2×2 smoke clouds (scaled by PLUME & DRIFT) ticking smoke DMG. Ember Surge spawns a 3×3 Choking Plume that pulls mobs inward. Skill: Backdraft collapses all clouds for 2.5× ATK & 1s stun.'],
+   ['ice',' Soul-Linker','Attacks chain to up to PLUME foes within 3 tiles, applying Fume Mark (5s). Marked foes pop in a 3×3 burst on death. Surge chains +2 & deals 2× to marked. Skill: Suffocate detonates all marks (+20%/mark).'],
+   ['arcane',' Ossuary Caller','Every 3 kills (or 8s vs solo boss) raises a friendly Wax-Wisp Thrall (max 3; 4 at max PLUME) that chases & explodes for 1.5× ATK. Surge raises a burning Cinder Thrall (2×). Skill: Grave Detonation raises 2 & detonates all.']
   ],
   weaver:[
    ['razor',' Razor-Thread','Your Cinch loops leave a burning field that ticks burn damage twice before fading. Skill: Crimson Spool grants 3.5s Spectral phasing (+50% SPD) and ignites every foe you pass through.'],
