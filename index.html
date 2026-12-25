@@ -1245,7 +1245,24 @@
   background:linear-gradient(180deg,#ffbd82,#f06f28);
   box-shadow:inset 0 -2px 0 #9c3b0e, 0 3px 0 #05070d;
  }
- .below { padding:4px 2px 2px; font-size:9px; }
+ .below {
+  padding:2px 2px;
+  font-size:9px;
+  height:18px;
+  line-height:14px;
+  overflow:hidden;
+ }
+ .below #status {
+  flex:1 1 auto;
+  min-width:0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+ }
+ .below .keyboard, .below .swipe-note {
+  flex:0 0 auto;
+  white-space:nowrap;
+ }
  .controller { margin-top:3px; padding:5px 6px 5px; }
  .pad-main { gap:5px; }
  .action-col { grid-template-columns:minmax(0,1.35fr) minmax(82px,.65fr); gap:4px; }
@@ -3104,7 +3121,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.78</div>
+   <div class="hub-version">v0.9.79</div>
   </div>
  </div>
 
