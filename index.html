@@ -2238,19 +2238,19 @@
  }
  .filigree-corner {
   position: absolute;
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   pointer-events: none;
   color: var(--aspect-color);
-  opacity: 0.92;
-  filter: drop-shadow(0 0 7px var(--aspect-glow));
+  opacity: 0.96;
+  filter: drop-shadow(0 0 8px var(--aspect-glow));
   transition: color .28s ease, filter .28s ease;
-  z-index: 3;
+  z-index: 4;
  }
- .filigree-corner.tl { top: -3px; left: -3px; }
- .filigree-corner.tr { top: -3px; right: -3px; transform: scaleX(-1); }
- .filigree-corner.bl { bottom: -3px; left: -3px; transform: scaleY(-1); }
- .filigree-corner.br { bottom: -3px; right: -3px; transform: scale(-1, -1); }
+ .filigree-corner.tl { top: -5px; left: -5px; }
+ .filigree-corner.tr { top: -5px; right: -5px; transform: scaleX(-1); }
+ .filigree-corner.bl { bottom: -5px; left: -5px; transform: scaleY(-1); }
+ .filigree-corner.br { bottom: -5px; right: -5px; transform: scale(-1, -1); }
 
  .sanctuary-top {
   display: flex;
@@ -2356,18 +2356,16 @@
   animation: aspectPop .22s ease-out;
  }
  #class-screen .class-card.selected .class-portrait {
-  width: 118px;
-  height: 118px;
+  width: 144px;
+  height: 144px;
   margin: 0;
-  border-radius: 14px;
-  border: 2px solid var(--aspect-color);
-  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--aspect-color) 24%, #0a1020), rgba(5, 8, 16, 0.88));
-  box-shadow:
-   inset 0 0 18px color-mix(in srgb, var(--aspect-color) 28%, transparent),
-   0 0 28px var(--aspect-glow),
-   0 12px 24px rgba(0, 0, 0, 0.65);
-  animation: wraithHover 3.1s ease-in-out infinite;
-  transition: border-color .28s ease, box-shadow .28s ease;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  image-rendering: auto;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 16px var(--aspect-glow));
+  transition: filter .28s ease;
  }
  #class-screen .class-card.selected b {
   font-family: 'Cinzel', Georgia, serif;
@@ -2679,7 +2677,7 @@
  <canvas id="sanctuary-bg-canvas" aria-hidden="true"></canvas>
  <div class="sanctuary-shell">
   <div class="panel modal sanctuary-modal">
-   <svg class="filigree-corner tl" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg><svg class="filigree-corner tr" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg><svg class="filigree-corner bl" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg><svg class="filigree-corner br" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg>
+   <svg class="filigree-corner tl" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M3 45V13C3 7.5 7.5 3 13 3H45" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M8 38V14C8 10.7 10.7 8 14 8H38" stroke="currentColor" stroke-width="1.3" opacity="0.8"/><path d="M13 3C13 9 9 13 3 13" stroke="currentColor" stroke-width="1.6"/><path d="M18 3C18 6.5 21 8 24 8C21 8 19.5 10.5 19.5 13" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M3 18C6.5 18 8 21 8 24C8 21 10.5 19.5 13 19.5" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M29 3L32 7L35 3M3 29L7 32L3 35" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="9.5" cy="9.5" r="2.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" opacity="0.85"/></svg><svg class="filigree-corner tr" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M3 45V13C3 7.5 7.5 3 13 3H45" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M8 38V14C8 10.7 10.7 8 14 8H38" stroke="currentColor" stroke-width="1.3" opacity="0.8"/><path d="M13 3C13 9 9 13 3 13" stroke="currentColor" stroke-width="1.6"/><path d="M18 3C18 6.5 21 8 24 8C21 8 19.5 10.5 19.5 13" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M3 18C6.5 18 8 21 8 24C8 21 10.5 19.5 13 19.5" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M29 3L32 7L35 3M3 29L7 32L3 35" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="9.5" cy="9.5" r="2.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" opacity="0.85"/></svg><svg class="filigree-corner bl" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M3 45V13C3 7.5 7.5 3 13 3H45" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M8 38V14C8 10.7 10.7 8 14 8H38" stroke="currentColor" stroke-width="1.3" opacity="0.8"/><path d="M13 3C13 9 9 13 3 13" stroke="currentColor" stroke-width="1.6"/><path d="M18 3C18 6.5 21 8 24 8C21 8 19.5 10.5 19.5 13" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M3 18C6.5 18 8 21 8 24C8 21 10.5 19.5 13 19.5" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M29 3L32 7L35 3M3 29L7 32L3 35" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="9.5" cy="9.5" r="2.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" opacity="0.85"/></svg><svg class="filigree-corner br" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M3 45V13C3 7.5 7.5 3 13 3H45" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M8 38V14C8 10.7 10.7 8 14 8H38" stroke="currentColor" stroke-width="1.3" opacity="0.8"/><path d="M13 3C13 9 9 13 3 13" stroke="currentColor" stroke-width="1.6"/><path d="M18 3C18 6.5 21 8 24 8C21 8 19.5 10.5 19.5 13" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M3 18C6.5 18 8 21 8 24C8 21 10.5 19.5 13 19.5" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M29 3L32 7L35 3M3 29L7 32L3 35" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="9.5" cy="9.5" r="2.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" opacity="0.85"/></svg>
    <div class="sanctuary-top">
     <div class="sanctuary-crest">
      <button type="button" class="guide-header-btn" id="hub-guide-btn" aria-label="Open tutorial guide">Guide</button>
@@ -2699,19 +2697,19 @@
      <button type="button" class="aspect-nav-btn" id="aspect-prev-btn" aria-label="Previous Aspect">◀</button>
      <div class="classes">
       <button type="button" class="class-card selected" data-class="warrior">
-       <canvas class="class-portrait" width="72" height="72" data-class-cv="warrior" aria-label="Pyrebound charging portrait"></canvas>
+       <canvas class="class-portrait" width="144" height="144" data-class-cv="warrior" aria-label="Pyrebound charging portrait"></canvas>
        <b>Pyrebound</b>
       </button>
       <button type="button" class="class-card" data-class="archer">
-       <canvas class="class-portrait" width="72" height="72" data-class-cv="archer" aria-label="Oilmancer holding oil vial portrait"></canvas>
+       <canvas class="class-portrait" width="144" height="144" data-class-cv="archer" aria-label="Oilmancer holding oil vial portrait"></canvas>
        <b>Oilmancer</b>
       </button>
       <button type="button" class="class-card" data-class="mage">
-       <canvas class="class-portrait" width="72" height="72" data-class-cv="mage" aria-label="Fumer wearing gas mask portrait"></canvas>
+       <canvas class="class-portrait" width="144" height="144" data-class-cv="mage" aria-label="Fumer wearing gas mask portrait"></canvas>
        <b>Fumer</b>
       </button>
       <button type="button" class="class-card" data-class="weaver">
-       <canvas class="class-portrait" width="72" height="72" data-class-cv="weaver" aria-label="Wick-Weaver holding glowing silk spool portrait"></canvas>
+       <canvas class="class-portrait" width="144" height="144" data-class-cv="weaver" aria-label="Wick-Weaver holding glowing silk spool portrait"></canvas>
        <b>Wick-Weaver</b>
       </button>
      </div>
@@ -2739,13 +2737,13 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.66</div>
+   <div class="hub-version">v0.9.67</div>
   </div>
  </div>
 
  <div class="sanctuary-drawer-backdrop" id="sanctuary-drawer" aria-hidden="true">
   <div class="sanctuary-drawer-panel">
-   <svg class="filigree-corner tl" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg><svg class="filigree-corner tr" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg><svg class="filigree-corner bl" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg><svg class="filigree-corner br" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M2 26V6C2 3.8 3.8 2 6 2H26" stroke="currentColor" stroke-width="2"/><path d="M6 20V8.5C6 7.1 7.1 6 8.5 6H20" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="6" cy="6" r="2" fill="currentColor"/><path d="M12 2L14 5L16 2M2 12L5 14L2 16" stroke="currentColor" stroke-width="1.2" opacity="0.85"/></svg>
+   <svg class="filigree-corner tl" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M3 45V13C3 7.5 7.5 3 13 3H45" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M8 38V14C8 10.7 10.7 8 14 8H38" stroke="currentColor" stroke-width="1.3" opacity="0.8"/><path d="M13 3C13 9 9 13 3 13" stroke="currentColor" stroke-width="1.6"/><path d="M18 3C18 6.5 21 8 24 8C21 8 19.5 10.5 19.5 13" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M3 18C6.5 18 8 21 8 24C8 21 10.5 19.5 13 19.5" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M29 3L32 7L35 3M3 29L7 32L3 35" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="9.5" cy="9.5" r="2.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" opacity="0.85"/></svg><svg class="filigree-corner tr" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M3 45V13C3 7.5 7.5 3 13 3H45" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M8 38V14C8 10.7 10.7 8 14 8H38" stroke="currentColor" stroke-width="1.3" opacity="0.8"/><path d="M13 3C13 9 9 13 3 13" stroke="currentColor" stroke-width="1.6"/><path d="M18 3C18 6.5 21 8 24 8C21 8 19.5 10.5 19.5 13" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M3 18C6.5 18 8 21 8 24C8 21 10.5 19.5 13 19.5" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M29 3L32 7L35 3M3 29L7 32L3 35" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="9.5" cy="9.5" r="2.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" opacity="0.85"/></svg><svg class="filigree-corner bl" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M3 45V13C3 7.5 7.5 3 13 3H45" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M8 38V14C8 10.7 10.7 8 14 8H38" stroke="currentColor" stroke-width="1.3" opacity="0.8"/><path d="M13 3C13 9 9 13 3 13" stroke="currentColor" stroke-width="1.6"/><path d="M18 3C18 6.5 21 8 24 8C21 8 19.5 10.5 19.5 13" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M3 18C6.5 18 8 21 8 24C8 21 10.5 19.5 13 19.5" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M29 3L32 7L35 3M3 29L7 32L3 35" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="9.5" cy="9.5" r="2.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" opacity="0.85"/></svg><svg class="filigree-corner br" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M3 45V13C3 7.5 7.5 3 13 3H45" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M8 38V14C8 10.7 10.7 8 14 8H38" stroke="currentColor" stroke-width="1.3" opacity="0.8"/><path d="M13 3C13 9 9 13 3 13" stroke="currentColor" stroke-width="1.6"/><path d="M18 3C18 6.5 21 8 24 8C21 8 19.5 10.5 19.5 13" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M3 18C6.5 18 8 21 8 24C8 21 10.5 19.5 13 19.5" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M29 3L32 7L35 3M3 29L7 32L3 35" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="9.5" cy="9.5" r="2.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" opacity="0.85"/></svg>
    <div class="drawer-header">
     <h3 id="sanctuary-drawer-title">Sanctuary</h3>
     <button type="button" class="drawer-close-btn" id="sanctuary-drawer-close">✕ Close</button>
@@ -5498,7 +5496,205 @@
   }, { passive: true });
  })();
 
- // Animated Cathedral Title Backdrop: gothic arches, flickering left/right braziers, cyan soul-motes & central wraith aura
+ // Animated Gothic Cathedral Window Backdrop + Live Animated Aspect Models
+ function drawAnimatedAspectModel(ctx, key, t) {
+  const w = ctx.canvas.width, h = ctx.canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  const cx = w * 0.5, cy = h * 0.54;
+  const bob = Math.sin(t * 2.7) * 5;
+  const sway = Math.sin(t * 1.8) * 2.5;
+
+  const palettes = {
+   warrior: { main: '#f0a56c', glow: 'rgba(255, 132, 56, 0.42)', robe: '#2b1817', trim: '#ff944d', eye: '#ffe699' },
+   archer:  { main: '#7be6c4', glow: 'rgba(123, 230, 196, 0.40)', robe: '#112926', trim: '#5eead4', eye: '#c4fff0' },
+   mage:    { main: '#b59cff', glow: 'rgba(181, 156, 255, 0.42)', robe: '#1d1533', trim: '#c4b5fd', eye: '#9be8ff' },
+   weaver:  { main: '#ff8fab', glow: 'rgba(255, 143, 171, 0.42)', robe: '#2d1324', trim: '#ffb3c6', eye: '#ffe3ec' }
+  };
+  const pal = palettes[key] || palettes.warrior;
+
+  // Soft magical aura behind model
+  const aura = ctx.createRadialGradient(cx, cy + bob, 6, cx, cy + bob, w * 0.46);
+  aura.addColorStop(0, pal.glow);
+  aura.addColorStop(0.6, pal.main + '18');
+  aura.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = aura;
+  ctx.fillRect(0, 0, w, h);
+
+  // Ground shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.beginPath();
+  ctx.ellipse(cx, h * 0.87, 26 - bob * 0.6, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(cx, cy + bob);
+
+  // Back class effects
+  if (key === 'warrior') {
+   // Blazing ember halo & greatsword behind shoulder
+   ctx.save();
+   ctx.rotate(-0.42 + Math.sin(t * 2.2) * 0.06);
+   ctx.fillStyle = '#5a667d';
+   ctx.fillRect(14, -46, 8, 56);
+   ctx.fillStyle = '#ff944d';
+   ctx.fillRect(16, -42, 4, 42);
+   ctx.fillStyle = '#ffd166';
+   ctx.fillRect(8, 6, 20, 5);
+   ctx.restore();
+  } else if (key === 'mage') {
+   // Swirling miasma cloud behind Fumer
+   for (let i = 0; i < 6; i++) {
+    const a = t * 1.4 + i * (Math.PI / 3);
+    const rx = Math.cos(a) * 34, ry = Math.sin(a) * 14 - 4;
+    ctx.fillStyle = i % 2 ? 'rgba(181,156,255,0.26)' : 'rgba(155,232,255,0.20)';
+    ctx.beginPath();
+    ctx.arc(rx, ry, 11 + Math.sin(t * 3 + i) * 3, 0, Math.PI * 2);
+    ctx.fill();
+   }
+  } else if (key === 'weaver') {
+   // Weaving glowing silk figure-8 behind Wick-Weaver
+   ctx.strokeStyle = 'rgba(255, 179, 198, 0.55)';
+   ctx.lineWidth = 2;
+   ctx.beginPath();
+   for (let i = 0; i <= 32; i++) {
+    const p = (i / 32) * Math.PI * 2 + t * 1.6;
+    const x = Math.sin(p) * 42;
+    const y = Math.sin(p * 2) * 16 - 4;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+   }
+   ctx.stroke();
+  }
+
+  // Flowing tattered wraith robe
+  ctx.fillStyle = pal.robe;
+  ctx.strokeStyle = pal.trim;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-22, -6);
+  ctx.quadraticCurveTo(-28, 16, -24 + sway, 34);
+  ctx.lineTo(-12 + sway * 0.6, 26 + Math.sin(t * 5) * 3);
+  ctx.lineTo(0 + sway * 0.4, 37 + Math.cos(t * 4.5) * 3);
+  ctx.lineTo(12 + sway * 0.6, 26 + Math.sin(t * 5 + 1) * 3);
+  ctx.lineTo(24 + sway, 34);
+  ctx.quadraticCurveTo(28, 16, 22, -6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Inner mantle highlight
+  ctx.fillStyle = pal.main + '30';
+  ctx.beginPath();
+  ctx.moveTo(-10, -2);
+  ctx.lineTo(10, -2);
+  ctx.lineTo(6 + sway * 0.4, 28);
+  ctx.lineTo(-6 + sway * 0.4, 28);
+  ctx.closePath();
+  ctx.fill();
+
+  // Hood / Head
+  ctx.fillStyle = pal.robe;
+  ctx.strokeStyle = pal.trim;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, -18, 20, Math.PI * 0.85, Math.PI * 2.15);
+  ctx.lineTo(22, -4);
+  ctx.quadraticCurveTo(0, 4, -22, -4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Dark face void inside hood
+  ctx.fillStyle = '#070a14';
+  ctx.beginPath();
+  ctx.ellipse(0, -15, 13, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Glowing eyes (or Fumer respirator lenses)
+  const eyePulse = 0.8 + 0.2 * Math.sin(t * 6);
+  ctx.save();
+  ctx.shadowColor = pal.eye;
+  ctx.shadowBlur = 10;
+  ctx.fillStyle = pal.eye;
+  if (key === 'mage') {
+   // Brass plague respirator + twin glowing cyan/violet lenses
+   ctx.strokeStyle = '#d4af37';
+   ctx.lineWidth = 1.6;
+   ctx.beginPath(); ctx.arc(-5.5, -16, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+   ctx.beginPath(); ctx.arc(5.5, -16, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+   ctx.fillStyle = '#475569';
+   ctx.beginPath(); ctx.ellipse(0, -9, 5, 4, 0, 0, Math.PI * 2); ctx.fill();
+  } else {
+   ctx.beginPath(); ctx.ellipse(-5.5, -16, 3.2, 2.2 * eyePulse, 0.15, 0, Math.PI * 2); ctx.fill();
+   ctx.beginPath(); ctx.ellipse(5.5, -16, 3.2, 2.2 * eyePulse, -0.15, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+
+  // Class-specific foreground animated details
+  if (key === 'warrior') {
+   // Horned iron crown + flickering flame crest
+   ctx.strokeStyle = '#ff944d';
+   ctx.lineWidth = 2.4;
+   ctx.beginPath();
+   ctx.moveTo(-16, -24); ctx.quadraticCurveTo(-26, -34, -18, -42);
+   ctx.moveTo(16, -24); ctx.quadraticCurveTo(26, -34, 18, -42);
+   ctx.stroke();
+   // Orbiting cinder sparks
+   for (let i = 0; i < 4; i++) {
+    const a = t * 3 + i * 1.57;
+    ctx.fillStyle = i % 2 ? '#ffd166' : '#ff6b35';
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * 32, Math.sin(a) * 12 + 4, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+   }
+  } else if (key === 'archer') {
+   // Floating glowing green Oil Flask on right + dripping slick
+   const fy = 4 + Math.sin(t * 3.4) * 3;
+   ctx.save();
+   ctx.translate(25, fy);
+   ctx.rotate(Math.sin(t * 2.1) * 0.18);
+   ctx.fillStyle = '#0e2923';
+   ctx.strokeStyle = '#7be6c4';
+   ctx.lineWidth = 1.8;
+   ctx.beginPath(); ctx.arc(0, 6, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+   ctx.fillStyle = '#5eead4';
+   ctx.beginPath(); ctx.arc(0, 8, 7, 0.2, Math.PI - 0.2); ctx.fill();
+   ctx.fillRect(-3, -7, 6, 5);
+   ctx.restore();
+   // Drip droplet
+   const dropP = (t * 0.9) % 1;
+   ctx.fillStyle = '#7be6c4';
+   ctx.globalAlpha = 1 - dropP;
+   ctx.beginPath();
+   ctx.arc(25, fy + 16 + dropP * 22, 2.4, 0, Math.PI * 2);
+   ctx.fill();
+   ctx.globalAlpha = 1;
+  } else if (key === 'mage') {
+   // Rising toxic fume puffs from shoulders
+   for (let i = 0; i < 3; i++) {
+    const p = (t * 0.65 + i * 0.33) % 1;
+    ctx.fillStyle = '#c4b5fd';
+    ctx.globalAlpha = (1 - p) * 0.65;
+    ctx.beginPath();
+    ctx.arc(-20 + Math.sin(t * 3 + i) * 4, -8 - p * 30, 3 + p * 6, 0, Math.PI * 2);
+    ctx.arc(20 + Math.cos(t * 3 + i) * 4, -8 - p * 30, 3 + p * 6, 0, Math.PI * 2);
+    ctx.fill();
+   }
+   ctx.globalAlpha = 1;
+  } else if (key === 'weaver') {
+   // Orbiting golden silk spool
+   const sx = Math.cos(t * 2.4) * 32;
+   const sy = Math.sin(t * 2.4) * 10 + 4;
+   ctx.fillStyle = '#ffd166';
+   ctx.strokeStyle = '#ff8fab';
+   ctx.lineWidth = 1.6;
+   ctx.beginPath(); ctx.roundRect(sx - 6, sy - 8, 12, 16, 3); ctx.fill(); ctx.stroke();
+   ctx.strokeStyle = '#ffe3ec';
+   ctx.beginPath(); ctx.moveTo(sx - 5, sy - 3); ctx.lineTo(sx + 5, sy - 3); ctx.moveTo(sx - 5, sy + 3); ctx.lineTo(sx + 5, sy + 3); ctx.stroke();
+  }
+
+  ctx.restore();
+ }
+
  (() => {
   const bgCv = $('sanctuary-bg-canvas');
   if (!bgCv) return;
@@ -5528,6 +5724,130 @@
   }
   resizeBg();
   window.addEventListener('resize', resizeBg);
+
+  function drawGothicWindow(w, h, ac, t) {
+   const cx = w * 0.5;
+   const winW = Math.min(w * 0.78, h * 0.58);
+   const winTop = h * 0.05;
+   const winBot = h * 0.86;
+   const springY = h * 0.34;
+   const leftX = cx - winW * 0.5;
+   const rightX = cx + winW * 0.5;
+
+   bctx.save();
+   // Clip to pointed Gothic arch
+   bctx.beginPath();
+   bctx.moveTo(leftX, winBot);
+   bctx.lineTo(leftX, springY);
+   bctx.quadraticCurveTo(leftX + winW * 0.08, winTop + (springY - winTop) * 0.25, cx, winTop);
+   bctx.quadraticCurveTo(rightX - winW * 0.08, winTop + (springY - winTop) * 0.25, rightX, springY);
+   bctx.lineTo(rightX, winBot);
+   bctx.closePath();
+
+   // Stained glass luminous backdrop gradient
+   const glassGrad = bctx.createLinearGradient(cx, winTop, cx, winBot);
+   glassGrad.addColorStop(0, ac + '36');
+   glassGrad.addColorStop(0.32, 'rgba(30, 56, 102, 0.34)');
+   glassGrad.addColorStop(0.68, ac + '1a');
+   glassGrad.addColorStop(1, 'rgba(7, 10, 20, 0.15)');
+   bctx.fillStyle = glassGrad;
+   bctx.fill();
+
+   bctx.save();
+   bctx.clip();
+
+   // Subtle diamond lead-came lattice inside stained glass
+   bctx.strokeStyle = 'rgba(155, 232, 255, 0.07)';
+   bctx.lineWidth = 1;
+   const step = Math.max(22, winW * 0.085);
+   bctx.beginPath();
+   for (let d = -winW; d < winW * 2; d += step) {
+    bctx.moveTo(leftX + d, winTop);
+    bctx.lineTo(leftX + d + (winBot - winTop) * 0.55, winBot);
+    bctx.moveTo(rightX - d, winTop);
+    bctx.lineTo(rightX - d - (winBot - winTop) * 0.55, winBot);
+   }
+   bctx.stroke();
+
+   // Rose Window at upper gothic arch
+   const roseY = winTop + (springY - winTop) * 0.62;
+   const roseR = winW * 0.23;
+   const roseGlow = bctx.createRadialGradient(cx, roseY, 2, cx, roseY, roseR * 1.25);
+   roseGlow.addColorStop(0, ac + '55');
+   roseGlow.addColorStop(0.55, 'rgba(155, 232, 255, 0.18)');
+   roseGlow.addColorStop(1, 'rgba(0,0,0,0)');
+   bctx.fillStyle = roseGlow;
+   bctx.beginPath();
+   bctx.arc(cx, roseY, roseR * 1.25, 0, Math.PI * 2);
+   bctx.fill();
+
+   bctx.strokeStyle = ac + '58';
+   bctx.lineWidth = Math.max(1.6, w * 0.0024);
+   bctx.beginPath(); bctx.arc(cx, roseY, roseR, 0, Math.PI * 2); bctx.stroke();
+   bctx.beginPath(); bctx.arc(cx, roseY, roseR * 0.58, 0, Math.PI * 2); bctx.stroke();
+   bctx.beginPath(); bctx.arc(cx, roseY, roseR * 0.2, 0, Math.PI * 2); bctx.stroke();
+
+   // 12 radial stained-glass spokes + trefoil petals
+   for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + Math.sin(t * 0.15) * 0.02;
+    bctx.beginPath();
+    bctx.moveTo(cx + Math.cos(a) * roseR * 0.2, roseY + Math.sin(a) * roseR * 0.2);
+    bctx.lineTo(cx + Math.cos(a) * roseR, roseY + Math.sin(a) * roseR);
+    bctx.stroke();
+    const px = cx + Math.cos(a + Math.PI / 12) * roseR * 0.78;
+    const py = roseY + Math.sin(a + Math.PI / 12) * roseR * 0.78;
+    bctx.beginPath();
+    bctx.arc(px, py, roseR * 0.13, 0, Math.PI * 2);
+    bctx.stroke();
+   }
+
+   // Three tall lancet mullions & pointed sub-arches below the rose window
+   const mullionTop = roseY + roseR + 8;
+   const colW = winW / 3;
+   bctx.strokeStyle = ac + '44';
+   bctx.lineWidth = Math.max(2, w * 0.003);
+   for (let c = 1; c < 3; c++) {
+    const mx = leftX + colW * c;
+    bctx.beginPath();
+    bctx.moveTo(mx, mullionTop);
+    bctx.lineTo(mx, winBot);
+    bctx.stroke();
+   }
+   for (let c = 0; c < 3; c++) {
+    const lx = leftX + colW * c;
+    const rx = lx + colW;
+    const mid = (lx + rx) * 0.5;
+    bctx.beginPath();
+    bctx.moveTo(lx, mullionTop + colW * 0.55);
+    bctx.quadraticCurveTo(lx + colW * 0.15, mullionTop + 6, mid, mullionTop);
+    bctx.quadraticCurveTo(rx - colW * 0.15, mullionTop + 6, rx, mullionTop + colW * 0.55);
+    bctx.stroke();
+   }
+
+   // Diagonal moonlight / stained-glass light shafts streaming across the window
+   const shaftAlpha = 0.06 + 0.02 * Math.sin(t * 0.9);
+   bctx.fillStyle = ac;
+   bctx.globalAlpha = shaftAlpha;
+   for (let s = 0; s < 3; s++) {
+    const sx = leftX + winW * (0.18 + s * 0.28);
+    bctx.beginPath();
+    bctx.moveTo(sx, winTop);
+    bctx.lineTo(sx + winW * 0.14, winTop);
+    bctx.lineTo(sx - winW * 0.12, winBot);
+    bctx.lineTo(sx - winW * 0.28, winBot);
+    bctx.closePath();
+    bctx.fill();
+   }
+   bctx.globalAlpha = 1;
+   bctx.restore();
+
+   // Outer stone arch frame border
+   bctx.strokeStyle = ac + '62';
+   bctx.lineWidth = Math.max(2.4, w * 0.0036);
+   bctx.stroke();
+   bctx.restore();
+  }
+
   function drawBg(now) {
    requestAnimationFrame(drawBg);
    const cs = $('class-screen');
@@ -5539,62 +5859,39 @@
    const ac = (typeof classes !== 'undefined' && classes[chosen] && classes[chosen].color) || '#f0a56c';
    const t = now * 0.001;
 
-   // Central cathedral aura behind hovering Wraith
-   const cy = h * 0.46;
-   const rg = bctx.createRadialGradient(w * 0.5, cy, w * 0.02, w * 0.5, cy, Math.max(w, h) * 0.52);
-   rg.addColorStop(0, ac + '38');
-   rg.addColorStop(0.45, ac + '12');
-   rg.addColorStop(1, 'rgba(0,0,0,0)');
-   bctx.fillStyle = rg;
-   bctx.fillRect(0, 0, w, h);
-
-   // Pointed Gothic Cathedral Arch & Pillars
-   bctx.save();
-   bctx.strokeStyle = ac + '2c';
-   bctx.lineWidth = Math.max(1.5, w * 0.0022);
-   for (const inset of [0.1, 0.17]) {
-    bctx.beginPath();
-    bctx.moveTo(w * inset, h);
-    bctx.lineTo(w * inset, h * 0.36);
-    bctx.quadraticCurveTo(w * (inset + 0.04), h * 0.1, w * 0.5, h * (inset === 0.1 ? 0.02 : 0.07));
-    bctx.quadraticCurveTo(w * (1 - inset - 0.04), h * 0.1, w * (1 - inset), h * 0.36);
-    bctx.lineTo(w * (1 - inset), h);
-    bctx.stroke();
-   }
-   bctx.restore();
+   // Draw Gothic Cathedral Stained-Glass Window
+   drawGothicWindow(w, h, ac, t);
 
    // Left & Right Flickering Cathedral Braziers
-   const bxL = w * 0.14, bxR = w * 0.86, by = h * 0.68;
+   const bxL = w * 0.12, bxR = w * 0.88, by = h * 0.7;
    for (const bx of [bxL, bxR]) {
     const fl = 0.84 + 0.16 * Math.sin(t * 9.5 + bx);
-    const bglow = bctx.createRadialGradient(bx, by - h * 0.02, 2, bx, by - h * 0.02, w * 0.16 * fl);
+    const bglow = bctx.createRadialGradient(bx, by - h * 0.02, 2, bx, by - h * 0.02, w * 0.15 * fl);
     bglow.addColorStop(0, 'rgba(255, 196, 102, 0.42)');
     bglow.addColorStop(0.5, 'rgba(255, 118, 44, 0.14)');
     bglow.addColorStop(1, 'rgba(0, 0, 0, 0)');
     bctx.fillStyle = bglow;
     bctx.beginPath();
-    bctx.arc(bx, by - h * 0.02, w * 0.16 * fl, 0, Math.PI * 2);
+    bctx.arc(bx, by - h * 0.02, w * 0.15 * fl, 0, Math.PI * 2);
     bctx.fill();
-    // Brazier bowl silhouette
     bctx.fillStyle = '#0a0f1c';
-    bctx.strokeStyle = ac + '44';
+    bctx.strokeStyle = ac + '55';
     bctx.lineWidth = 1.5;
     bctx.beginPath();
-    bctx.moveTo(bx - 16, by);
-    bctx.lineTo(bx + 16, by);
-    bctx.lineTo(bx + 10, by + 11);
-    bctx.lineTo(bx - 10, by + 11);
+    bctx.moveTo(bx - 15, by);
+    bctx.lineTo(bx + 15, by);
+    bctx.lineTo(bx + 9, by + 11);
+    bctx.lineTo(bx - 9, by + 11);
     bctx.closePath();
     bctx.fill();
     bctx.stroke();
-    // Flickering flame tongue
     bctx.fillStyle = '#ff9842';
     bctx.beginPath();
-    bctx.ellipse(bx, by - 5, 7 * fl, 12 * fl, 0, 0, Math.PI * 2);
+    bctx.ellipse(bx, by - 5, 6.5 * fl, 11.5 * fl, 0, 0, Math.PI * 2);
     bctx.fill();
     bctx.fillStyle = '#ffe699';
     bctx.beginPath();
-    bctx.ellipse(bx, by - 3, 3.5 * fl, 7 * fl, 0, 0, Math.PI * 2);
+    bctx.ellipse(bx, by - 3, 3.2 * fl, 6.5 * fl, 0, 0, Math.PI * 2);
     bctx.fill();
    }
 
@@ -5630,6 +5927,13 @@
     bctx.fill();
    }
    bctx.globalAlpha = 1;
+
+   // Render live animated model for the currently selected Aspect
+   const activeCv = document.querySelector(`#class-screen .class-portrait[data-class-cv="${chosen}"]`);
+   if (activeCv) {
+    const actx = activeCv.getContext('2d');
+    if (actx) drawAnimatedAspectModel(actx, chosen, t);
+   }
   }
   requestAnimationFrame(drawBg);
  })();
@@ -6819,6 +7123,8 @@
  }
  Object.keys(CLASS_PORTRAIT_32BIT_URLS).forEach(k => getClassPortrait32Img(k));
  function renderClassPortraits() {
+  ['warrior','archer','mage','weaver'].forEach(k => { const cv = document.querySelector(`[data-class-cv="${k}"]`); if (cv && typeof drawAnimatedAspectModel === 'function') drawAnimatedAspectModel(cv.getContext('2d'), k, performance.now() * 0.001); });
+  return;
   Object.keys(CLASS_PORTRAITS).forEach(key => {
    const cv = document.querySelector(`[data-class-cv="${key}"]`);
    if (!cv) return;
