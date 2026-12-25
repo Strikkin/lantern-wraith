@@ -19,6 +19,8 @@
 <style>
  :root {
   --bg:#06080f;
+  --aspect-color:#f0a56c;
+  --aspect-glow:rgba(240, 165, 108, 0.38);
   --bg2:#0c111e;
   --panel:#101625;
   --panel2:#172035;
@@ -2689,6 +2691,247 @@
   .job-card-line { font-size: 9.8px; }
  }
 
+
+ /* === v0.9.76 Sanctuary Theme Unified Across Game Area & In-Game Menus === */
+ body {
+  background:
+   radial-gradient(circle at 50% 18%, color-mix(in srgb, var(--aspect-color) 11%, #141d33) 0%, #080c17 52%, #04060c 100%);
+  transition: background .35s ease;
+ }
+ .panel.game-panel {
+  position: relative;
+  background: linear-gradient(180deg, rgba(13, 19, 34, 0.88) 0%, rgba(8, 12, 22, 0.94) 100%);
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 42%, #2b3854);
+  border-radius: 10px;
+  box-shadow:
+   inset 0 0 32px color-mix(in srgb, var(--aspect-color) 8%, transparent),
+   0 18px 46px rgba(0, 0, 0, 0.82),
+   0 0 24px color-mix(in srgb, var(--aspect-color) 16%, transparent);
+  padding: 9px;
+  transition: border-color .28s ease, box-shadow .28s ease;
+ }
+ .game-panel > .filigree-corner {
+  width: 34px;
+  height: 34px;
+  opacity: 0.88;
+ }
+ .hud {
+  background: rgba(6, 10, 19, 0.82);
+  border: 1px solid color-mix(in srgb, var(--aspect-color) 28%, #25334f);
+  border-radius: 7px;
+  padding: 5px 6px 6px;
+  margin-bottom: 6px;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.55);
+ }
+ .hud-item small {
+  color: color-mix(in srgb, var(--aspect-color) 35%, #8a9bb8);
+ }
+ .relic-bar {
+  background: rgba(6, 10, 19, 0.78);
+  border: 1px solid color-mix(in srgb, var(--aspect-color) 24%, #25334f);
+  border-radius: 7px;
+  padding: 4px 7px;
+  margin-bottom: 5px;
+ }
+ .biome-label {
+  color: var(--aspect-color);
+  text-shadow: 0 0 8px var(--aspect-glow);
+ }
+ .relic-pill {
+  border-radius: 999px;
+  padding: 1px 7px;
+  background: rgba(12, 18, 32, 0.88);
+ }
+ canvas#board {
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 38%, #344463);
+  border-radius: 6px;
+  box-shadow: inset 0 0 26px #000, 0 0 18px color-mix(in srgb, var(--aspect-color) 14%, transparent);
+ }
+ .board-xp {
+  background: rgba(6, 10, 19, 0.82);
+  border: 1px solid color-mix(in srgb, var(--aspect-color) 26%, #2a3956);
+  border-radius: 7px;
+  padding: 4px 8px 5px;
+  margin: 5px auto 3px;
+ }
+ .board-xp .xpbar {
+  border-radius: 999px;
+  border-color: color-mix(in srgb, var(--aspect-color) 32%, #2d3c59);
+  background: #050811;
+ }
+ .board-xp .xpbar i {
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--aspect-color) 75%, #5b3b8a), var(--aspect-color));
+  box-shadow: 0 0 8px var(--aspect-glow);
+ }
+ .boss-bar-card {
+  border-radius: 7px;
+  background: rgba(18, 9, 16, 0.9);
+ }
+ .controller {
+  background: linear-gradient(180deg, rgba(10, 15, 28, 0.88), rgba(6, 9, 17, 0.94));
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 28%, #263450);
+  border-radius: 9px;
+  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.65);
+ }
+ .skill-btn {
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 42%, #3b4b6e);
+  background: linear-gradient(180deg, rgba(22, 28, 48, 0.92), rgba(11, 15, 28, 0.96));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55), 0 3px 0 #04060c;
+ }
+ .skill-btn.ready {
+  border-color: var(--aspect-color);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 16px var(--aspect-glow), 0 3px 0 #04060c;
+ }
+ .skill-right {
+  border-color: color-mix(in srgb, var(--aspect-color) 45%, #3c4d6e);
+  color: var(--aspect-color);
+ }
+ .meta-btn {
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 26%, #2f3f5e);
+  background: rgba(10, 15, 28, 0.86);
+  color: var(--bone);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.45), 0 2px 0 #04060c;
+  transition: border-color .16s, background .16s, color .16s;
+ }
+ .meta-btn:hover {
+  border-color: var(--aspect-color);
+  background: rgba(20, 30, 50, 0.94);
+  color: #fff;
+ }
+ .meta-btn.start-pill {
+  color: #070b14;
+  border-color: var(--aspect-color);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--aspect-color) 62%, #ffffff), var(--aspect-color));
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.28), 0 0 14px var(--aspect-glow), 0 2px 0 #04060c;
+ }
+ .meta-btn.start-pill.paused {
+  color: #150e04;
+  border-color: #ffd88a;
+  background: linear-gradient(180deg, #ffe6a8, #e6a944);
+  box-shadow: inset 0 -2px 0 #9e6a19, 0 0 14px rgba(255, 209, 102, 0.4), 0 2px 0 #04060c;
+ }
+
+ /* Pause & Ember overlays */
+ .pause-overlay {
+  background: rgba(4, 6, 13, 0.88);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-radius: 5px;
+ }
+ .pause-arrow {
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 45%, #2d3c59);
+  background: rgba(8, 12, 24, 0.78);
+  color: var(--aspect-color);
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.5);
+ }
+ .pause-arrow:hover { border-color: var(--aspect-color); background: rgba(18, 28, 48, 0.92); }
+ .pause-page.main-view h2 {
+  color: #f4f8ff;
+  text-shadow: 0 3px 0 #000, 0 0 22px var(--aspect-glow);
+ }
+ .pause-page.stats-view {
+  background: linear-gradient(180deg, rgba(16, 23, 40, 0.94), rgba(8, 12, 22, 0.96));
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 36%, #2e3e5e);
+  border-radius: 9px;
+ }
+ .pause-dots i.on {
+  background: var(--aspect-color);
+  box-shadow: 0 0 8px var(--aspect-glow);
+ }
+
+ /* All In-Game Modals matching Sanctuary Aesthetic */
+ .overlay:not(#class-screen) {
+  background: rgba(3, 5, 11, 0.78);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+ }
+ .overlay:not(#class-screen) .modal {
+  position: relative;
+  background: linear-gradient(180deg, rgba(16, 23, 40, 0.96) 0%, rgba(8, 12, 22, 0.98) 100%);
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 50%, #33415c);
+  border-radius: 12px;
+  box-shadow:
+   inset 0 0 32px color-mix(in srgb, var(--aspect-color) 9%, transparent),
+   0 20px 54px rgba(0, 0, 0, 0.85),
+   0 0 26px color-mix(in srgb, var(--aspect-color) 22%, transparent);
+  animation: drawerSlideUp .2s cubic-bezier(.18,.89,.32,1.08);
+ }
+ .overlay:not(#class-screen) .modal > .filigree-corner {
+  width: 36px;
+  height: 36px;
+  opacity: 0.9;
+ }
+ .overlay:not(#class-screen) .modal h2 {
+  color: #f4f8ff;
+  text-shadow: 0 2px 0 #000, 0 0 18px var(--aspect-glow);
+ }
+ .overlay:not(#class-screen) .modal .tag {
+  color: color-mix(in srgb, var(--aspect-color) 55%, #b5c4de);
+ }
+ .overlay:not(#class-screen) .btn:not(.secondary):not(.shop-btn):not(.danger-pill):not(.danger-outline) {
+  border-radius: 999px;
+  color: #070b14;
+  border-color: var(--aspect-color);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--aspect-color) 62%, #ffffff), var(--aspect-color));
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.28), 0 0 16px var(--aspect-glow), 0 3px 0 #05070d;
+ }
+ .overlay:not(#class-screen) .btn.secondary {
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 28%, #344463);
+  background: rgba(10, 15, 28, 0.88);
+  color: var(--bone);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4), 0 2px 0 #05070d;
+ }
+ .overlay:not(#class-screen) .btn.secondary:hover:not(:disabled) {
+  border-color: var(--aspect-color);
+  background: rgba(20, 30, 50, 0.95);
+  color: #fff;
+ }
+ .overlay:not(#class-screen) .class-card {
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 24%, #2c3b59);
+  border-radius: 8px;
+  background: rgba(9, 14, 26, 0.88);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.45);
+  transition: border-color .16s, background .16s, box-shadow .16s;
+ }
+ .overlay:not(#class-screen) .class-card:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--aspect-color) 65%, #ffffff);
+  background: rgba(18, 27, 46, 0.94);
+ }
+ .overlay:not(#class-screen) .class-card.selected {
+  border-color: var(--aspect-color);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--aspect-color) 16%, #141d33), rgba(11, 17, 30, 0.95));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 16px var(--aspect-glow);
+ }
+ .shop-pill {
+  border-radius: 999px;
+  background: rgba(6, 10, 19, 0.82);
+  border: 1px solid color-mix(in srgb, var(--aspect-color) 32%, #354463);
+ }
+ .shop-item {
+  border: 1.5px solid color-mix(in srgb, var(--aspect-color) 24%, #2c3b59);
+  border-radius: 9px;
+  background: rgba(9, 14, 26, 0.86);
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.45);
+ }
+ .over-stat {
+  border-radius: 7px;
+  background: rgba(8, 12, 22, 0.86);
+  border: 1px solid color-mix(in srgb, var(--aspect-color) 26%, #2b3a56);
+ }
+ .bestiary-card {
+  border-radius: 7px;
+  background: rgba(8, 12, 22, 0.86);
+  border: 1px solid color-mix(in srgb, var(--aspect-color) 22%, #263450);
+ }
+ .guide-tab.active {
+  border-color: var(--aspect-color);
+  color: var(--aspect-color);
+  box-shadow: 0 0 10px var(--aspect-glow);
+ }
+
 </style>
 </head>
 <body>
@@ -2856,7 +3099,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.75</div>
+   <div class="hub-version">v0.9.76</div>
   </div>
  </div>
 
@@ -7469,6 +7712,8 @@
    csEl.style.setProperty('--aspect-color', c.color);
    csEl.style.setProperty('--aspect-glow', c.color + '66');
   }
+  document.documentElement.style.setProperty('--aspect-color', c.color);
+  document.documentElement.style.setProperty('--aspect-glow', c.color + '66');
   const tagEl = $('aspect-tagline');
   if (tagEl) tagEl.innerHTML = sanctuarySummary;
   document.querySelectorAll('[data-aspect-dot]').forEach(d => {
@@ -15762,6 +16007,17 @@
    window.location.reload();
   }
  };
+
+ (function applySanctuaryFiligree() {
+  const svgTpl = '<svg class="filigree-corner POS" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M3 45V13C3 7.5 7.5 3 13 3H45" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M8 38V14C8 10.7 10.7 8 14 8H38" stroke="currentColor" stroke-width="1.3" opacity="0.8"/><path d="M13 3C13 9 9 13 3 13" stroke="currentColor" stroke-width="1.6"/><path d="M18 3C18 6.5 21 8 24 8C21 8 19.5 10.5 19.5 13" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M3 18C6.5 18 8 21 8 24C8 21 10.5 19.5 13 19.5" stroke="currentColor" stroke-width="1.2" opacity="0.9"/><path d="M29 3L32 7L35 3M3 29L7 32L3 35" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="9.5" cy="9.5" r="2.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" opacity="0.85"/></svg>';
+  const corners = ['tl', 'tr', 'bl', 'br'].map(p => svgTpl.replace('POS', p)).join('');
+  document.querySelectorAll('.game-panel, .overlay:not(#class-screen) .modal').forEach(el => {
+   if (!el.querySelector(':scope > .filigree-corner')) {
+    el.insertAdjacentHTML('afterbegin', corners);
+   }
+  });
+ })();
+
 })();
 </script>
 </body>
