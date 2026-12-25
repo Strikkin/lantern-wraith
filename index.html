@@ -1118,11 +1118,17 @@
   height:7px;
  }
  .boss-bars {
+  position:absolute;
+  left:6px;
+  right:6px;
+  bottom:6px;
+  z-index:2;
+  pointer-events:none;
   display:none;
   flex-direction:column;
   gap:3px;
-  margin:4px auto 0;
-  max-width:100%;
+  margin:0;
+  max-width:none;
  }
  .boss-bars.open { display:flex; }
  .boss-bar-card {
@@ -2766,7 +2772,10 @@
  }
  .boss-bar-card {
   border-radius: 7px;
-  background: rgba(18, 9, 16, 0.9);
+  background: rgba(14, 7, 14, 0.82);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
  }
  .controller {
   background: linear-gradient(180deg, rgba(10, 15, 28, 0.88), rgba(6, 9, 17, 0.94));
@@ -2998,8 +3007,8 @@
      </div>
      <button type="button" class="pause-arrow" id="pause-next-btn" aria-label="Switch pause page">▶</button>
     </div>
+    <div class="boss-bars" id="boss-bars" aria-label="Active bosses"></div>
    </div>
-   <div class="boss-bars" id="boss-bars" aria-label="Active bosses"></div>
    <div class="xp-wrap board-xp" id="board-xp" aria-label="Experience progress" title="XP: 0 / 30">
     <div class="xp-line"><span>Next Level</span><span class="xp-right"><span class="body-inline" id="body-inline" title="Tethered lanterns remaining"> 2</span><b id="xp-label">0 / 30 XP</b></span></div>
     <div class="xpbar"><i id="xp-fill"></i></div>
@@ -3099,7 +3108,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.76</div>
+   <div class="hub-version">v0.9.77</div>
   </div>
  </div>
 
@@ -7156,10 +7165,9 @@
   // Reserve vertical space for pinned boss bars, XP bar, status line, and controller below the board.
   const gpStyle = getComputedStyle(gamePanel);
   const gpPadX = (parseFloat(gpStyle.paddingLeft) || 0) + (parseFloat(gpStyle.paddingRight) || 0);
-  const bossHeight = (bossBarsEl && bossBarsEl.classList.contains('open')) ? (bossBarsEl.getBoundingClientRect().height + 4) : 0;
   const xpHeight = boardXp ? (boardXp.getBoundingClientRect().height + 6) : 0;
   const boardTop = boardWrap.getBoundingClientRect().top;
-  const reservedBottom = bossHeight + xpHeight + below.getBoundingClientRect().height + controller.getBoundingClientRect().height + 28;
+  const reservedBottom = xpHeight + below.getBoundingClientRect().height + controller.getBoundingClientRect().height + 28;
   const availableHeight = Math.max(170, window.innerHeight - boardTop - reservedBottom);
   const availableWidth = Math.max(170, gamePanel.clientWidth - gpPadX);
   const size = Math.max(170, Math.min(600, availableWidth, availableHeight));
@@ -10987,7 +10995,7 @@
     lastBossBarKey = '';
     container.classList.remove('open');
     container.innerHTML = '';
-    if (lastBossBarsHeight !== 0) { lastBossBarsHeight = 0; fitBoardToViewport(); }
+    lastBossBarsHeight = 0;
    }
    return;
   }
@@ -11012,7 +11020,7 @@
     lastBossBarKey = '';
     container.classList.remove('open');
     container.innerHTML = '';
-    if (lastBossBarsHeight !== 0) { lastBossBarsHeight = 0; fitBoardToViewport(); }
+    lastBossBarsHeight = 0;
    }
    return;
   }
@@ -11071,11 +11079,7 @@
     if (fillEl) fillEl.style.width = `${pct.toFixed(1)}%`;
    });
   }
-  const bbH = container.offsetHeight;
-  if (bbH !== lastBossBarsHeight) {
-   lastBossBarsHeight = bbH;
-   fitBoardToViewport();
-  }
+  lastBossBarsHeight = container.offsetHeight;
  }
 
  function updateHud() {
