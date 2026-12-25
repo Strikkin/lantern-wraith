@@ -2407,7 +2407,7 @@
    <p style="margin:0 0 8px;font-size:11.5px">Play each Aspect to earn permanent Mastery XP (Ranks 1–5) and unlock class-specific perks.</p>
    <div class="mastery-list" id="mastery-list"></div>
   </div>
-   <div class="hub-version">v0.9.61</div>
+   <div class="hub-version">v0.9.62</div>
   </div>
  </div>
 </div>
@@ -4273,14 +4273,14 @@
    'Rank 2: Heavy Cask CD -0.5s',
    'Rank 3: Heavy Cask +15% Crit Rate',
    'Rank 4: +1 Starting ATK SPD',
-   'Rank 5: +1 Max Range'
+   'Rank 5: +1 Max Lob'
   ],
   mage: [
    'Rank 1: Base Fumer',
    'Rank 2: Ember Surge CD -0.5s',
    'Rank 3: Ember Surge splash +1 tile',
    'Rank 4: Burn effects +20% DMG',
-   'Rank 5: +1 Starting AOE'
+   'Rank 5: +1 Starting Plume'
   ],
   weaver: [
    'Rank 1: Base Wick-Weaver',
@@ -5996,18 +5996,21 @@
       ? `<div class="cd-feature passive"><strong>Passive · Silk Root & Shroud:</strong> Starts with +1 lantern & high SPD (9). Your trailing silk wake roots foes (1.2s) to set up clean loops; closing a loop snaps shut for 3× ATK (+25% per foe), refreshes a 1-hit Silk Shroud, grants 0.5s i-frames & shaves 2.5s off Skill CD!</div>`
       : '')));
   box.style.borderColor = c.color + '88';
+  const rngMeta = classStatMeta('range', key);
+  const aoeMeta = classStatMeta('aoe', key);
+  const spdMeta = classStatMeta('atkspd', key);
   box.innerHTML = `
    <div class="cd-head">
     <div class="cd-title"><span>${c.icon}</span><span>${c.name}</span></div>
-    <span class="cd-badge" style="color:${c.color};border-color:${c.color}66">Range ${c.stats.range}–${maxRng} · AOE max ${aoeMax}</span>
+    <span class="cd-badge" style="color:${c.color};border-color:${c.color}66">${rngMeta.label} ${c.stats.range}–${maxRng} · ${aoeMeta.label} max ${aoeMax}</span>
    </div>
    <p class="cd-desc">${classRole}</p>
    <div class="cd-stats-grid">
     <div class="cd-stat"><small>Start ATK</small><b class="accent">${startAtk} dmg${startAtk > c.stats.atk ? ` (+${startAtk - c.stats.atk})` : ''}</b></div>
-    <div class="cd-stat"><small>${key === 'weaver' ? 'Tension' : 'ATK SPD'}</small><b>${startAtkSpd} / ${MAX_ATK_SPD}${startAtkSpd > c.stats.atkspd ? ` (+${startAtkSpd - c.stats.atkspd})` : ''}</b></div>
-    <div class="cd-stat"><small>Range</small><b>${c.stats.range} (Max ${maxRng})</b></div>
+    <div class="cd-stat"><small>${spdMeta.label}</small><b>${startAtkSpd} / ${MAX_ATK_SPD}${startAtkSpd > c.stats.atkspd ? ` (+${startAtkSpd - c.stats.atkspd})` : ''}</b></div>
+    <div class="cd-stat"><small>${rngMeta.label}</small><b>${c.stats.range} (Max ${maxRng})</b></div>
     <div class="cd-stat"><small>Move SPD</small><b>${c.stats.spd} (1.0x–2.0x)</b></div>
-    <div class="cd-stat"><small>${key === 'weaver' ? 'Snare' : 'AOE Steps'}</small><b>${startAoe} (${aoeTrail})</b></div>
+    <div class="cd-stat"><small>${aoeMeta.label}</small><b>${startAoe} (${aoeTrail})</b></div>
     <div class="cd-stat"><small>Crit Rate</small><b>${startCrit}%${critPerk ? ` (+${critPerk}%)` : ''}</b></div>
     <div class="cd-stat"><small>Skill CD</small><b>${startCd.toFixed(1)}s${swiftBonus ? ` (-${swiftBonus.toFixed(1)}s)` : ''}</b></div>
     <div class="cd-stat"><small>Start Lanterns</small><b class="accent">${startBodies}${key === 'warrior' ? ' (+1 W)' : ''}${bodyPerk + masteryBody ? ` (+${bodyPerk + masteryBody})` : ''}${thinPenalty ? ' (-1 T)' : ''}</b></div>
@@ -8687,7 +8690,7 @@
    feedbackMsg = ` Skill cooldown lowered to ${newCd.toFixed(1)}s!`;
   } else if(selectedStat === 'range') {
    stats.range = Math.min(c.maxRange, (stats.range || 1) + 1);
-   feedbackMsg = ` RANGE increased to ${stats.range}!`;
+   feedbackMsg = ` ${classStatMeta('range', chosen).label} increased to ${stats.range}!`;
   } else if(selectedStat === 'spd') {
    stats.spd = Math.min(maxSpdForClass(chosen), (stats.spd || c.stats.spd) + 1);
    const mult = 1 + (stats.spd - c.stats.spd) * 0.2;
@@ -12421,29 +12424,29 @@
    html: `
     <div class="guide-aspect-card warrior">
      <b> Pyrebound (Close-Range Bruiser)</b>
-     Starts with <b>+1 Lantern</b>. Auto-attacks nearby foes (max range 3).
+     Starts with <b>+1 Lantern</b>. Scales <b>REACH</b> (strike circle &amp; Ram hitbox) and <b>CLEAVE</b> (swing targets, Ram shockwave &amp; +15% Ram DMG at max).
      <br><b>Passive · Vanguard Ram:</b> Slamming head-first into any foe deals 2×–3× ATK, knocks them back, stuns/slows, and grants i-frames (4s CD).
      <br><b>Skill · Ward Flame (E):</b> Removes Ram cooldown and grants 5s immunity.
      <small>LV 6 Subclasses: Caldera (shield & shockwave) · Pyroclast (berserk rampage) · Devourer (eat foes &lt;20% HP to steal their attack)</small>
     </div>
     <div class="guide-aspect-card archer">
      <b> Oilmancer (Long-Range Puddle Specialist)</b>
-     Throws 2×2 oil flasks (max range 8) that linger and fade over 2.0s.
+     Throws 2×2 oil flasks that linger over 2.0s. Scales <b>LOB</b> (throw reach &amp; Flashfire blast radius) and <b>SLICK</b> (extra targets &amp; +0.75s oil linger).
      <br><b>Passive · Heavy Cask:</b> Every 5s, lobs a pressurized 3×3 cask lasting 3.5s.
      <br><b>Skill · Flashfire (E):</b> Detonates all active oil puddles for 3× ATK (4× vs bosses) in a +1 tile blast.
      <small>LV 6 Subclasses: Oilburst (3 switchable oils) · Flashpoint (crit sniper & piercing shot) · Lantern-Sapper (deployable oil turret)</small>
     </div>
     <div class="guide-aspect-card mage">
      <b> Fumer (Multi-Target Ember Wraith)</b>
-     Strikes multiple foes at once (up to 5 AOE targets, max range 5).
+     Strikes multiple foes at once. Scales <b>DRIFT</b> (cast reach, faster smoke drift &amp; -0.5s Surge CD) and <b>PLUME</b> (extra hits, thicker &amp; longer smoke).
      <br><b>Passive · Ember Surge:</b> Every 6s, fires a 2× overcharged orb with splash and shaves 1s off Skill CD.
      <br><b>Skill · Wildfire (E):</b> Ignites all foes in range for heavy burn damage over 8s.
      <small>LV 6 Subclasses: Ash-Drifter (drifting smoke clouds & Backdraft) · Soul-Linker (Fume Marks & Suffocate) · Ossuary Caller (raise & detonate thralls)</small>
     </div>
     <div class="guide-aspect-card weaver">
      <b> Wick-Weaver (Pure Trail & Lasso Wraith)</b>
-     Starts with <b>+1 Lantern</b> and has <b>no standard auto-attack</b>. Leaves a lingering <b>Silk Trail</b> (length scales with RANGE, slice speed with ATK SPD).
-     <br><b>Passive · Safe Crossing & Cinch:</b> Always cross your own trail safely — closing a loop snaps it shut for <b>3× ATK</b> (+AOE bonus) & stuns trapped foes!
+     Starts with <b>+1 Lantern</b> and has <b>no standard auto-attack</b>. Leaves a lingering <b>Silk Trail</b> scaled by <b>SPOOL</b> (trail length), <b>TENSION</b> (Cinch CD), and <b>SNARE</b> (root duration).
+     <br><b>Passive · Safe Crossing & Cinch:</b> Always cross your own trail safely — closing a loop snaps it shut for <b>3× ATK</b> &amp; roots trapped foes!
      <br><b>Skill · Flash-Spool (E):</b> 3s phasing through enemies (+45% SPD) while dropping a 2× damage blazing trail.
      <small>LV 6 Subclasses: Razor-Thread (burn & slow trail) · Loom (tripwire anchors that snap triangles) · Marionette (charm mobs & yank bosses)</small>
     </div>`
