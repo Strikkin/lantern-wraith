@@ -2379,13 +2379,36 @@
   text-shadow: 0 2px 0 #000, 0 0 16px var(--aspect-glow);
  }
  .aspect-tagline {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--bone);
-  opacity: 0.86;
-  max-width: 310px;
-  line-height: 1.35;
-  margin: 2px 0 8px;
-  text-shadow: 0 1px 4px #000;
+  max-width: 340px;
+  width: 100%;
+  line-height: 1.4;
+  margin: 4px 0 9px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: rgba(7, 11, 22, 0.68);
+  border: 1px solid color-mix(in srgb, var(--aspect-color) 32%, #24314a);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  text-align: center;
+  text-shadow: 0 1px 3px #000;
+ }
+ .aspect-tagline .at-role {
+  display: block;
+  font-family: 'Silkscreen', ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  color: var(--aspect-color);
+  margin-bottom: 3px;
+ }
+ .aspect-tagline .at-line {
+  display: block;
+  color: var(--bone);
+  opacity: 0.9;
+ }
+ .aspect-tagline .at-line b {
+  color: #fff;
  }
  .aspect-dots-row {
   display: flex;
@@ -2740,7 +2763,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.71</div>
+   <div class="hub-version">v0.9.72</div>
   </div>
  </div>
 
@@ -3321,7 +3344,7 @@
  const classes = {
   warrior: {
    name:'Pyrebound', icon:'',
-   desc:'Heavy close-range wraith. Starts with +1 tethered lantern. Max range 3, up to 3 AOE targets. Passive: Vanguard Ram triggers on any core contact, scales with ATK, and has a 4s cooldown. Skill: Ward Flame removes the Ram cooldown and grants 5s immunity.',
+   desc:'Armored melee bruiser (+1 lantern). Vanguard Ram slams on contact; Ward Flame grants 5s immunity & zero Ram CD.',
    color:'#f0a56c', scaleDark:'#6e3a28', scaleMid:'#c26844', scaleHi:'#f5b584', eye:'#fff2b2',
    baseDamage:3,
    maxRange:3,
@@ -3332,7 +3355,7 @@
   },
   archer: {
    name:'Oilmancer', icon:'',
-   desc:'Long-range oil-flinging wraith. Throws 2×2 oil flasks that linger and fade over 2.0s (scaling with ATK & ATK SPD). Max range 8. Passive: Heavy Cask lobs a 3×3 pressurized cask every 5s (3.5s duration; guaranteed-crit 1×1 for Flashpoint). Skill: Flashfire detonates all active oil puddles.',
+   desc:'Long-range oil-slinger. Lobs 2×2 oil flasks & 3×3 Heavy Casks, then detonates puddles with Flashfire.',
    color:'#7be6c4', scaleDark:'#1c4d42', scaleMid:'#3d9982', scaleHi:'#8ce8cc', eye:'#fff2b2',
    baseDamage:1,
    maxRange:8,
@@ -3343,7 +3366,7 @@
   },
   mage: {
    name:'Fumer', icon:'',
-   desc:'Multi-target ember wraith. Max range 5, up to 5 AOE targets. Passive: Ember Surge fires a 2× overcharged orb every 6s and shaves 1s off Skill CD. Skill: Wildfire burns all foes in range (scales with ATK, min 3/s for 8s).',
+   desc:'Multi-target ember caster (up to 5 foes). Ember Surge fires 2× splash orbs & shaves CD; Wildfire burns all in range.',
    color:'#b59cff', scaleDark:'#372963', scaleMid:'#6c54b8', scaleHi:'#b8a3ff', eye:'#d6f7ff',
    baseDamage:2,
    maxRange:5,
@@ -3354,7 +3377,7 @@
   },
   weaver: {
    name:'Wick-Weaver', icon:'',
-   desc:'Lasso & root wraith — no standard auto-attack! Your trailing Silk Wake roots non-boss foes (1.2s) without killing them so you can cleanly circle them. Cross your own thread to Cinch for 2.2× ATK (+25% per extra foe); trapping 2+ foes or a boss recharges Silk Shroud! Skill: Flash-Spool phases through foes (+45% SPD).',
+   desc:'Lasso wraith — no auto-attack. Silk Wake roots foes; close loops to Cinch for massive DMG & recharge Silk Shroud.',
    color:'#ff8fab', scaleDark:'#591d38', scaleMid:'#b8456e', scaleHi:'#ffb3c6', eye:'#e6fbff',
    baseDamage:2,
    maxRange:4,
@@ -7055,19 +7078,25 @@
   const aoeTrail = c.aoeSteps.join('→');
   const cleanSkillDesc = c.skillDesc.replace(/\s*\(Key:\s*E\)\s*$/i, '');
   const classRole = {
-   warrior: 'Close-range wraith built to bash through wardens and absorb hits.',
-   archer: 'Long-range wraith that hurls 2×2 oil flasks fading over 2.0s, scaling with ATK & ATK SPD.',
-   mage: 'Mid-range censer wraith focused on multi-target coverage and heavy pitch burn.',
-   weaver: 'Nimble trail wraith whose glowing taut lantern wire slices foes and cinches loops shut.'
+   warrior: 'Armored melee bruiser built to slam wardens and absorb hits.',
+   archer: 'Long-range oil-slinger who coats the board for explosive combos.',
+   mage: 'Mid-range ember caster built for multi-target coverage and burn.',
+   weaver: 'High-speed lasso wraith who roots foes and snaps silk loops shut.'
+  }[key] || c.desc;
+  const sanctuarySummary = {
+   warrior: `<span class="at-role">Melee Bruiser · +1 Lantern</span><span class="at-line"><b>Ram:</b> Slams on contact (4s CD) · <b>Skill:</b> 5s immunity &amp; free Rams</span>`,
+   archer:  `<span class="at-role">Long-Range Demolition</span><span class="at-line"><b>Cask:</b> 3×3 oil puddle every 5s · <b>Skill:</b> Detonate all oil</span>`,
+   mage:    `<span class="at-role">Multi-Target Ember Caster</span><span class="at-line"><b>Surge:</b> 2× splash orb &amp; -1s CD · <b>Skill:</b> Burn all in range</span>`,
+   weaver:  `<span class="at-role">Lasso &amp; Root · No Auto-Attack</span><span class="at-line"><b>Cinch:</b> Close silk loops for huge DMG · <b>Skill:</b> Phase &amp; blazing trail</span>`
   }[key] || c.desc;
   const passiveHtml = key === 'warrior'
-   ? `<div class="cd-feature passive"><strong>Passive · Vanguard Ram:</strong> Starts with +1 body life. Head contact slams foes for 2×–3× DMG (scales with ATK), knocks back, stuns mobs (1s) or slows bosses (1.5s), pierces Knight shields & grants ${WARRIOR_RAM_IFRAMES}s i-frames (${WARRIOR_RAM_CD.toFixed(0)}s CD).</div>`
+   ? `<div class="cd-feature passive"><strong>Passive · Vanguard Ram:</strong> +1 starting lantern. Contact slams for 2×–3× ATK, knocks back, stuns mobs (1s) / slows bosses (1.5s), pierces shields &amp; grants ${WARRIOR_RAM_IFRAMES}s i-frames (${WARRIOR_RAM_CD.toFixed(0)}s CD).</div>`
    : (key === 'archer'
-    ? `<div class="cd-feature passive archer"><strong>Passive · Heavy Cask:</strong> Every ${ARCHER_VOLLEY_CD.toFixed(0)}s, your next throw lobs a pressurized 3×3 cask lasting 3.5s (or a guaranteed-crit 1×1 canister for Flashpoint) to set up massive Flashfire detonations.</div>`
+    ? `<div class="cd-feature passive archer"><strong>Passive · Heavy Cask:</strong> Every ${ARCHER_VOLLEY_CD.toFixed(0)}s, lobs a 3×3 pressurized cask (3.5s linger; guaranteed-crit 1×1 for Flashpoint) to prime Flashfire blasts.</div>`
     : (key === 'mage'
-     ? `<div class="cd-feature passive mage"><strong>Passive · Mana Surge:</strong> Every ${MAGE_SURGE_CD.toFixed(0)}s, your next attack fires an overcharged orb for 2× DMG (with 1-tile splash) and shaves ${MAGE_SURGE_CDR.toFixed(0)}s off your Skill CD. Upgrades inside every Fumer job.</div>`
+     ? `<div class="cd-feature passive mage"><strong>Passive · Ember Surge:</strong> Every ${MAGE_SURGE_CD.toFixed(0)}s, fires a 2× DMG splash orb and shaves ${MAGE_SURGE_CDR.toFixed(0)}s off Skill CD. Evolves with each Fumer subclass.</div>`
      : (key === 'weaver'
-      ? `<div class="cd-feature passive"><strong>Passive · Silk Root & Shroud:</strong> Starts with +1 lantern & high SPD (9). Your trailing silk wake roots foes (1.2s) to set up clean loops; closing a loop snaps shut for 3× ATK (+25% per foe), refreshes a 1-hit Silk Shroud, grants 0.5s i-frames & shaves 2.5s off Skill CD!</div>`
+      ? `<div class="cd-feature passive"><strong>Passive · Silk Root &amp; Shroud:</strong> +1 lantern &amp; 9 SPD. Silk Wake roots mobs (1.2s); closing a loop deals 2.2× ATK (+25%/extra foe), shaves Skill CD &amp; recharges Silk Shroud on 2+ foes or bosses.</div>`
       : '')));
   box.style.borderColor = c.color + '88';
   const csEl = $('class-screen');
@@ -7076,7 +7105,7 @@
    csEl.style.setProperty('--aspect-glow', c.color + '66');
   }
   const tagEl = $('aspect-tagline');
-  if (tagEl && c.desc) tagEl.textContent = c.desc;
+  if (tagEl) tagEl.innerHTML = sanctuarySummary;
   document.querySelectorAll('[data-aspect-dot]').forEach(d => {
    d.classList.toggle('active', d.dataset.aspectDot === chosen);
   });
