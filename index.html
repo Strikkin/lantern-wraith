@@ -3121,7 +3121,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.82</div>
+   <div class="hub-version">v0.9.83</div>
   </div>
  </div>
 
@@ -13271,7 +13271,7 @@
      const hitTarget = enemies.find(e => e.hp > 0 && !isUntargetable(e) && !(e.charmedRemaining > 0) && Math.hypot(e.x - b.x, e.y - b.y) <= 0.72);
      if (hitTarget) {
       if (hitTarget.disguised) revealMimic(hitTarget);
-      const hit = rollHeroHit(hitTarget);
+      const hit = b.isSurge ? rollHeroHit(hitTarget, heroDamage() * 2, true) : rollHeroHit(hitTarget);
       hitTarget.hp -= hit.dmg;
       hitTarget.hitFlash = 0.12;
       boltHitAny = true;
@@ -14801,6 +14801,35 @@
   if(chosen==='weaver') return;
   if(!enemies.length) return;
   const h=snake[0], dist=e=>(e.x-h.x)**2+(e.y-h.y)**2;
+  if (chosen === 'mage') {
+   const allFoes = enemies.filter(e => !(e.charmedRemaining > 0) && e.hp > 0).sort((a, b) => dist(a) - dist(b));
+   const valid = allFoes.filter(e => !isUntargetable(e));
+   if (!valid.length) return;
+   const maxTargets = currentJob === 'ice' ? 1 : (stats.aoe || 1);
+   const targets = valid.slice(0, maxTargets);
+   const boltSpeed = 11.0;
+   const boltLife = Number((0.45 + (stats.range || 2) * 0.15).toFixed(2));
+   let surgeTriggered = false;
+   targets.forEach((e, idx) => {
+    const isSurge = (idx === 0 && mageSurgeCooldown <= 0.05);
+    if (isSurge) {
+     surgeTriggered = true;
+     mageSurgeCooldown = mageSurgeMaxCooldown();
+     if (skillCooldown > 0.01) skillCooldown = Math.max(0, skillCooldown - MAGE_SURGE_CDR);
+    }
+    const dx = e.x - h.x, dy = e.y - h.y;
+    const len = Math.hypot(dx, dy) || 1;
+    fumeBolts.push({
+     x: h.x, y: h.y,
+     vx: (dx / len) * boltSpeed,
+     vy: (dy / len) * boltSpeed,
+     ttl: boltLife, maxTtl: boltLife,
+     isSurge
+    });
+   });
+   if (surgeTriggered) triggerShake(2.2, 0.1);
+   return;
+  }
   const inRange=enemies.filter(inAttackRange).sort((a,b)=>dist(a)-dist(b));
   if(!inRange.length) return;
   const valid=inRange.filter(e=>!isUntargetable(e));
