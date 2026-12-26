@@ -3266,7 +3266,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.87</div>
+   <div class="hub-version">v0.9.89</div>
   </div>
  </div>
 
@@ -11941,56 +11941,85 @@
    ctx.restore();
   }
 
-  // Ash-Drifter billowing smoke clouds
+  // Ash-Drifter billowing gothic pixel-art smoke clouds
   smokeClouds.forEach(cl => {
    const life = Math.max(0, Math.min(1, cl.ttl / cl.maxTtl));
    const age = 1 - life;
-   // Quick puff-in at spawn, smooth fade-out over the last ~1.2s
-   const alpha = Math.min(1, age * 6) * Math.min(1, life * 2.2);
-   const cx = (cl.x + 0.5) * CELL;
-   const cy = (cl.y + 0.5) * CELL;
-   const baseR = (cl.isPlume ? 24 : 16) * (0.82 + age * 0.38);
+   const alpha = Math.min(1, age * 6.5) * Math.min(1, life * 2.2);
+   const cx = Math.round((cl.x + 0.5) * CELL);
+   const cy = Math.round((cl.y + 0.5) * CELL);
+   const baseR = (cl.isPlume ? 24 : 17) * (0.80 + age * 0.36);
    const seed = cl.seed || 0;
+   const px = 2; // 2px pixel-art snap grid
+   const snap = v => Math.round(v / px) * px;
+   const drawPixPuff = (x, y, r, col, a) => {
+    if (r < 2) return;
+    const sx = snap(x), sy = snap(y), sr = Math.max(2, snap(r));
+    ctx.globalAlpha = a;
+    ctx.fillStyle = col;
+    // Octagonal pixel-stepped puff for crisp retro silhouette
+    const inner = Math.max(2, snap(sr * 0.68));
+    ctx.fillRect(sx - sr, sy - inner, sr * 2, inner * 2);
+    ctx.fillRect(sx - inner, sy - sr, inner * 2, sr * 2);
+   };
+   const puffs = [];
    const lobes = cl.isPlume ? 7 : 5;
+   for (let i = 0; i < lobes; i++) {
+    const ang = (i / lobes) * Math.PI * 2 + visualTime * (0.75 + (i % 2) * 0.35) + seed;
+    const dist = baseR * (0.34 + 0.14 * Math.sin(visualTime * 2.2 + i * 1.7 + seed));
+    const pr = baseR * (0.44 + 0.12 * Math.cos(visualTime * 2.6 + i * 2.1 + seed));
+    puffs.push({
+     x: cx + Math.cos(ang) * dist,
+     y: cy + Math.sin(ang) * dist * 0.82 - age * 5,
+     r: pr
+    });
+   }
+   // Central crown puff
+   puffs.push({
+    x: cx + Math.sin(visualTime * 2.5 + seed) * 2.5,
+    y: cy - baseR * 0.12 - age * 6,
+    r: baseR * 0.52
+   });
+
    ctx.save();
-   // Outer dark ash silhouette
-   for (let i = 0; i < lobes; i++) {
-    const ang = (i / lobes) * Math.PI * 2 + visualTime * (0.9 + (i % 2) * 0.4) + seed;
-    const dist = baseR * (0.36 + 0.16 * Math.sin(visualTime * 2.4 + i + seed));
-    const lx = cx + Math.cos(ang) * dist;
-    const ly = cy + Math.sin(ang) * dist - age * 5;
-    const lr = baseR * (0.50 + 0.14 * Math.cos(visualTime * 3 + i * 2));
-    ctx.globalAlpha = alpha * (cl.isPlume ? 0.44 : 0.36);
-    ctx.fillStyle = cl.isPlume ? '#3f3159' : '#3a4254';
-    ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
-   }
-   // Mid-tone swirling smoke body
-   for (let i = 0; i < lobes; i++) {
-    const ang = (i / lobes) * Math.PI * 2 - visualTime * 1.15 + seed * 1.3;
-    const dist = baseR * (0.24 + 0.12 * Math.cos(visualTime * 2.8 + i));
-    const lx = cx + Math.cos(ang) * dist;
-    const ly = cy + Math.sin(ang) * dist - age * 6;
-    const lr = baseR * (0.38 + 0.10 * Math.sin(visualTime * 3.2 + i));
-    ctx.globalAlpha = alpha * (cl.isPlume ? 0.50 : 0.42);
-    ctx.fillStyle = cl.isPlume ? '#7a689e' : '#8592ab';
-    ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
-   }
-   // Pale wispy core
-   ctx.globalAlpha = alpha * 0.46;
-   ctx.fillStyle = cl.isPlume ? '#d7c8f5' : '#cfd8e8';
+   // 1. Ground-contact soot shadow
+   ctx.globalAlpha = alpha * 0.30;
+   ctx.fillStyle = '#070912';
    ctx.beginPath();
-   ctx.arc(cx + Math.sin(visualTime * 3 + seed) * 3, cy - age * 6, baseR * 0.34, 0, Math.PI * 2);
+   ctx.ellipse(cx, cy + baseR * 0.36, baseR * 0.82, baseR * 0.34, 0, 0, Math.PI * 2);
    ctx.fill();
-   // Subtle ember flecks inside Choking Plume
-   if (cl.isPlume) {
-    ctx.globalAlpha = alpha * 0.85;
-    for (let k = 0; k < 3; k++) {
-     const ea = visualTime * 2.6 + seed + k * 2.1;
-     const ex = cx + Math.cos(ea) * baseR * 0.48;
-     const ey = cy + Math.sin(ea) * baseR * 0.42 - age * 7;
-     ctx.fillStyle = k === 0 ? '#ffd166' : '#ff8438';
-     ctx.fillRect(Math.round(ex - 1), Math.round(ey - 1), 3, 3);
+
+   // 2. Crisp dark outer outline silhouette
+   const colOutline = cl.isPlume ? '#1b1129' : '#171d2b';
+   const colShadow  = cl.isPlume ? '#3b2854' : '#354057';
+   const colMid     = cl.isPlume ? '#6c5494' : '#687996';
+   const colHi      = cl.isPlume ? '#b59ee0' : '#b7c7de';
+   const colCrown   = cl.isPlume ? '#ece2ff' : '#e6effa';
+
+   puffs.forEach(p => drawPixPuff(p.x, p.y + 1, p.r + 2, colOutline, alpha * 0.62));
+   // 3. Deep soot body
+   puffs.forEach(p => drawPixPuff(p.x, p.y, p.r, colShadow, alpha * 0.68));
+   // 4. Swirling mid-tone volume (slightly raised)
+   puffs.forEach(p => drawPixPuff(p.x - 1, p.y - 2, p.r * 0.74, colMid, alpha * 0.62));
+   // 5. Top-left rim highlight for 3D billowing depth
+   puffs.forEach((p, idx) => {
+    if (idx % 2 === 0 || idx === puffs.length - 1) {
+     drawPixPuff(p.x - p.r * 0.22, p.y - p.r * 0.28, p.r * 0.42, colHi, alpha * 0.52);
     }
+   });
+   // 6. Pale curling wisp at the crown
+   const crown = puffs[puffs.length - 1];
+   drawPixPuff(crown.x - 2, crown.y - 3, crown.r * 0.34, colCrown, alpha * 0.56);
+
+   // 7. Rising pixel ash motes & Choking Plume cinders
+   const moteCount = cl.isPlume ? 5 : 3;
+   for (let k = 0; k < moteCount; k++) {
+    const phase = (visualTime * 1.4 + seed + k * 0.37) % 1;
+    const mx = snap(cx + Math.cos(seed + k * 2.3 + visualTime * 1.8) * baseR * (0.45 + phase * 0.25));
+    const my = snap(cy + baseR * 0.15 - phase * (baseR * 1.15) - age * 4);
+    ctx.globalAlpha = alpha * (1 - phase) * (cl.isPlume ? 0.92 : 0.65);
+    ctx.fillStyle = cl.isPlume ? (k % 2 === 0 ? '#ffd166' : '#ff8438') : '#cfd8e8';
+    ctx.fillRect(mx, my, cl.isPlume && k === 0 ? 3 : 2, cl.isPlume && k === 0 ? 3 : 2);
    }
    ctx.restore();
   });
@@ -12972,35 +13001,40 @@
      ctx.fill();
      ctx.restore();
     } else {
-     // Base Fumer: billowing multi-lobed toxic-violet fume wisp with ember sparks
+     // Base Fumer: pixel-art curling fume wisp with trailing ash puffs
      ctx.save();
-     // Trailing smoke puffs
-     for (let t = 2; t >= 1; t--) {
-      const tx = bx - Math.cos(ang) * (t * 6.5) + Math.sin(visualTime * 12 + seed + t) * 2;
-      const ty = by - Math.sin(ang) * (t * 6.5) + Math.cos(visualTime * 12 + seed + t) * 2;
-      ctx.globalAlpha = fade * (0.28 / t);
-      ctx.fillStyle = b.isSurge ? '#ff9e5c' : '#6c4bb8';
-      ctx.beginPath();
-      ctx.arc(tx, ty, (5.5 - t) * sc, 0, Math.PI * 2);
-      ctx.fill();
+     const snap2 = v => Math.round(v / 2) * 2;
+     const pixPuff = (x, y, r, col, a) => {
+      const sx = snap2(x), sy = snap2(y), sr = Math.max(2, snap2(r));
+      const inn = Math.max(1, snap2(sr * 0.65));
+      ctx.globalAlpha = a;
+      ctx.fillStyle = col;
+      ctx.fillRect(sx - sr, sy - inn, sr * 2, inn * 2);
+      ctx.fillRect(sx - inn, sy - sr, inn * 2, sr * 2);
+     };
+     const cOut = b.isSurge ? '#4a1b0e' : '#1f1436';
+     const cMid = b.isSurge ? '#e86f2c' : '#7354ba';
+     const cHi  = b.isSurge ? '#ffd166' : '#c9b3ff';
+     // Trailing dissipating smoke wake
+     for (let t = 3; t >= 1; t--) {
+      const tx = bx - Math.cos(ang) * (t * 5.2) + Math.sin(visualTime * 11 + seed + t) * 2.2;
+      const ty = by - Math.sin(ang) * (t * 5.2) + Math.cos(visualTime * 11 + seed + t) * 2.2;
+      pixPuff(tx, ty, (5.2 - t * 0.8) * sc, cOut, fade * (0.34 / t));
+      pixPuff(tx, ty - 1, (3.8 - t * 0.6) * sc, cMid, fade * (0.42 / t));
      }
-     // Swirling multi-lobed fume head
-     for (let i = 0; i < 4; i++) {
-      const la = (i / 4) * Math.PI * 2 + visualTime * 7 + seed;
-      const lx = bx + Math.cos(la) * 2.8 * sc;
-      const ly = by + Math.sin(la) * 2.8 * sc;
-      ctx.globalAlpha = fade * 0.55;
-      ctx.fillStyle = b.isSurge ? '#ff8438' : '#8d6ee6';
-      ctx.beginPath();
-      ctx.arc(lx, ly, 4.4 * sc, 0, Math.PI * 2);
-      ctx.fill();
+     // Billowing pixel fume head
+     pixPuff(bx, by + 1, 6.2 * sc, cOut, fade * 0.78);
+     for (let i = 0; i < 3; i++) {
+      const la = (i / 3) * Math.PI * 2 + visualTime * 7 + seed;
+      const lx = bx + Math.cos(la) * 2.4 * sc;
+      const ly = by + Math.sin(la) * 2.4 * sc;
+      pixPuff(lx, ly, 4.2 * sc, cMid, fade * 0.72);
      }
-     // Glowing censer wisp core
-     ctx.globalAlpha = fade * 0.92;
-     ctx.fillStyle = b.isSurge ? '#ffe082' : '#e0ccff';
-     ctx.beginPath();
-     ctx.arc(bx, by, 2.8 * sc, 0, Math.PI * 2);
-     ctx.fill();
+     // Bright top highlight & ember/fume fleck
+     pixPuff(bx - 1, by - 2, 2.8 * sc, cHi, fade * 0.9);
+     ctx.globalAlpha = fade * 0.95;
+     ctx.fillStyle = b.isSurge ? '#fff3b0' : '#f2ebff';
+     ctx.fillRect(snap2(bx - 1), snap2(by - 2), 2, 2);
      ctx.restore();
     }
    });
@@ -13723,27 +13757,13 @@
      cl.ttl -= frameDt;
      if (cl.ttl <= 0) return;
      cl.tickTimer += frameDt;
-     const live = enemies.filter(e => e.hp > 0 && !isUntargetable(e));
-     if (live.length) {
-      live.sort((a, b) => Math.hypot(a.x - cl.x, a.y - cl.y) - Math.hypot(b.x - cl.x, b.y - cl.y));
-      const t = live[0];
-      const dx = t.x - cl.x, dy = t.y - cl.y;
-      const d = Math.hypot(dx, dy);
-      const spd = cl.isPlume ? 3.1 : 2.7;
-      if (d > 0.15) {
-       const targetVx = (dx / d) * spd;
-       const targetVy = (dy / d) * spd;
-       const steer = Math.min(1, frameDt * 4.5);
-       cl.vx = (cl.vx || 0) + (targetVx - (cl.vx || 0)) * steer;
-       cl.vy = (cl.vy || 0) + (targetVy - (cl.vy || 0)) * steer;
-      } else {
-       cl.vx = (cl.vx || 0) * 0.85;
-       cl.vy = (cl.vy || 0) * 0.85;
-      }
-     }
      const sway = Math.sin(visualTime * 3.5 + (cl.seed || 0)) * 0.35;
-     cl.x = Math.max(0.2, Math.min(N - 1.2, cl.x + ((cl.vx || 0) + sway) * frameDt));
-     cl.y = Math.max(0.2, Math.min(N - 1.2, cl.y + ((cl.vy || 0) - sway * 0.5) * frameDt));
+     cl.x += ((cl.vx || 0) + sway) * frameDt;
+     cl.y += ((cl.vy || 0) - sway * 0.5) * frameDt;
+     if (cl.x < -0.8 || cl.x > N - 0.2 || cl.y < -0.8 || cl.y > N - 0.2) {
+      cl.ttl = 0;
+      return;
+     }
 
      if (cl.tickTimer >= 0.45) {
       cl.tickTimer -= 0.45;
