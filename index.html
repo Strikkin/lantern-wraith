@@ -3121,7 +3121,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.81</div>
+   <div class="hub-version">v0.9.82</div>
   </div>
  </div>
 
@@ -9894,12 +9894,15 @@
   }
 
   const rate = attacksPerTick() * worldStepScale;
-  const hasTargetInRange = () => enemies.some(inAttackRange) || crates.some(inAttackRange);
+  const hasEnemyTarget = () => chosen === 'mage'
+   ? enemies.some(e => !(e.charmedRemaining > 0) && e.hp > 0 && !isUntargetable(e))
+   : enemies.some(inAttackRange);
+  const hasTargetInRange = () => hasEnemyTarget() || crates.some(inAttackRange);
   if(hasTargetInRange()) {
    attackCharge += rate;
    while(attackCharge >= 1 && hasTargetInRange() && pendingSkillPoints === 0) {
     attackCharge -= 1;
-    if(enemies.some(inAttackRange)) autoAttack();
+    if(hasEnemyTarget()) autoAttack();
     else {
      const cIdx = crates.findIndex(inAttackRange);
      if(cIdx !== -1) {
