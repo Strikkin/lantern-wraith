@@ -3266,7 +3266,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.85</div>
+   <div class="hub-version">v0.9.86</div>
   </div>
  </div>
 
@@ -12899,18 +12899,108 @@
   if (fumeBolts.length) {
    ctx.save();
    fumeBolts.forEach(b => {
-    const fade = Math.max(0.15, Math.min(1, b.ttl / Math.max(0.01, b.maxTtl)));
+    const fade = Math.max(0.18, Math.min(1, b.ttl / Math.max(0.01, b.maxTtl)));
     const bx = (b.x + 0.5) * CELL, by = (b.y + 0.5) * CELL;
-    ctx.globalAlpha = fade * 0.45;
-    ctx.fillStyle = '#b59cff';
-    ctx.beginPath();
-    ctx.arc(bx, by, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = fade;
-    ctx.fillStyle = '#e8fbff';
-    ctx.beginPath();
-    ctx.arc(bx, by, 3.5, 0, Math.PI * 2);
-    ctx.fill();
+    const ang = Math.atan2(b.vy, b.vx);
+    const seed = b.seed || 0;
+    const sc = b.isSurge ? 1.35 : 1.0;
+
+    if (b.job === 'ice') {
+     // Soul-Linker: spectral cyan soul-tether dart with trailing ghostly thread
+     ctx.save();
+     ctx.translate(bx, by);
+     ctx.rotate(ang);
+     // Trailing soul-thread
+     ctx.globalAlpha = fade * 0.55;
+     ctx.strokeStyle = '#62e6ff';
+     ctx.lineWidth = 2 * sc;
+     ctx.beginPath();
+     ctx.moveTo(-14 * sc, Math.sin(visualTime * 18 + seed) * 2.5);
+     ctx.quadraticCurveTo(-7 * sc, -Math.sin(visualTime * 18 + seed) * 2.5, 0, 0);
+     ctx.stroke();
+     // Pointed spectral diamond spearhead
+     ctx.globalAlpha = fade * 0.92;
+     ctx.fillStyle = b.isSurge ? '#ffd166' : '#7ef0ff';
+     ctx.beginPath();
+     ctx.moveTo(8 * sc, 0);
+     ctx.lineTo(-2 * sc, -4.2 * sc);
+     ctx.lineTo(-5 * sc, 0);
+     ctx.lineTo(-2 * sc, 4.2 * sc);
+     ctx.closePath();
+     ctx.fill();
+     ctx.fillStyle = '#ffffff';
+     ctx.beginPath();
+     ctx.moveTo(5 * sc, 0);
+     ctx.lineTo(-1 * sc, -1.8 * sc);
+     ctx.lineTo(-1 * sc, 1.8 * sc);
+     ctx.closePath();
+     ctx.fill();
+     ctx.restore();
+    } else if (b.job === 'arcane') {
+     // Ossuary Caller: spinning jagged ivory-and-violet bone shard with necrotic wisp
+     const spin = visualTime * 14 + seed;
+     ctx.save();
+     // Necrotic smoke tail
+     ctx.globalAlpha = fade * 0.4;
+     ctx.fillStyle = '#5a3696';
+     ctx.beginPath();
+     ctx.arc(bx - Math.cos(ang) * 7, by - Math.sin(ang) * 7, 4.5 * sc, 0, Math.PI * 2);
+     ctx.fill();
+     ctx.translate(bx, by);
+     ctx.rotate(spin);
+     // Outer violet aura
+     ctx.globalAlpha = fade * 0.45;
+     ctx.fillStyle = b.isSurge ? '#ffd166' : '#b59cff';
+     ctx.beginPath();
+     ctx.moveTo(0, -8 * sc);
+     ctx.lineTo(4.5 * sc, 0);
+     ctx.lineTo(0, 8 * sc);
+     ctx.lineTo(-4.5 * sc, 0);
+     ctx.closePath();
+     ctx.fill();
+     // Crisp ivory bone shard
+     ctx.globalAlpha = fade;
+     ctx.fillStyle = '#f2eadc';
+     ctx.beginPath();
+     ctx.moveTo(0, -6.5 * sc);
+     ctx.lineTo(2.8 * sc, -1 * sc);
+     ctx.lineTo(1.5 * sc, 6.5 * sc);
+     ctx.lineTo(-2.5 * sc, 1 * sc);
+     ctx.closePath();
+     ctx.fill();
+     ctx.restore();
+    } else {
+     // Base Fumer: billowing multi-lobed toxic-violet fume wisp with ember sparks
+     ctx.save();
+     // Trailing smoke puffs
+     for (let t = 2; t >= 1; t--) {
+      const tx = bx - Math.cos(ang) * (t * 6.5) + Math.sin(visualTime * 12 + seed + t) * 2;
+      const ty = by - Math.sin(ang) * (t * 6.5) + Math.cos(visualTime * 12 + seed + t) * 2;
+      ctx.globalAlpha = fade * (0.28 / t);
+      ctx.fillStyle = b.isSurge ? '#ff9e5c' : '#6c4bb8';
+      ctx.beginPath();
+      ctx.arc(tx, ty, (5.5 - t) * sc, 0, Math.PI * 2);
+      ctx.fill();
+     }
+     // Swirling multi-lobed fume head
+     for (let i = 0; i < 4; i++) {
+      const la = (i / 4) * Math.PI * 2 + visualTime * 7 + seed;
+      const lx = bx + Math.cos(la) * 2.8 * sc;
+      const ly = by + Math.sin(la) * 2.8 * sc;
+      ctx.globalAlpha = fade * 0.55;
+      ctx.fillStyle = b.isSurge ? '#ff8438' : '#8d6ee6';
+      ctx.beginPath();
+      ctx.arc(lx, ly, 4.4 * sc, 0, Math.PI * 2);
+      ctx.fill();
+     }
+     // Glowing censer wisp core
+     ctx.globalAlpha = fade * 0.92;
+     ctx.fillStyle = b.isSurge ? '#ffe082' : '#e0ccff';
+     ctx.beginPath();
+     ctx.arc(bx, by, 2.8 * sc, 0, Math.PI * 2);
+     ctx.fill();
+     ctx.restore();
+    }
    });
    ctx.restore();
   }
@@ -13699,15 +13789,49 @@
      const hitTarget = enemies.find(e => e.hp > 0 && !isUntargetable(e) && !(e.charmedRemaining > 0) && Math.hypot(e.x - b.x, e.y - b.y) <= 0.72);
      if (hitTarget) {
       if (hitTarget.disguised) revealMimic(hitTarget);
-      const hit = b.isSurge ? rollHeroHit(hitTarget, heroDamage() * 2, true) : rollHeroHit(hitTarget);
-      hitTarget.hp -= hit.dmg;
-      hitTarget.hitFlash = 0.12;
+      const rawHit = b.isSurge ? rollHeroHit(hitTarget, heroDamage() * 2, true) : rollHeroHit(hitTarget);
+      const arcRes = b.job === 'arcane' ? applyElementalMult(hitTarget, rawHit.dmg, 'arcane') : { dmg: rawHit.dmg, mult: 1 };
+      const arcTag = arcRes.mult < 1 ? ' RES' : (arcRes.mult > 1 ? ' WEAK' : '');
+      const dmg = arcRes.dmg;
+      hitTarget.hp -= dmg;
+      hitTarget.hitFlash = b.isSurge ? 0.18 : 0.12;
+      applyStatus(hitTarget);
       boltHitAny = true;
-      if (hit.isCrit) boltAnyCrit = true;
-      const label = hit.isCrit ? `CRIT -${hit.dmg}!` : (hit.frontBlocked ? `SHIELD -${hit.dmg}` : `-${hit.dmg}`);
-      const col = hit.isCrit ? '#ffd166' : (hit.frontBlocked ? '#9be8ff' : '#d4bdff');
-      addFloatingText(hitTarget.x, hitTarget.y, label, col, hit.isCrit ? 12 : 10);
-      attackEffects.push({ cx: hitTarget.x, cy: hitTarget.y, r: 0.65, kind: 'mage', ttl: 0.2, maxTtl: 0.2 });
+      if (rawHit.isCrit) boltAnyCrit = true;
+
+      if (b.job === 'ice') {
+       // Soul-Linker: apply Fume Mark and tether-echo to other marked foes
+       hitTarget.fumeMarkRemaining = 5.0;
+       const echoDmg = Math.max(1, Math.ceil(dmg * 0.4));
+       enemies.filter(o => o !== hitTarget && o.hp > 0 && !isUntargetable(o) && o.fumeMarkRemaining > 0).slice(0, 3).forEach(o => {
+        o.hp -= echoDmg;
+        o.hitFlash = 0.1;
+        addFloatingText(o.x, o.y, `LINK -${echoDmg}`, '#8ef5ff', 9);
+        attackEffects.push({ fromX: hitTarget.x, fromY: hitTarget.y, toX: o.x, toY: o.y, kind: 'mage', ttl: 0.22, maxTtl: 0.22 });
+       });
+      } else if (b.job === 'arcane' && b.isSurge) {
+       // Ossuary Caller: raise a friendly thrall on Surge hit
+       spawnFriendlyThrall(hitTarget.x, hitTarget.y, true);
+      } else if (b.isSurge) {
+       // Base Fumer: Ember Surge splashes nearby foes for 50% damage
+       attackEffects.push({ cx: hitTarget.x, cy: hitTarget.y, r: 1.25, kind: 'arcaneBlast', ttl: 0.28, maxTtl: 0.28 });
+       const splashDmg = Math.max(1, Math.ceil(rawHit.dmg * 0.5));
+       enemies.filter(x => x !== hitTarget && x.hp > 0 && !isUntargetable(x) && Math.max(Math.abs(x.x - hitTarget.x), Math.abs(x.y - hitTarget.y)) <= 1).forEach(x => {
+        if (x.disguised) revealMimic(x);
+        x.hp -= splashDmg;
+        x.hitFlash = 0.12;
+        addFloatingText(x.x, x.y, `-${splashDmg}`, '#e0ccff', 10);
+       });
+      }
+
+      const label = b.isSurge
+       ? (rawHit.isCrit ? `SURGE CRIT -${dmg}${arcTag}!` : `SURGE -${dmg}${arcTag}!`)
+       : (rawHit.isCrit ? `CRIT -${dmg}${arcTag}!` : (rawHit.frontBlocked ? `SHIELD -${dmg}` : `-${dmg}${arcTag}`));
+      const col = rawHit.isCrit || arcRes.mult > 1
+       ? '#ffd166'
+       : (b.job === 'ice' ? '#8ef5ff' : (b.job === 'arcane' ? '#e8e0ff' : (rawHit.frontBlocked ? '#9be8ff' : '#d4bdff')));
+      addFloatingText(hitTarget.x, hitTarget.y, label, col, rawHit.isCrit || b.isSurge ? 12 : 10);
+      attackEffects.push({ cx: hitTarget.x, cy: hitTarget.y, r: b.isSurge ? 0.95 : 0.65, kind: 'mage', ttl: 0.22, maxTtl: 0.22 });
      } else {
       nextBolts.push(b);
      }
@@ -15233,9 +15357,35 @@
    const allFoes = enemies.filter(e => !(e.charmedRemaining > 0) && e.hp > 0).sort((a, b) => dist(a) - dist(b));
    const valid = allFoes.filter(e => !isUntargetable(e));
    if (!valid.length) return;
+   if (currentJob === 'fire') {
+    const e = valid[0];
+    const isPlume = mageSurgeCooldown <= 0.05;
+    const dx = e.x - h.x, dy = e.y - h.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const driftDir = { x: dx / d, y: dy / d };
+    if (isPlume) {
+     mageSurgeCooldown = mageSurgeMaxCooldown();
+     if (skillCooldown > 0.01) {
+      const shaved = Math.min(skillCooldown, MAGE_SURGE_CDR);
+      skillCooldown = Math.max(0, skillCooldown - shaved);
+      updateSkillButton();
+      addFloatingText(h.x, h.y - 0.4, `-${shaved.toFixed(1).replace(/\.0$/,'')}s CD`, '#9be8ff', 10);
+     }
+     spawnSmokeCloud(h.x + driftDir.x * 0.45, h.y + driftDir.y * 0.45, true, driftDir);
+     addFloatingText(h.x, h.y - 0.6, 'CHOKING PLUME!', '#ffd166', 10);
+     playTone(320, 0.12, 'triangle', 0.05, 180);
+     triggerShake(2.0, 0.1);
+    } else {
+     spawnSmokeCloud(h.x + driftDir.x * 0.35, h.y + driftDir.y * 0.35, false, driftDir);
+     if ((stats.aoe || 2) >= 4) {
+      spawnSmokeCloud(h.x - driftDir.y * 0.35, h.y + driftDir.x * 0.35, false, driftDir);
+     }
+    }
+    return;
+   }
    const maxTargets = currentJob === 'ice' ? 1 : (stats.aoe || 1);
    const targets = valid.slice(0, maxTargets);
-   const boltSpeed = 11.0;
+   const boltSpeed = currentJob === 'ice' ? 13.0 : (currentJob === 'arcane' ? 11.5 : 10.5);
    const boltLife = Number((0.45 + (stats.range || 2) * 0.15).toFixed(2));
    let surgeTriggered = false;
    targets.forEach((e, idx) => {
@@ -15243,7 +15393,12 @@
     if (isSurge) {
      surgeTriggered = true;
      mageSurgeCooldown = mageSurgeMaxCooldown();
-     if (skillCooldown > 0.01) skillCooldown = Math.max(0, skillCooldown - MAGE_SURGE_CDR);
+     if (skillCooldown > 0.01) {
+      const shaved = Math.min(skillCooldown, MAGE_SURGE_CDR);
+      skillCooldown = Math.max(0, skillCooldown - shaved);
+      updateSkillButton();
+      addFloatingText(h.x, h.y - 0.4, `-${shaved.toFixed(1).replace(/\.0$/,'')}s CD`, '#9be8ff', 10);
+     }
     }
     const dx = e.x - h.x, dy = e.y - h.y;
     const len = Math.hypot(dx, dy) || 1;
@@ -15252,7 +15407,9 @@
      vx: (dx / len) * boltSpeed,
      vy: (dy / len) * boltSpeed,
      ttl: boltLife, maxTtl: boltLife,
-     isSurge
+     isSurge,
+     job: currentJob || 'base',
+     seed: Math.random() * 10
     });
    });
    if (surgeTriggered) triggerShake(2.2, 0.1);
