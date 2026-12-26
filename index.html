@@ -3266,7 +3266,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.84</div>
+   <div class="hub-version">v0.9.85</div>
   </div>
  </div>
 
@@ -4643,84 +4643,169 @@
   fctx.fillStyle = b.bg;
   fctx.fillRect(0, 0, 600, 600);
 
-  // Subtle gothic stone flagstones with beveled edges & biome detailing
+  // Biome-distinct architectural stone tilework
   for (let y = 0; y < N; y++) {
    for (let x = 0; x < N; x++) {
-    const hash = ((x * 73856093) ^ (y * 19349663)) >>> 0;
+    const hash = ((x * 73856093) ^ (y * 19349663) ^ (b.idx * 83492791)) >>> 0;
     const tx = x * CELL, ty = y * CELL;
     const isBorder = (x === 0 || y === 0 || x === N - 1 || y === N - 1);
-    const shade = isBorder ? b.shade2 : (hash % 3 === 0 ? b.shade1 : (hash % 5 === 0 ? b.shade2 : null));
+    const checker = (x + y) % 2 === 0;
+    const shade = isBorder
+     ? b.shade2
+     : (hash % 3 === 0 ? b.shade1 : (checker ? b.shade2 : null));
     if (shade) {
      fctx.fillStyle = shade;
      fctx.fillRect(tx + 1, ty + 1, CELL - 2, CELL - 2);
     }
-    // Top-left stone bevel highlight & bottom-right recessed mortar edge
-    fctx.fillStyle = 'rgba(255,255,255,0.025)';
+
+    // Beveled stone highlight & recessed shadow edge
+    fctx.fillStyle = b.idx === 3 ? 'rgba(208,168,255,0.04)' : 'rgba(255,255,255,0.03)';
     fctx.fillRect(tx + 1, ty + 1, CELL - 2, 1);
     fctx.fillRect(tx + 1, ty + 1, 1, CELL - 2);
-    fctx.fillStyle = 'rgba(0,0,0,0.22)';
+    fctx.fillStyle = 'rgba(0,0,0,0.28)';
     fctx.fillRect(tx + 1, ty + CELL - 2, CELL - 2, 1);
     fctx.fillRect(tx + CELL - 2, ty + 1, 1, CELL - 2);
 
-    // Subtle cracks & weathered stone flecks
-    const crack = hash % 11 === 0 ? (hash % 3) : -1;
-    if (crack === 0) {
-     fctx.fillStyle = b.crack1;
-     fctx.fillRect(tx + 6, ty + 12, 6, 2);
-     fctx.fillRect(tx + 12, ty + 14, 4, 2);
-    } else if (crack === 1) {
-     fctx.fillStyle = b.crack2;
-     fctx.fillRect(tx + 18, ty + 7, 2, 6);
-     fctx.fillRect(tx + 16, ty + 13, 4, 2);
-    } else if (hash % 17 === 0) {
-     fctx.fillStyle = `rgba(${b.mote}, 0.06)`;
-     fctx.fillRect(tx + 4 + (hash % 16), ty + 4 + ((hash >> 4) % 16), 2, 2);
+    // Biome-specific surface details
+    if (b.idx === 0) {
+     // Flooded Nave: damp stone sheen, hairline cracks & subtle water-moss flecks
+     if (hash % 9 === 0) {
+      fctx.fillStyle = 'rgba(72, 150, 210, 0.06)';
+      fctx.fillRect(tx + 3, ty + 3, CELL - 6, CELL - 6);
+     }
+     if (hash % 11 === 0) {
+      fctx.fillStyle = b.crack1;
+      fctx.fillRect(tx + 5, ty + 11, 7, 2);
+      fctx.fillRect(tx + 11, ty + 13, 5, 2);
+      fctx.fillStyle = 'rgba(155, 232, 255, 0.08)';
+      fctx.fillRect(tx + 5, ty + 10, 6, 1);
+     } else if (hash % 13 === 0) {
+      fctx.fillStyle = b.crack2;
+      fctx.fillRect(tx + 18, ty + 6, 2, 7);
+      fctx.fillRect(tx + 15, ty + 13, 5, 2);
+     }
+    } else if (b.idx === 1) {
+     // Soot Catacombs: split crypt masonry, ash drifts & pale lichen pips
+     if (hash % 4 === 0) {
+      fctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+      fctx.fillRect(tx + 2, ty + Math.floor(CELL / 2), CELL - 4, 1);
+     }
+     if (hash % 10 === 0) {
+      fctx.fillStyle = 'rgba(110, 240, 190, 0.07)';
+      fctx.fillRect(tx + 4 + (hash % 14), ty + 4 + ((hash >> 4) % 14), 4, 2);
+      fctx.fillRect(tx + 6 + (hash % 14), ty + 6 + ((hash >> 4) % 14), 3, 2);
+     } else if (hash % 11 === 0) {
+      fctx.fillStyle = b.crack1;
+      fctx.fillRect(tx + 7, ty + 8, 2, 8);
+      fctx.fillRect(tx + 9, ty + 14, 6, 2);
+     }
+    } else if (b.idx === 2) {
+     // Kiln Vaults: scorched basalt slabs with glowing ember fissure veins
+     if (hash % 10 === 0) {
+      fctx.fillStyle = b.crack1;
+      fctx.fillRect(tx + 5, ty + 12, 8, 2);
+      fctx.fillRect(tx + 12, ty + 14, 7, 2);
+      fctx.fillStyle = 'rgba(255, 118, 46, 0.24)';
+      fctx.fillRect(tx + 6, ty + 12, 6, 1);
+      fctx.fillRect(tx + 13, ty + 14, 5, 1);
+     } else if (hash % 14 === 0) {
+      fctx.fillStyle = 'rgba(255, 165, 92, 0.11)';
+      fctx.fillRect(tx + 4 + (hash % 15), ty + 4 + ((hash >> 3) % 15), 2, 2);
+     }
+     if (isBorder && (x + y) % 2 === 0) {
+      // Riveted iron kiln border studs
+      fctx.fillStyle = 'rgba(255, 165, 92, 0.16)';
+      fctx.fillRect(tx + 4, ty + 4, 2, 2);
+      fctx.fillRect(tx + CELL - 6, ty + CELL - 6, 2, 2);
+     }
+    } else {
+     // Astral Belfry: polished obsidian slate with faint starlight dust & arcane runes
+     if (hash % 7 === 0) {
+      fctx.fillStyle = 'rgba(220, 195, 255, 0.14)';
+      fctx.fillRect(tx + 5 + (hash % 18), ty + 5 + ((hash >> 5) % 18), 2, 2);
+     }
+     if (hash % 19 === 0) {
+      fctx.fillStyle = 'rgba(155, 232, 255, 0.10)';
+      fctx.fillRect(tx + 12, ty + 6, 1, 6);
+      fctx.fillRect(tx + 10, ty + 9, 5, 1);
+     }
     }
    }
   }
 
-  // Faint cathedral rose / compass medallion inlaid at center of the nave
+  // Biome-unique inlaid center floor medallion
   fctx.save();
   fctx.translate(300, 300);
-  fctx.strokeStyle = `rgba(${b.mote}, 0.08)`;
+  fctx.strokeStyle = `rgba(${b.mote}, 0.10)`;
   fctx.lineWidth = 1.5;
-  fctx.beginPath(); fctx.arc(0, 0, 88, 0, Math.PI * 2); fctx.stroke();
-  fctx.beginPath(); fctx.arc(0, 0, 62, 0, Math.PI * 2); fctx.stroke();
-  fctx.beginPath(); fctx.arc(0, 0, 22, 0, Math.PI * 2); fctx.stroke();
-  for (let a = 0; a < 8; a++) {
-   const ang = (a * Math.PI) / 4;
-   fctx.beginPath();
-   fctx.moveTo(Math.cos(ang) * 22, Math.sin(ang) * 22);
-   fctx.lineTo(Math.cos(ang) * 88, Math.sin(ang) * 88);
-   fctx.stroke();
+  if (b.idx === 0) {
+   // Flooded Nave: Gothic Rose Compass
+   fctx.beginPath(); fctx.arc(0, 0, 90, 0, Math.PI * 2); fctx.stroke();
+   fctx.beginPath(); fctx.arc(0, 0, 62, 0, Math.PI * 2); fctx.stroke();
+   fctx.beginPath(); fctx.arc(0, 0, 22, 0, Math.PI * 2); fctx.stroke();
+   for (let a = 0; a < 8; a++) {
+    const ang = (a * Math.PI) / 4;
+    fctx.beginPath();
+    fctx.moveTo(Math.cos(ang) * 22, Math.sin(ang) * 22);
+    fctx.lineTo(Math.cos(ang) * 90, Math.sin(ang) * 90);
+    fctx.stroke();
+   }
+  } else if (b.idx === 1) {
+   // Soot Catacombs: Hexagonal Ossuary Seal
+   for (const rad of [86, 56, 24]) {
+    fctx.beginPath();
+    for (let i = 0; i <= 6; i++) {
+     const ang = (i * Math.PI) / 3 - Math.PI / 6;
+     const px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+     if (i === 0) fctx.moveTo(px, py); else fctx.lineTo(px, py);
+    }
+    fctx.stroke();
+   }
+  } else if (b.idx === 2) {
+   // Kiln Vaults: Forged Sun-Wheel
+   fctx.beginPath(); fctx.arc(0, 0, 84, 0, Math.PI * 2); fctx.stroke();
+   fctx.beginPath(); fctx.arc(0, 0, 48, 0, Math.PI * 2); fctx.stroke();
+   for (let a = 0; a < 12; a++) {
+    const ang = (a * Math.PI) / 6;
+    fctx.beginPath();
+    fctx.moveTo(Math.cos(ang) * 48, Math.sin(ang) * 48);
+    fctx.lineTo(Math.cos(ang) * (a % 2 === 0 ? 94 : 74), Math.sin(ang) * (a % 2 === 0 ? 94 : 74));
+    fctx.stroke();
+   }
+  } else {
+   // Astral Belfry: Celestial Astrolabe Rings
+   fctx.beginPath(); fctx.arc(0, 0, 92, 0, Math.PI * 2); fctx.stroke();
+   fctx.beginPath(); fctx.arc(0, 0, 64, 0, Math.PI * 2); fctx.stroke();
+   fctx.beginPath(); fctx.ellipse(0, 0, 92, 36, Math.PI / 4, 0, Math.PI * 2); fctx.stroke();
+   fctx.beginPath(); fctx.ellipse(0, 0, 92, 36, -Math.PI / 4, 0, Math.PI * 2); fctx.stroke();
   }
   fctx.restore();
 
-  // Subtle carved mortar grid seams + intersection dots
+  // Subtle carved mortar grid seams + intersection pips
   fctx.strokeStyle = b.grid;
-  fctx.globalAlpha = 0.65;
+  fctx.globalAlpha = 0.62;
   fctx.lineWidth = 1;
   for (let i = 0; i <= N; i++) {
    fctx.beginPath(); fctx.moveTo(i * CELL + 0.5, 0); fctx.lineTo(i * CELL + 0.5, 600); fctx.stroke();
    fctx.beginPath(); fctx.moveTo(0, i * CELL + 0.5); fctx.lineTo(600, i * CELL + 0.5); fctx.stroke();
   }
   fctx.globalAlpha = 1;
-  fctx.fillStyle = `rgba(${b.mote}, 0.12)`;
+  fctx.fillStyle = `rgba(${b.mote}, 0.14)`;
   for (let y = 1; y < N; y++) {
    for (let x = 1; x < N; x++) {
     fctx.fillRect(x * CELL, y * CELL, 1, 1);
    }
   }
 
-  // Recessed cathedral perimeter trim & 4 corner brazier mounts
-  fctx.strokeStyle = `rgba(${b.mote}, 0.16)`;
+  // Recessed perimeter trim & 4 corner brazier mounts
+  fctx.strokeStyle = `rgba(${b.mote}, 0.18)`;
   fctx.lineWidth = 2;
   fctx.strokeRect(3, 3, 594, 594);
   const corners = [[10, 10], [590, 10], [10, 590], [590, 590]];
   corners.forEach(([cx, cy]) => {
    fctx.fillStyle = '#05070e';
    fctx.fillRect(cx - 5, cy - 5, 10, 10);
-   fctx.strokeStyle = `rgba(${b.mote}, 0.45)`;
+   fctx.strokeStyle = `rgba(${b.mote}, 0.48)`;
    fctx.lineWidth = 1;
    fctx.strokeRect(cx - 4.5, cy - 4.5, 9, 9);
    fctx.fillStyle = b.accent;
@@ -11718,64 +11803,137 @@
   // Biome Hazards: Flooded Nave Water Puddles, Kiln Vaults Ember Grates, Astral Belfry Warp Rifts
   biomeHazards.puddles.forEach(p => {
    const x = p.x * CELL, y = p.y * CELL, w = p.size * CELL;
-   const shim = 0.20 + 0.08 * Math.sin(visualTime * 3.5 + p.x);
+   const cx = x + w / 2, cy = y + w / 2;
+   const shim = 0.24 + 0.08 * Math.sin(visualTime * 3.2 + p.x);
    ctx.save();
-   ctx.fillStyle = `rgba(98, 200, 255, ${shim.toFixed(2)})`;
-   ctx.fillRect(x + 2, y + 2, w - 4, w - 4);
-   ctx.strokeStyle = 'rgba(155, 232, 255, 0.38)';
-   ctx.lineWidth = 1.5;
-   ctx.strokeRect(x + 3, y + 3, w - 6, w - 6);
-   ctx.fillStyle = 'rgba(230, 251, 255, 0.45)';
-   ctx.fillRect(x + 8, y + 8 + Math.round(Math.sin(visualTime * 4 + p.y) * 2), 10, 2);
+   // Dark wet stone rim
+   ctx.fillStyle = 'rgba(12, 34, 58, 0.48)';
+   ctx.beginPath();
+   ctx.roundRect(x + 2, y + 2, w - 4, w - 4, 10);
+   ctx.fill();
+   // Translucent shallow water pool
+   const wg = ctx.createRadialGradient(cx - w * 0.12, cy - w * 0.12, 4, cx, cy, w * 0.56);
+   wg.addColorStop(0, `rgba(140, 228, 255, ${(shim + 0.16).toFixed(2)})`);
+   wg.addColorStop(0.65, `rgba(56, 152, 224, ${shim.toFixed(2)})`);
+   wg.addColorStop(1, 'rgba(26, 86, 148, 0.34)');
+   ctx.fillStyle = wg;
+   ctx.beginPath();
+   ctx.roundRect(x + 4, y + 4, w - 8, w - 8, 8);
+   ctx.fill();
+   // Subtle bright shoreline highlight
+   ctx.strokeStyle = 'rgba(175, 240, 255, 0.42)';
+   ctx.lineWidth = 1.2;
+   ctx.beginPath();
+   ctx.roundRect(x + 4.5, y + 4.5, w - 9, w - 9, 8);
+   ctx.stroke();
+   // Animated concentric water ripple
+   const rip = (visualTime * 0.65 + (p.x * 0.37 + p.y * 0.21)) % 1;
+   ctx.strokeStyle = `rgba(225, 250, 255, ${((1 - rip) * 0.42).toFixed(2)})`;
+   ctx.lineWidth = 1;
+   ctx.beginPath();
+   ctx.ellipse(cx, cy, Math.max(2, rip * w * 0.36), Math.max(1.5, rip * w * 0.28), 0, 0, Math.PI * 2);
+   ctx.stroke();
+   // Shimmering caustic glints
+   ctx.fillStyle = 'rgba(235, 252, 255, 0.52)';
+   const drift = Math.round(Math.sin(visualTime * 3.8 + p.y) * 2.5);
+   ctx.fillRect(Math.round(x + 9 + drift), Math.round(y + 9), 9, 2);
+   ctx.fillRect(Math.round(x + w - 18 - drift), Math.round(y + w - 12), 7, 2);
    ctx.restore();
   });
   biomeHazards.grates.forEach(g => {
    const x = g.x * CELL, y = g.y * CELL;
+   const cx = x + CELL / 2, cy = y + CELL / 2;
+   const phase = biomeHazards.gratePhase;
    ctx.save();
-   ctx.fillStyle = '#1a1216';
+   // Recessed furnace pit
+   ctx.fillStyle = '#0f080b';
    ctx.fillRect(x + 2, y + 2, CELL - 4, CELL - 4);
-   if (biomeHazards.gratePhase === 2) {
-    const p = 0.72 + 0.22 * Math.sin(visualTime * 22 + g.x);
-    ctx.fillStyle = `rgba(255, 88, 28, ${p.toFixed(2)})`;
-    ctx.fillRect(x + 2, y + 2, CELL - 4, CELL - 4);
-    ctx.fillStyle = '#ffe082';
-    ctx.fillRect(x + 8, y + 8, CELL - 16, CELL - 16);
-   } else if (biomeHazards.gratePhase === 1) {
-    const p = 0.28 + 0.24 * Math.abs(Math.sin(visualTime * 12));
-    ctx.fillStyle = `rgba(255, 168, 60, ${p.toFixed(2)})`;
-    ctx.fillRect(x + 2, y + 2, CELL - 4, CELL - 4);
+   if (phase === 2) {
+    // Roaring ember eruption
+    const glow = ctx.createRadialGradient(cx, cy, 2, cx, cy, CELL * 0.72);
+    glow.addColorStop(0, 'rgba(255, 240, 160, 0.95)');
+    glow.addColorStop(0.5, 'rgba(255, 96, 28, 0.85)');
+    glow.addColorStop(1, 'rgba(255, 42, 12, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - 6, y - 6, CELL + 12, CELL + 12);
+    ctx.fillStyle = '#ff5a1f';
+    ctx.fillRect(x + 3, y + 3, CELL - 6, CELL - 6);
+    // Animated incandescent core
+    const flicker = Math.round(Math.sin(visualTime * 26 + g.x * 3) * 2);
+    ctx.fillStyle = '#ffd166';
+    ctx.fillRect(x + 7, y + 7 + flicker, CELL - 14, CELL - 14);
+    ctx.fillStyle = '#fff9d6';
+    ctx.fillRect(x + 11, y + 11 - flicker, CELL - 22, CELL - 22);
+   } else if (phase === 1) {
+    // Warning telegraph: pulsing magma coals beneath bars
+    const p = 0.38 + 0.30 * Math.abs(Math.sin(visualTime * 13 + g.x));
+    const wg = ctx.createRadialGradient(cx, cy, 2, cx, cy, CELL * 0.55);
+    wg.addColorStop(0, `rgba(255, 210, 100, ${(p + 0.15).toFixed(2)})`);
+    wg.addColorStop(1, `rgba(255, 86, 28, ${p.toFixed(2)})`);
+    ctx.fillStyle = wg;
+    ctx.fillRect(x + 3, y + 3, CELL - 6, CELL - 6);
+   } else {
+    // Idle smoldering coals
+    ctx.fillStyle = 'rgba(160, 42, 18, 0.25)';
+    ctx.fillRect(x + 6, y + 6, CELL - 12, CELL - 12);
    }
-   ctx.strokeStyle = biomeHazards.gratePhase === 2 ? '#ffd166' : '#4a3038';
+   // Forged iron grate bars & bolted frame
+   ctx.fillStyle = phase === 2 ? '#4d2318' : '#2a1d24';
+   ctx.fillRect(x + 8, y + 3, 2, CELL - 6);
+   ctx.fillRect(x + 14, y + 3, 2, CELL - 6);
+   ctx.fillRect(x + 20, y + 3, 2, CELL - 6);
+   ctx.strokeStyle = phase === 2 ? '#ffd166' : (phase === 1 ? '#ff9e5c' : '#4f3742');
    ctx.lineWidth = 2;
    ctx.strokeRect(x + 3, y + 3, CELL - 6, CELL - 6);
-   ctx.fillStyle = '#2d1e24';
-   ctx.fillRect(x + 9, y + 4, 2, CELL - 8);
-   ctx.fillRect(x + 19, y + 4, 2, CELL - 8);
+   // Corner rivets
+   ctx.fillStyle = phase === 2 ? '#fff4c2' : '#7a5968';
+   ctx.fillRect(x + 4, y + 4, 2, 2);
+   ctx.fillRect(x + CELL - 6, y + 4, 2, 2);
+   ctx.fillRect(x + 4, y + CELL - 6, 2, 2);
+   ctx.fillRect(x + CELL - 6, y + CELL - 6, 2, 2);
    ctx.restore();
   });
   biomeHazards.rifts.forEach((r, ri) => {
    const cx = r.x * CELL + CELL / 2, cy = r.y * CELL + CELL / 2;
-   const rot = visualTime * (ri === 0 ? 3.5 : -3.5);
+   const rot = visualTime * (ri === 0 ? 3.2 : -3.2);
    ctx.save();
+   // Outer astral halo
+   const rg = ctx.createRadialGradient(cx, cy, 2, cx, cy, CELL * 0.62);
+   rg.addColorStop(0, 'rgba(18, 6, 36, 0.95)');
+   rg.addColorStop(0.55, 'rgba(176, 112, 255, 0.42)');
+   rg.addColorStop(1, 'rgba(155, 232, 255, 0)');
+   ctx.fillStyle = rg;
+   ctx.beginPath(); ctx.arc(cx, cy, CELL * 0.62, 0, Math.PI * 2); ctx.fill();
+   // Dark event horizon
+   ctx.fillStyle = '#0a0417';
+   ctx.beginPath(); ctx.arc(cx, cy, CELL * 0.24, 0, Math.PI * 2); ctx.fill();
+   // Counter-rotating energy arcs
    ctx.strokeStyle = '#d0a8ff';
-   ctx.lineWidth = 2.5;
-   ctx.beginPath(); ctx.arc(cx, cy, CELL * 0.44, rot, rot + Math.PI * 1.5); ctx.stroke();
-   ctx.fillStyle = 'rgba(155, 232, 255, 0.32)';
-   ctx.beginPath(); ctx.arc(cx, cy, CELL * 0.28, 0, Math.PI * 2); ctx.fill();
+   ctx.lineWidth = 2.2;
+   ctx.beginPath(); ctx.arc(cx, cy, CELL * 0.43, rot, rot + Math.PI * 1.25); ctx.stroke();
+   ctx.strokeStyle = '#9be8ff';
+   ctx.lineWidth = 1.6;
+   ctx.beginPath(); ctx.arc(cx, cy, CELL * 0.31, -rot * 1.3, -rot * 1.3 + Math.PI * 1.15); ctx.stroke();
+   // Orbiting star spark
+   const sx = cx + Math.cos(rot * 1.6) * CELL * 0.42;
+   const sy = cy + Math.sin(rot * 1.6) * CELL * 0.42;
+   ctx.fillStyle = '#ffffff';
+   ctx.fillRect(Math.round(sx - 1), Math.round(sy - 1), 3, 3);
    ctx.restore();
   });
   if (biomeHazards.gustFx > 0) {
    ctx.save();
-   ctx.globalAlpha = Math.min(1, biomeHazards.gustFx) * 0.55;
-   ctx.strokeStyle = '#6ef0be';
-   ctx.lineWidth = 2;
+   const gAlpha = Math.min(1, biomeHazards.gustFx) * 0.62;
    const gd = biomeHazards.gustDir;
-   for (let gi = 0; gi < 8; gi++) {
-    const gx = ((gi * 83 + visualTime * 320 * (gd.x || 0.2)) % 600 + 600) % 600;
-    const gy = ((gi * 71 + visualTime * 320 * (gd.y || 0.2)) % 600 + 600) % 600;
+   for (let gi = 0; gi < 12; gi++) {
+    const gx = ((gi * 79 + visualTime * 340 * (gd.x || 0.2)) % 600 + 600) % 600;
+    const gy = ((gi * 67 + visualTime * 340 * (gd.y || 0.2)) % 600 + 600) % 600;
+    const len = 28 + (gi % 3) * 14;
+    ctx.strokeStyle = gi % 2 === 0 ? `rgba(110, 240, 190, ${gAlpha.toFixed(2)})` : `rgba(210, 255, 240, ${(gAlpha * 0.65).toFixed(2)})`;
+    ctx.lineWidth = gi % 3 === 0 ? 2.2 : 1.3;
     ctx.beginPath();
     ctx.moveTo(gx, gy);
-    ctx.lineTo(gx + (gd.x || 0) * 34, gy + (gd.y || 0) * 34);
+    ctx.lineTo(gx + (gd.x || 0) * len, gy + (gd.y || 0) * len);
     ctx.stroke();
    }
    ctx.restore();
@@ -11851,20 +12009,60 @@
   oilPuddles.forEach(p => {
    const fade = Math.max(0, Math.min(1, p.ttl / p.maxTtl));
    const x = p.x * CELL, y = p.y * CELL, w = p.size * CELL;
+   const cx = x + w / 2, cy = y + w / 2;
    const cStyle = p.oilType && COATING_STYLES[p.oilType] ? COATING_STYLES[p.oilType] : null;
-   const fillCol = cStyle ? cStyle.arrow : '#5ee6c0';
-   const coreCol = cStyle ? cStyle.spark : '#c8fff0';
+   const tintCol = cStyle ? cStyle.arrow : '#5ee6c0';
+   const specCol = cStyle ? cStyle.spark : '#c8fff0';
+   const seed = (p.x * 19 + p.y * 37) % 17;
    ctx.save();
-   ctx.globalAlpha = fade * 0.42;
-   ctx.fillStyle = fillCol;
-   ctx.fillRect(x + 2, y + 2, w - 4, w - 4);
-   ctx.globalAlpha = fade * 0.55;
-   ctx.fillStyle = coreCol;
-   ctx.fillRect(x + 6, y + 6, w - 12, w - 12);
-   ctx.globalAlpha = fade * 0.85;
-   ctx.strokeStyle = fillCol;
-   ctx.lineWidth = 2;
-   ctx.strokeRect(x + 2, y + 2, w - 4, w - 4);
+   // Dark viscous crude-oil base with organic rounded lobes
+   ctx.globalAlpha = fade * 0.82;
+   ctx.fillStyle = '#0b1016';
+   ctx.beginPath();
+   ctx.roundRect(x + 3, y + 3, w - 6, w - 6, Math.min(14, w * 0.34));
+   ctx.fill();
+   // Subtle organic splatter lobes around the slick
+   ctx.beginPath();
+   ctx.arc(x + w * 0.24, y + w * 0.28, w * 0.22, 0, Math.PI * 2);
+   ctx.arc(x + w * 0.76, y + w * 0.32, w * 0.20, 0, Math.PI * 2);
+   ctx.arc(x + w * 0.30, y + w * 0.75, w * 0.21, 0, Math.PI * 2);
+   ctx.arc(x + w * 0.73, y + w * 0.72, w * 0.23, 0, Math.PI * 2);
+   ctx.fill();
+
+   // Iridescent / coated oil sheen gradient
+   const og = ctx.createRadialGradient(cx - w * 0.14, cy - w * 0.14, 2, cx, cy, w * 0.52);
+   og.addColorStop(0, specCol);
+   og.addColorStop(0.45, tintCol);
+   og.addColorStop(1, 'rgba(10, 16, 24, 0.15)');
+   ctx.globalAlpha = fade * 0.52;
+   ctx.fillStyle = og;
+   ctx.beginPath();
+   ctx.roundRect(x + 5, y + 5, w - 10, w - 10, Math.min(12, w * 0.3));
+   ctx.fill();
+
+   // Glossy outer oil rim
+   ctx.globalAlpha = fade * 0.78;
+   ctx.strokeStyle = tintCol;
+   ctx.lineWidth = 1.6;
+   ctx.beginPath();
+   ctx.roundRect(x + 3.5, y + 3.5, w - 7, w - 7, Math.min(13, w * 0.32));
+   ctx.stroke();
+
+   // Specular wet-oil highlight & popping oil bubbles
+   ctx.globalAlpha = fade * 0.65;
+   ctx.fillStyle = specCol;
+   ctx.beginPath();
+   ctx.ellipse(x + w * 0.32, y + w * 0.28, Math.max(3, w * 0.12), Math.max(1.5, w * 0.045), -0.35, 0, Math.PI * 2);
+   ctx.fill();
+   const bPhase = (visualTime * 1.8 + seed) % 1;
+   const bx = x + w * (0.35 + ((seed % 5) * 0.09));
+   const by = y + w * (0.38 + (((seed >> 2) % 4) * 0.11));
+   ctx.globalAlpha = fade * (1 - bPhase) * 0.75;
+   ctx.strokeStyle = specCol;
+   ctx.lineWidth = 1.1;
+   ctx.beginPath();
+   ctx.arc(bx, by, 1.5 + bPhase * 4.5, 0, Math.PI * 2);
+   ctx.stroke();
    ctx.restore();
   });
 
