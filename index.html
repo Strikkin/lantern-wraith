@@ -3266,7 +3266,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.90</div>
+   <div class="hub-version">v0.9.91</div>
   </div>
  </div>
 
@@ -5458,7 +5458,11 @@
  }
  function loadMeta() {
   try {
-   const raw = JSON.parse(localStorage.getItem(META_KEY)) || JSON.parse(localStorage.getItem(LEGACY_META_KEY));
+   let raw = null;
+   try { const s = localStorage.getItem(META_KEY); if (s) raw = JSON.parse(s); } catch (_) {}
+   if (!raw || typeof raw !== 'object') {
+    try { const ls = localStorage.getItem(LEGACY_META_KEY); if (ls) raw = JSON.parse(ls); } catch (_) {}
+   }
    const base = defaultMeta();
    if (!raw || typeof raw !== 'object') return base;
    base.shards = Math.max(0, Number(raw.shards) || 0);
@@ -7137,9 +7141,11 @@
    }
    renderMetaUI();
    renderClassDetails();
+   updateSkinSummaryUI();
+   renderDailySeedCard();
    box.style.display = 'none';
    sfx.relic();
-   $('status').textContent = 'Imported save data!';
+   $('status').textContent = 'Save loaded! Shards, Embers, Mastery & Skins restored.';
   } catch (_) {
    $('status').textContent = 'Invalid save JSON — check the pasted text.';
   }
@@ -13861,18 +13867,18 @@
         boltHitAny = true;
         addFloatingText(e.x, e.y, `MIST -${mistDmg}`, '#8ef5ff', 9);
        });
-      } else if ((!b.job || b.job === 'base') && expiredInBounds) {
-       // Base Fumer: dissipates into a small 1-tile fume puff that clips nearby foes
-       const puffR = b.isSurge ? 1.25 : 1.05;
-       const puffDmg = Math.max(1, Math.ceil(heroDamage() * (b.isSurge ? 0.8 : 0.45)));
-       attackEffects.push({ cx: ex, cy: ey, r: puffR, kind: 'fumePuff', isSurge: !!b.isSurge, ttl: 0.30, maxTtl: 0.30 });
+      } else if (!b.job || b.job === 'base') {
+       // Base Fumer: dissipates into a fume puff that reliably damages foes inside the cloud
+       const puffR = (b.isSurge ? 1.85 : 1.55) + magePlumeRank() * 0.20;
+       const puffDmg = Math.max(1, Math.ceil(heroDamage() * (b.isSurge ? 0.85 : 0.50)));
+       attackEffects.push({ cx: ex, cy: ey, r: puffR, kind: 'fumePuff', isSurge: !!b.isSurge, ttl: 0.34, maxTtl: 0.34 });
        enemies.filter(e => e.hp > 0 && !isUntargetable(e) && !(e.charmedRemaining > 0) && Math.hypot(e.x - ex, e.y - ey) <= puffR).forEach(e => {
         if (e.disguised) revealMimic(e);
         e.hp -= puffDmg;
-        e.hitFlash = 0.09;
+        e.hitFlash = 0.12;
         applyStatus(e);
         boltHitAny = true;
-        addFloatingText(e.x, e.y, `-${puffDmg}`, b.isSurge ? '#ffd166' : '#c9b3ff', 9);
+        addFloatingText(e.x, e.y, `PUFF -${puffDmg}`, b.isSurge ? '#ffd166' : '#d8c7ff', 9);
        });
       } else {
        attackEffects.push({ cx: ex, cy: ey, r: 0.45, kind: 'shieldBreak', ttl: 0.18, maxTtl: 0.18 });
@@ -13921,13 +13927,26 @@
        spawnFriendlyThrall(hitTarget.x, hitTarget.y, true);
       } else if (b.isSurge) {
        // Base Fumer: Ember Surge splashes nearby foes for 50% damage
-       attackEffects.push({ cx: hitTarget.x, cy: hitTarget.y, r: 1.25, kind: 'arcaneBlast', ttl: 0.28, maxTtl: 0.28 });
+       attackEffects.push({ cx: hitTarget.x, cy: hitTarget.y, r: 1.55, kind: 'fumePuff', isSurge: true, ttl: 0.32, maxTtl: 0.32 });
        const splashDmg = Math.max(1, Math.ceil(rawHit.dmg * 0.5));
-       enemies.filter(x => x !== hitTarget && x.hp > 0 && !isUntargetable(x) && Math.max(Math.abs(x.x - hitTarget.x), Math.abs(x.y - hitTarget.y)) <= 1).forEach(x => {
+       enemies.filter(x => x !== hitTarget && x.hp > 0 && !isUntargetable(x) && Math.hypot(x.x - hitTarget.x, x.y - hitTarget.y) <= 1.65).forEach(x => {
         if (x.disguised) revealMimic(x);
         x.hp -= splashDmg;
         x.hitFlash = 0.12;
-        addFloatingText(x.x, x.y, `-${splashDmg}`, '#e0ccff', 10);
+        applyStatus(x);
+        addFloatingText(x.x, x.y, `-${splashDmg}`, '#ffd166', 10);
+       });
+      } else if (!b.job || b.job === 'base') {
+       // Base Fumer: normal hit pops a small fume puff that splashes nearby foes for 35% damage
+       const hitPuffR = 1.30 + magePlumeRank() * 0.15;
+       attackEffects.push({ cx: hitTarget.x, cy: hitTarget.y, r: hitPuffR, kind: 'fumePuff', isSurge: false, ttl: 0.28, maxTtl: 0.28 });
+       const splashDmg = Math.max(1, Math.ceil(rawHit.dmg * 0.35));
+       enemies.filter(x => x !== hitTarget && x.hp > 0 && !isUntargetable(x) && !(x.charmedRemaining > 0) && Math.hypot(x.x - hitTarget.x, x.y - hitTarget.y) <= hitPuffR).forEach(x => {
+        if (x.disguised) revealMimic(x);
+        x.hp -= splashDmg;
+        x.hitFlash = 0.10;
+        applyStatus(x);
+        addFloatingText(x.x, x.y, `PUFF -${splashDmg}`, '#d8c7ff', 9);
        });
       }
 
