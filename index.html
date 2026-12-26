@@ -3121,7 +3121,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.80</div>
+   <div class="hub-version">v0.9.81</div>
   </div>
  </div>
 
@@ -3783,7 +3783,7 @@
   }
   if (aspect === 'mage') {
    if (key === 'aoe') return { label: 'PLUME', title: 'PLUME +1', desc: 'More hits & thicker, longer smoke', unit: 'lv' };
-   if (key === 'range') return { label: 'DRIFT', title: 'DRIFT +1', desc: 'Wider cast, faster drift & -0.5s Surge', unit: 'range' };
+   if (key === 'range') return { label: 'DRIFT', title: 'DRIFT +1', desc: 'Fume bolts travel +0.15s farther & -0.5s Surge', unit: 'range' };
   }
   const fallback = {
    atk: { label: 'ATK', title: 'ATK +1', desc: '+1 damage per hit', unit: 'num' },
@@ -4630,7 +4630,7 @@
  let warriorRamGuardTime=0;
  let warriorRamFrenzyTime=0;
  let oilTurret = null;
- let flashSpoolTime = 0, cinchCooldown = 0, silkShroud = false, loomAnchors = [], silkTrail = [], razorFields = [];
+ let flashSpoolTime = 0, cinchCooldown = 0, silkShroud = false, loomAnchors = [], silkTrail = [], razorFields = [], fumeBolts = [];
  function maxSilkTrailLen() {
   const lanternBonus = Math.floor(Math.max(0, snake.length - 3) / 4);
   return Math.min(24, 10 + (stats.range || 2) * 2 + lanternBonus);
@@ -7385,7 +7385,8 @@
  function revealMimic(mimic) {
   if (!mimic || !mimic.disguised) return;
   mimic.disguised = false;
-  mimic.burstTicks = 3;
+  mimic.burstTicks = 0;
+  mimic.mimicRevealPause = 1;
   attackEffects.push({ cx: mimic.x, cy: mimic.y, r: 1.2, kind: 'shieldBreak', ttl: 0.42, maxTtl: 0.42 });
   addFloatingText(mimic.x, mimic.y, 'MIMIC!', '#ffd166', 12);
   $('status').textContent = "RELIQUARY MIMIC! The brass reliquary snaps open and lunges!";
@@ -8166,6 +8167,7 @@
   loomAnchors = [];
   silkTrail = [];
   razorFields = [];
+  fumeBolts = [];
   wardstoneTime=0; battleTonicTime=0; atkBoostTime=0; xpElixirTime=0;
   hunterContractActive=false; luckyCharmActive=false;
   hasGlassFang=false; hasHeavyScales=false; hasBloodPact=false; hasBerserkerEye=false; hasMidasCurse=false; hasPhantomCoil=false;
@@ -9733,6 +9735,29 @@
 
   // Rhino Beetle active charge steps (fast 2-tile-per-tick charge; stuns player for 1s on hit)
   for (const boss of enemies) {
+   if (boss.isBoss && boss.bossType === 'mimicChest' && !boss.disguised && !(boss.freezeRemaining > 0) && boss.mimicLungeSteps > 0 && boss.mimicLungeDir) {
+    let hitHero = false;
+    for (let s = 0; s < 3 && boss.mimicLungeSteps > 0; s++) {
+     const nx = boss.x + boss.mimicLungeDir.x;
+     const ny = boss.y + boss.mimicLungeDir.y;
+     if (nx < 0 || ny < 0 || nx >= N || ny >= N) {
+      boss.mimicLungeSteps = 0;
+      boss.mimicLungeDir = null;
+      break;
+     }
+     boss.x = nx;
+     boss.y = ny;
+     boss.mimicLungeSteps--;
+     if (snake.some(seg => seg.x === nx && seg.y === ny)) {
+      hitHero = true;
+      boss.mimicLungeSteps = 0;
+      boss.mimicLungeDir = null;
+      break;
+     }
+    }
+    if (hitHero) damagePlayer('Reliquary Mimic chomped you!');
+    continue;
+   }
    if (!boss.isBoss || boss.bossType !== 'rhinoBeetle' || (boss.freezeRemaining || 0) > 0) continue;
    if (boss.chargeStepsLeft > 0 && boss.chargeDir) {
     let hitHero = false;
@@ -10047,6 +10072,7 @@
    turns:0,breathCooldown:0,summonCooldown:0,
    disguised: bossType === 'mimicChest',
    burstTicks: 0,
+   mimicWarnTicks: 0, mimicLungeSteps: 0, mimicLungeDir: null, mimicRevealPause: 0,
    phased: false,
    phaseTimer: 5,
    chargeCooldown: 0,
@@ -10534,8 +10560,25 @@
      }
     }
    }
-   if(boss.bossType==='mimicChest' && !boss.disguised) {
-    if(boss.turns % 5 === 0) boss.burstTicks = 2;
+   if(boss.bossType==='mimicChest' && !boss.disguised && !(boss.freezeRemaining > 0)) {
+    if (boss.mimicRevealPause > 0) {
+     boss.mimicRevealPause--;
+    } else if (boss.mimicWarnTicks > 0) {
+     boss.mimicWarnTicks--;
+     if (boss.mimicWarnTicks <= 0) {
+      boss.mimicLungeSteps = 3;
+      $('status').textContent = 'RELIQUARY MIMIC lunges!';
+     }
+    } else if ((boss.mimicLungeSteps || 0) <= 0 && boss.turns % 4 === 0) {
+     const h = snake[0];
+     const dx = h.x - boss.x, dy = h.y - boss.y;
+     boss.mimicLungeDir = Math.abs(dx) >= Math.abs(dy)
+      ? { x: Math.sign(dx) || 1, y: 0 }
+      : { x: 0, y: Math.sign(dy) || 1 };
+     boss.mimicWarnTicks = 1;
+     addFloatingText(boss.x, boss.y, 'SNAP!', '#ffd166', 11);
+     $('status').textContent = 'RELIQUARY MIMIC rattles! Dodge its lunge!';
+    }
    }
    if(boss.bossType==='rhinoBeetle' && !(boss.freezeRemaining > 0)) {
     if(boss.chargeWarnTicks > 0) {
@@ -10661,7 +10704,7 @@
   const stepEnemyOnce = (e) => {
    if((e.freezeRemaining||0)>0) return;
    const h = snake[0];
-   if(e.isBoss && e.bossType === 'mimicChest' && e.disguised) return;
+   if(e.isBoss && e.bossType === 'mimicChest' && (e.disguised || e.mimicWarnTicks > 0 || e.mimicLungeSteps > 0 || e.mimicRevealPause > 0)) return;
    if(e.isBoss && e.bossType === 'rhinoBeetle' && (e.chargeWarnTicks > 0 || e.chargeStepsLeft > 0)) return;
    if(e.isBoss && e.bossType === 'eliteFrog' && e.airborneTicks > 0) return;
    if(e.isBoss && e.bossType === 'obsidianGolem' && (e.turns % 2 === 1)) return;
@@ -10955,6 +10998,26 @@
   if(!enemies.length) return;
   const h=snake[0];
   const distSq = e => (e.x-h.x)*(e.x-h.x) + (e.y-h.y)*(e.y-h.y);
+  if (chosen === 'mage') {
+   const allFoes = enemies.filter(e => !(e.charmedRemaining > 0) && e.hp > 0).sort((a, b) => distSq(a) - distSq(b));
+   const vulnerable = allFoes.filter(e => !isUntargetable(e));
+   if (!vulnerable.length) return;
+   const maxTargets = stats.aoe || 1;
+   const targets = vulnerable.slice(0, maxTargets);
+   const boltSpeed = 11.0;
+   const boltLife = Number((0.45 + (stats.range || 2) * 0.15).toFixed(2));
+   targets.forEach(e => {
+    const dx = e.x - h.x, dy = e.y - h.y;
+    const len = Math.hypot(dx, dy) || 1;
+    fumeBolts.push({
+     x: h.x, y: h.y,
+     vx: (dx / len) * boltSpeed,
+     vy: (dy / len) * boltSpeed,
+     ttl: boltLife, maxTtl: boltLife
+    });
+   });
+   return;
+  }
   const inRange=enemies.filter(e=>!(e.charmedRemaining>0)&&inAttackRange(e)).sort((a,b)=>distSq(a)-distSq(b));
   if(!inRange.length) return;
   const vulnerable = inRange.filter(e => !isUntargetable(e));
@@ -11393,7 +11456,7 @@
    ctx.fillRect(Math.round(mx), Math.round(my), d.size, d.size);
   });
 
-  if(snake.length && chosen !== 'weaver') {
+  if(snake.length && chosen !== 'weaver' && chosen !== 'mage') {
    const c=classes[chosen], h=snake[0], r=effectiveAttackRange();
    for(let y=0;y<N;y++) for(let x=0;x<N;x++) {
     if(isInAttackCircle(h.x, h.y, x, y, r)) {
@@ -11971,6 +12034,20 @@
       : { O:'#06080f', B:'#ff8da6', R:'#c94738', Y:'#ffe082', F:'#ff8f3f', D:'#5c1e22' },
      ex, eyBob, 2);
     } else if(e.bossType==='mimicChest') {
+     if (!e.disguised && e.mimicWarnTicks > 0 && e.mimicLungeDir) {
+      ctx.save();
+      for (let step = 1; step <= 3; step++) {
+       const tx = e.x + e.mimicLungeDir.x * step;
+       const ty = e.y + e.mimicLungeDir.y * step;
+       if (tx < 0 || ty < 0 || tx >= N || ty >= N) break;
+       ctx.fillStyle = 'rgba(255, 209, 102, 0.26)';
+       ctx.fillRect(tx * CELL + 2, ty * CELL + 2, CELL - 4, CELL - 4);
+       ctx.strokeStyle = '#ffd166';
+       ctx.lineWidth = 1.5;
+       ctx.strokeRect(tx * CELL + 3, ty * CELL + 3, CELL - 6, CELL - 6);
+      }
+      ctx.restore();
+     }
      if(e.disguised) {
       drawPixelSprite(SPRITES.chestDisguise, { O:'#06080f', G:'#f0b85c', W:'#9e6328', D:'#663c14', Y:'#fff3b8' }, ex, eyBob, 2);
      } else {
@@ -12388,6 +12465,24 @@
   drawArcherVolleyReadyIcon(alpha);
   drawMageSurgeReadyIcon(alpha);
 
+  if (fumeBolts.length) {
+   ctx.save();
+   fumeBolts.forEach(b => {
+    const fade = Math.max(0.15, Math.min(1, b.ttl / Math.max(0.01, b.maxTtl)));
+    const bx = (b.x + 0.5) * CELL, by = (b.y + 0.5) * CELL;
+    ctx.globalAlpha = fade * 0.45;
+    ctx.fillStyle = '#b59cff';
+    ctx.beginPath();
+    ctx.arc(bx, by, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = '#e8fbff';
+    ctx.beginPath();
+    ctx.arc(bx, by, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+   });
+   ctx.restore();
+  }
   attackEffects.forEach(fx => {
    const progress = 1 - (fx.ttl / fx.maxTtl);
    const fade = Math.max(0, fx.ttl / fx.maxTtl);
@@ -13159,6 +13254,41 @@
     }
     smokeClouds = smokeClouds.filter(cl => cl.ttl > 0);
    }
+   if (fumeBolts.length) {
+    let boltHitAny = false, boltAnyCrit = false;
+    const nextBolts = [];
+    for (const b of fumeBolts) {
+     b.x += b.vx * frameDt;
+     b.y += b.vy * frameDt;
+     b.ttl -= frameDt;
+     if (b.ttl <= 0 || b.x < -0.5 || b.x > N - 0.5 || b.y < -0.5 || b.y > N - 0.5) {
+      attackEffects.push({ cx: Math.max(0, Math.min(N - 1, b.x)), cy: Math.max(0, Math.min(N - 1, b.y)), r: 0.45, kind: 'shieldBreak', ttl: 0.18, maxTtl: 0.18 });
+      continue;
+     }
+     const hitTarget = enemies.find(e => e.hp > 0 && !isUntargetable(e) && !(e.charmedRemaining > 0) && Math.hypot(e.x - b.x, e.y - b.y) <= 0.72);
+     if (hitTarget) {
+      if (hitTarget.disguised) revealMimic(hitTarget);
+      const hit = rollHeroHit(hitTarget);
+      hitTarget.hp -= hit.dmg;
+      hitTarget.hitFlash = 0.12;
+      boltHitAny = true;
+      if (hit.isCrit) boltAnyCrit = true;
+      const label = hit.isCrit ? `CRIT -${hit.dmg}!` : (hit.frontBlocked ? `SHIELD -${hit.dmg}` : `-${hit.dmg}`);
+      const col = hit.isCrit ? '#ffd166' : (hit.frontBlocked ? '#9be8ff' : '#d4bdff');
+      addFloatingText(hitTarget.x, hitTarget.y, label, col, hit.isCrit ? 12 : 10);
+      attackEffects.push({ cx: hitTarget.x, cy: hitTarget.y, r: 0.65, kind: 'mage', ttl: 0.2, maxTtl: 0.2 });
+     } else {
+      nextBolts.push(b);
+     }
+    }
+    fumeBolts = nextBolts;
+    if (boltAnyCrit) triggerHitStop(0.025);
+    if (boltHitAny) {
+     syncBloodHydras();
+     const bk = enemies.filter(e => e.hp <= 0);
+     if (bk.length) handleKilledEnemies(bk);
+    }
+   }
    if (currentJob === 'arcane' && enemies.some(e => e.isBoss)) {
     necroBossTimer += frameDt;
     if (necroBossTimer >= 8.0) {
@@ -13643,7 +13773,7 @@
  function endGame(reason='You were defeated!', isVictory=false){
   const inCoopNow = typeof coop !== 'undefined' && coop.active && coop.connected;
   if (dailyModeActive) saveDailyBest(level);
-  oilTurret = null; flashSpoolTime = 0; loomAnchors = []; silkTrail = [];
+  oilTurret = null; flashSpoolTime = 0; loomAnchors = []; silkTrail = []; fumeBolts = [];
   if (typeof coop !== 'undefined') {
    coop.emberState = false;
    coop.forceEnd = false;
