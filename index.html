@@ -3266,7 +3266,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.86</div>
+   <div class="hub-version">v0.9.87</div>
   </div>
  </div>
 
@@ -11295,16 +11295,18 @@
    if (!vulnerable.length) return;
    const maxTargets = stats.aoe || 1;
    const targets = vulnerable.slice(0, maxTargets);
-   const boltSpeed = 11.0;
-   const boltLife = Number((0.45 + (stats.range || 2) * 0.15).toFixed(2));
+   const boltSpeed = 9.0;
+   const boltLife = Number((0.28 + (stats.range || 2) * 0.10).toFixed(2));
    targets.forEach(e => {
-    const dx = e.x - h.x, dy = e.y - h.y;
-    const len = Math.hypot(dx, dy) || 1;
+    const ang = Math.atan2(e.y - h.y, e.x - h.x) + (Math.random() - 0.5) * 0.46;
     fumeBolts.push({
      x: h.x, y: h.y,
-     vx: (dx / len) * boltSpeed,
-     vy: (dy / len) * boltSpeed,
-     ttl: boltLife, maxTtl: boltLife
+     vx: Math.cos(ang) * boltSpeed,
+     vy: Math.sin(ang) * boltSpeed,
+     ttl: boltLife, maxTtl: boltLife,
+     job: currentJob || 'base',
+     driftAmp: 2.35, driftFreq: 9.5,
+     seed: Math.random() * 10
     });
    });
    return;
@@ -13779,8 +13781,12 @@
     let boltHitAny = false, boltAnyCrit = false;
     const nextBolts = [];
     for (const b of fumeBolts) {
-     b.x += b.vx * frameDt;
-     b.y += b.vy * frameDt;
+     const age = b.maxTtl - b.ttl;
+     const drift = (b.driftAmp || 0) * Math.sin(age * (b.driftFreq || 9.5) + (b.seed || 0));
+     const spd = Math.hypot(b.vx, b.vy) || 1;
+     const px = -b.vy / spd, py = b.vx / spd;
+     b.x += (b.vx + px * drift) * frameDt;
+     b.y += (b.vy + py * drift) * frameDt;
      b.ttl -= frameDt;
      if (b.ttl <= 0 || b.x < -0.5 || b.x > N - 0.5 || b.y < -0.5 || b.y > N - 0.5) {
       attackEffects.push({ cx: Math.max(0, Math.min(N - 1, b.x)), cy: Math.max(0, Math.min(N - 1, b.y)), r: 0.45, kind: 'shieldBreak', ttl: 0.18, maxTtl: 0.18 });
@@ -15385,8 +15391,12 @@
    }
    const maxTargets = currentJob === 'ice' ? 1 : (stats.aoe || 1);
    const targets = valid.slice(0, maxTargets);
-   const boltSpeed = currentJob === 'ice' ? 13.0 : (currentJob === 'arcane' ? 11.5 : 10.5);
-   const boltLife = Number((0.45 + (stats.range || 2) * 0.15).toFixed(2));
+   const jobKey = currentJob || 'base';
+   const boltSpeed = jobKey === 'ice' ? 12.0 : (jobKey === 'arcane' ? 10.5 : 9.0);
+   const boltLife = Number((0.28 + (stats.range || 2) * 0.10).toFixed(2));
+   const spreadMax = jobKey === 'ice' ? 0.10 : (jobKey === 'arcane' ? 0.24 : 0.46);
+   const driftAmp = jobKey === 'ice' ? 0.35 : (jobKey === 'arcane' ? 0.95 : 2.35);
+   const driftFreq = jobKey === 'ice' ? 11.0 : (jobKey === 'arcane' ? 7.8 : 9.5);
    let surgeTriggered = false;
    targets.forEach((e, idx) => {
     const isSurge = (idx === 0 && mageSurgeCooldown <= 0.05);
@@ -15400,15 +15410,17 @@
       addFloatingText(h.x, h.y - 0.4, `-${shaved.toFixed(1).replace(/\.0$/,'')}s CD`, '#9be8ff', 10);
      }
     }
-    const dx = e.x - h.x, dy = e.y - h.y;
-    const len = Math.hypot(dx, dy) || 1;
+    const baseAng = Math.atan2(e.y - h.y, e.x - h.x);
+    const ang = baseAng + (Math.random() - 0.5) * (isSurge ? spreadMax * 0.55 : spreadMax);
     fumeBolts.push({
      x: h.x, y: h.y,
-     vx: (dx / len) * boltSpeed,
-     vy: (dy / len) * boltSpeed,
+     vx: Math.cos(ang) * boltSpeed,
+     vy: Math.sin(ang) * boltSpeed,
      ttl: boltLife, maxTtl: boltLife,
      isSurge,
-     job: currentJob || 'base',
+     job: jobKey,
+     driftAmp: isSurge ? driftAmp * 0.65 : driftAmp,
+     driftFreq,
      seed: Math.random() * 10
     });
    });
