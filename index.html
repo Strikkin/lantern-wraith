@@ -3266,7 +3266,7 @@
     </div>
    </div>
 
-   <div class="hub-version">v0.9.89</div>
+   <div class="hub-version">v0.9.90</div>
   </div>
  </div>
 
@@ -12937,35 +12937,39 @@
     const sc = b.isSurge ? 1.35 : 1.0;
 
     if (b.job === 'ice') {
-     // Soul-Linker: spectral cyan soul-tether dart with trailing ghostly thread
+     // Soul-Linker: pixel-art spectral incense wisp with swirling cyan soul-mist wake
      ctx.save();
-     ctx.translate(bx, by);
-     ctx.rotate(ang);
-     // Trailing soul-thread
-     ctx.globalAlpha = fade * 0.55;
-     ctx.strokeStyle = '#62e6ff';
-     ctx.lineWidth = 2 * sc;
-     ctx.beginPath();
-     ctx.moveTo(-14 * sc, Math.sin(visualTime * 18 + seed) * 2.5);
-     ctx.quadraticCurveTo(-7 * sc, -Math.sin(visualTime * 18 + seed) * 2.5, 0, 0);
-     ctx.stroke();
-     // Pointed spectral diamond spearhead
-     ctx.globalAlpha = fade * 0.92;
-     ctx.fillStyle = b.isSurge ? '#ffd166' : '#7ef0ff';
-     ctx.beginPath();
-     ctx.moveTo(8 * sc, 0);
-     ctx.lineTo(-2 * sc, -4.2 * sc);
-     ctx.lineTo(-5 * sc, 0);
-     ctx.lineTo(-2 * sc, 4.2 * sc);
-     ctx.closePath();
-     ctx.fill();
+     const snap2 = v => Math.round(v / 2) * 2;
+     const pixPuff = (x, y, r, col, a) => {
+      const sx = snap2(x), sy = snap2(y), sr = Math.max(2, snap2(r));
+      const inn = Math.max(1, snap2(sr * 0.65));
+      ctx.globalAlpha = a;
+      ctx.fillStyle = col;
+      ctx.fillRect(sx - sr, sy - inn, sr * 2, inn * 2);
+      ctx.fillRect(sx - inn, sy - sr, inn * 2, sr * 2);
+     };
+     const cOut = b.isSurge ? '#17384f' : '#10283d';
+     const cMid = b.isSurge ? '#58e3ff' : '#35a9c9';
+     const cHi  = b.isSurge ? '#ffd166' : '#aef7ff';
+     // Swirling incense smoke wake
+     for (let t = 3; t >= 1; t--) {
+      const tx = bx - Math.cos(ang) * (t * 5.2) + Math.sin(visualTime * 12 + seed + t) * 2.4;
+      const ty = by - Math.sin(ang) * (t * 5.2) + Math.cos(visualTime * 12 + seed + t) * 2.4;
+      pixPuff(tx, ty, (5.4 - t * 0.8) * sc, cOut, fade * (0.36 / t));
+      pixPuff(tx, ty - 1, (3.8 - t * 0.6) * sc, cMid, fade * (0.48 / t));
+     }
+     // Billowing spectral incense core
+     pixPuff(bx, by + 1, 6.4 * sc, cOut, fade * 0.80);
+     for (let i = 0; i < 3; i++) {
+      const la = (i / 3) * Math.PI * 2 + visualTime * 8 + seed;
+      const lx = bx + Math.cos(la) * 2.6 * sc;
+      const ly = by + Math.sin(la) * 2.6 * sc;
+      pixPuff(lx, ly, 4.3 * sc, cMid, fade * 0.78);
+     }
+     pixPuff(bx - 1, by - 2, 3.0 * sc, cHi, fade * 0.92);
+     ctx.globalAlpha = fade;
      ctx.fillStyle = '#ffffff';
-     ctx.beginPath();
-     ctx.moveTo(5 * sc, 0);
-     ctx.lineTo(-1 * sc, -1.8 * sc);
-     ctx.lineTo(-1 * sc, 1.8 * sc);
-     ctx.closePath();
-     ctx.fill();
+     ctx.fillRect(snap2(bx - 1), snap2(by - 2), 2, 2);
      ctx.restore();
     } else if (b.job === 'arcane') {
      // Ossuary Caller: spinning jagged ivory-and-violet bone shard with necrotic wisp
@@ -13182,6 +13186,36 @@
     ctx.stroke();
     ctx.fillStyle = 'rgba(181, 156, 255, 0.22)';
     ctx.fill();
+   } else if(fx.kind === 'soulMistBurst' || fx.kind === 'fumePuff') {
+    const isSoul = fx.kind === 'soulMistBurst';
+    const cx = fx.cx * CELL + CELL / 2, cy = fx.cy * CELL + CELL / 2;
+    const spread = (0.28 + fx.r * Math.min(1, progress * 1.25)) * CELL;
+    const alpha = Math.max(0, 1 - progress);
+    const snap2 = v => Math.round(v / 2) * 2;
+    const pixPuff = (x, y, r, col, a) => {
+     if (r < 2) return;
+     const sx = snap2(x), sy = snap2(y), sr = Math.max(2, snap2(r));
+     const inn = Math.max(1, snap2(sr * 0.68));
+     ctx.globalAlpha = a;
+     ctx.fillStyle = col;
+     ctx.fillRect(sx - sr, sy - inn, sr * 2, inn * 2);
+     ctx.fillRect(sx - inn, sy - sr, inn * 2, sr * 2);
+    };
+    const cOut = isSoul ? '#10283d' : (fx.isSurge ? '#4a1b0e' : '#1f1436');
+    const cMid = isSoul ? '#49cce8' : (fx.isSurge ? '#e86f2c' : '#7354ba');
+    const cHi  = isSoul ? (fx.isSurge ? '#ffd166' : '#c2fbff') : (fx.isSurge ? '#ffd166' : '#d8c7ff');
+    const lobes = isSoul ? 7 : 5;
+    for (let i = 0; i < lobes; i++) {
+     const a = (i / lobes) * Math.PI * 2 + progress * 1.4;
+     const dist = spread * (0.48 + 0.16 * Math.sin(i * 2.1));
+     const lx = cx + Math.cos(a) * dist;
+     const ly = cy + Math.sin(a) * dist - progress * 6;
+     const pr = Math.max(3, spread * (0.34 - progress * 0.10));
+     pixPuff(lx, ly + 1, pr + 2, cOut, alpha * 0.45);
+     pixPuff(lx, ly, pr, cMid, alpha * 0.55);
+     if (i % 2 === 0) pixPuff(lx - 2, ly - 2, pr * 0.5, cHi, alpha * 0.50);
+    }
+    pixPuff(cx, cy - progress * 5, spread * 0.34, cHi, alpha * 0.42);
    } else if(fx.kind === 'pierceBeam') {
     const x1 = fx.fromX * CELL + CELL / 2, y1 = fx.fromY * CELL + CELL / 2;
     const x2 = fx.toX * CELL + CELL / 2, y2 = fx.toY * CELL + CELL / 2;
@@ -13809,7 +13843,40 @@
      b.y += (b.vy + py * drift) * frameDt;
      b.ttl -= frameDt;
      if (b.ttl <= 0 || b.x < -0.5 || b.x > N - 0.5 || b.y < -0.5 || b.y > N - 0.5) {
-      attackEffects.push({ cx: Math.max(0, Math.min(N - 1, b.x)), cy: Math.max(0, Math.min(N - 1, b.y)), r: 0.45, kind: 'shieldBreak', ttl: 0.18, maxTtl: 0.18 });
+      const ex = Math.max(0, Math.min(N - 1, b.x));
+      const ey = Math.max(0, Math.min(N - 1, b.y));
+      const expiredInBounds = b.ttl <= 0 && b.x >= -0.4 && b.x <= N - 0.6 && b.y >= -0.4 && b.y <= N - 0.6;
+      if (b.job === 'ice' && expiredInBounds) {
+       // Soul-Linker: bursts into a Soul-Mist puff at max DRIFT range, marking & grazing nearby foes
+       const mistR = 1.35 + magePlumeRank() * 0.35 + (b.isSurge ? 0.35 : 0);
+       const markDur = 4.5 + mageDriftRank() * 0.8;
+       const mistDmg = Math.max(1, Math.ceil(heroDamage() * (b.isSurge ? 0.85 : 0.45)));
+       attackEffects.push({ cx: ex, cy: ey, r: mistR, kind: 'soulMistBurst', isSurge: !!b.isSurge, ttl: 0.38, maxTtl: 0.38 });
+       enemies.filter(e => e.hp > 0 && !isUntargetable(e) && !(e.charmedRemaining > 0) && Math.hypot(e.x - ex, e.y - ey) <= mistR).forEach(e => {
+        if (e.disguised) revealMimic(e);
+        e.hp -= mistDmg;
+        e.hitFlash = 0.1;
+        e.fumeMarkRemaining = Math.max(e.fumeMarkRemaining || 0, markDur);
+        applyStatus(e);
+        boltHitAny = true;
+        addFloatingText(e.x, e.y, `MIST -${mistDmg}`, '#8ef5ff', 9);
+       });
+      } else if ((!b.job || b.job === 'base') && expiredInBounds) {
+       // Base Fumer: dissipates into a small 1-tile fume puff that clips nearby foes
+       const puffR = b.isSurge ? 1.25 : 1.05;
+       const puffDmg = Math.max(1, Math.ceil(heroDamage() * (b.isSurge ? 0.8 : 0.45)));
+       attackEffects.push({ cx: ex, cy: ey, r: puffR, kind: 'fumePuff', isSurge: !!b.isSurge, ttl: 0.30, maxTtl: 0.30 });
+       enemies.filter(e => e.hp > 0 && !isUntargetable(e) && !(e.charmedRemaining > 0) && Math.hypot(e.x - ex, e.y - ey) <= puffR).forEach(e => {
+        if (e.disguised) revealMimic(e);
+        e.hp -= puffDmg;
+        e.hitFlash = 0.09;
+        applyStatus(e);
+        boltHitAny = true;
+        addFloatingText(e.x, e.y, `-${puffDmg}`, b.isSurge ? '#ffd166' : '#c9b3ff', 9);
+       });
+      } else {
+       attackEffects.push({ cx: ex, cy: ey, r: 0.45, kind: 'shieldBreak', ttl: 0.18, maxTtl: 0.18 });
+      }
       continue;
      }
      const hitTarget = enemies.find(e => e.hp > 0 && !isUntargetable(e) && !(e.charmedRemaining > 0) && Math.hypot(e.x - b.x, e.y - b.y) <= 0.72);
@@ -13826,10 +13893,24 @@
       if (rawHit.isCrit) boltAnyCrit = true;
 
       if (b.job === 'ice') {
-       // Soul-Linker: apply Fume Mark and tether-echo to other marked foes
-       hitTarget.fumeMarkRemaining = 5.0;
+       // Soul-Linker: bursts into a Soul-Mist puff on impact (marks cluster) & echoes to linked foes
+       const pRank = magePlumeRank();
+       const mistR = 1.35 + pRank * 0.35 + (b.isSurge ? 0.35 : 0);
+       const markDur = 4.5 + mageDriftRank() * 0.8;
+       hitTarget.fumeMarkRemaining = Math.max(hitTarget.fumeMarkRemaining || 0, markDur);
+       attackEffects.push({ cx: hitTarget.x, cy: hitTarget.y, r: mistR, kind: 'soulMistBurst', isSurge: !!b.isSurge, ttl: 0.38, maxTtl: 0.38 });
+       const mistDmg = Math.max(1, Math.ceil(dmg * 0.35));
+       enemies.filter(o => o !== hitTarget && o.hp > 0 && !isUntargetable(o) && !(o.charmedRemaining > 0) && Math.hypot(o.x - hitTarget.x, o.y - hitTarget.y) <= mistR).forEach(o => {
+        if (o.disguised) revealMimic(o);
+        o.fumeMarkRemaining = Math.max(o.fumeMarkRemaining || 0, markDur);
+        o.hp -= mistDmg;
+        o.hitFlash = 0.09;
+        applyStatus(o);
+        addFloatingText(o.x, o.y, `MIST -${mistDmg}`, '#8ef5ff', 9);
+       });
+       const maxLinks = 2 + pRank;
        const echoDmg = Math.max(1, Math.ceil(dmg * 0.4));
-       enemies.filter(o => o !== hitTarget && o.hp > 0 && !isUntargetable(o) && o.fumeMarkRemaining > 0).slice(0, 3).forEach(o => {
+       enemies.filter(o => o !== hitTarget && o.hp > 0 && !isUntargetable(o) && o.fumeMarkRemaining > 0).slice(0, maxLinks).forEach(o => {
         o.hp -= echoDmg;
         o.hitFlash = 0.1;
         addFloatingText(o.x, o.y, `LINK -${echoDmg}`, '#8ef5ff', 9);
@@ -15084,7 +15165,7 @@
   ],
   mage:[
    ['fire',' Ash-Drifter','Smoke controller. Spawns drifting 2×2 clouds & pulling 3×3 Plumes; Backdraft collapses all clouds (2.5× ATK + stun).'],
-   ['ice',' Soul-Linker','Chain caster. Links Fume Marks (3×3 pop on death); Suffocate detonates all marks (+20% DMG per mark).'],
+   ['ice',' Soul-Linker','Soul-Mist Censer. Lobs spectral incense that bursts into Fume-Marking mist on hit or max DRIFT; PLUME widens mist & link echoes.'],
    ['arcane',' Ossuary Caller','Thrall summoner. Raises chasing Wisp & Cinder Thralls; Grave Detonation raises 2 & blasts all Thralls.']
   ],
   weaver:[
@@ -15412,11 +15493,11 @@
    const maxTargets = currentJob === 'ice' ? 1 : (stats.aoe || 1);
    const targets = valid.slice(0, maxTargets);
    const jobKey = currentJob || 'base';
-   const boltSpeed = jobKey === 'ice' ? 12.0 : (jobKey === 'arcane' ? 10.5 : 9.0);
+   const boltSpeed = jobKey === 'ice' ? 10.5 : (jobKey === 'arcane' ? 10.5 : 9.0);
    const boltLife = Number((0.28 + (stats.range || 2) * 0.10).toFixed(2));
-   const spreadMax = jobKey === 'ice' ? 0.10 : (jobKey === 'arcane' ? 0.24 : 0.46);
-   const driftAmp = jobKey === 'ice' ? 0.35 : (jobKey === 'arcane' ? 0.95 : 2.35);
-   const driftFreq = jobKey === 'ice' ? 11.0 : (jobKey === 'arcane' ? 7.8 : 9.5);
+   const spreadMax = jobKey === 'ice' ? 0.20 : (jobKey === 'arcane' ? 0.24 : 0.46);
+   const driftAmp = jobKey === 'ice' ? 0.85 : (jobKey === 'arcane' ? 0.95 : 2.35);
+   const driftFreq = jobKey === 'ice' ? 8.2 : (jobKey === 'arcane' ? 7.8 : 9.5);
    let surgeTriggered = false;
    targets.forEach((e, idx) => {
     const isSurge = (idx === 0 && mageSurgeCooldown <= 0.05);
